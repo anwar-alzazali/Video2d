@@ -306,3 +306,12 @@ Jika seluruh tes dan benchmark pada head terakhir lulus serta rantai PR digabung
 2. Setiap head akhir harus memiliki CI sukses untuk tes dan benchmark yang berlaku pada tahapnya.
 3. Tidak ada konflik, review thread terbuka, atau perubahan yang belum diuji.
 4. Setelah PR #10 masuk, jalankan CI pada main dan catat SHA baseline. Pekerjaan berikutnya harus bercabang dari SHA tersebut.
+
+
+## Status penutupan baseline teknis — 2026-11-29
+
+<badge>STABIL</badge> Baseline teknis Character System selesai. PR #1–#10 telah digabung ke main secara berurutan. CI main pasca-merge pada commit `4f218d9a3329cd9de4d25dd3d4a34915d580af0f` lulus pada run `46200016284`, dengan job test dan benchmark sukses.
+
+Cakupan baseline: kontrak dan validasi, Scene/Asset Registry, renderer Skia, model rig, transformasi dan pivot, adapter anchor multi-node/Universal Anchor, validasi bounds dan dimensi citra, IK dua ruas, serta batas transformasi yang didukung.
+
+Validasi aset karakter/properti/lingkungan produksi, audit kualitas seni, dan kontak visual lintas aset nyata tetap ditunda. Motion System, kamera, timeline, audio, dan ekspor video belum termasuk baseline ini.

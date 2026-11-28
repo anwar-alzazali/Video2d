@@ -4,7 +4,7 @@ Tanggal: 2026-11-29
 
 ## Keputusan ruang lingkup
 
-Target sesi adalah membangun baseline perangkat lunak sampai Character System, bukan menyelesaikan seluruh pipeline produksi video. Aset produksi eksternal dan audit kualitas seni ditunda sebagai tahap validasi terpisah. Fixture matematis hanya membuktikan kontrak dan perilaku engine; tidak boleh disebut aset produksi.
+Target pekerjaan adalah membangun baseline perangkat lunak sampai Character System, bukan menyelesaikan seluruh pipeline produksi video. Aset produksi eksternal dan audit kualitas seni menjadi tahap validasi terpisah. Fixture matematis hanya membuktikan kontrak dan perilaku engine; tidak boleh disebut aset produksi.
 
 ## Hasil integrasi PR
 
@@ -19,13 +19,13 @@ Target sesi adalah membangun baseline perangkat lunak sampai Character System, b
 | #7 | Koreksi pivot, bounds, penghapusan bukti sintetis | Merged |
 | #8 | Validasi dimensi citra dan metadata pivot | Merged |
 | #9 | IK degenerat dan validasi geometri rig | Merged |
-| #10 | Batas transformasi IK dua ruas | Menunggu CI final dan merge |
+| #10 | Batas transformasi IK dua ruas | Merged |
 
 ## Penanganan looping cabang
 
-Rantai PR lama memiliki cabang yang menyimpang jauh dari main, termasuk ratusan commit historis yang bukan perubahan PR aktif. Cabang #2, #3, #6, #7, #8, dan #9 diselaraskan dengan mempertahankan hanya delta file yang benar-benar berubah terhadap tahap induk. Riwayat duplikat tidak dibawa ke main. Semua merge dilakukan berurutan dan menggunakan merge commit.
+Cabang-cabang lama yang menyimpang jauh dari main diselaraskan dengan mempertahankan hanya delta file yang benar-benar berubah terhadap tahap induk. Riwayat duplikat tidak dibawa ke main. PR #1–#10 digabung berurutan dengan merge commit. Tidak ada PR terbuka tersisa dalam rantai baseline ini.
 
-## Gerbang baseline teknis
+## Gerbang teknis yang dipenuhi
 
 - Validasi struktur karakter, node root/parent, siklus, konektivitas, dan nilai finite.
 - Transformasi lokal/dunia, parent-child, pivot, skala, dan urutan gambar deterministik.
@@ -34,7 +34,7 @@ Rantai PR lama memiliki cabang yang menyimpang jauh dari main, termasuk ratusan 
 - Validasi bounds metadata sidecar terhadap dimensi citra aktual.
 - IK dua ruas mencakup target terjangkau/tidak terjangkau, target berimpit root, pole degenerat/non-finite, dan arah tekukan.
 - Adapter IK menolak skala non-uniform/shear yang tidak dapat direpresentasikan oleh delta rotasi lokal saja.
-- Tes dan benchmark harus sukses pada head terakhir; tidak ada tes dilemahkan.
+- CI main pasca-merge: run 46200016284, job test dan benchmark sukses.
 
 ## Yang ditunda
 
@@ -42,6 +42,8 @@ Rantai PR lama memiliki cabang yang menyimpang jauh dari main, termasuk ratusan 
 - Bukti kontak visual lintas aset sumber independen.
 - Motion System, kamera, timeline, audio, dan ekspor video.
 
-## Status pada saat log diperbarui
+## SHA baseline
 
-PR #1–#9 sudah digabung. PR #10 sedang difinalisasi. Baseline belum diumumkan sampai PR #10 masuk main dan CI main pasca-merge sukses. SHA baseline akan dicatat setelah gerbang itu lulus.
+Commit baseline kode: `4f218d9a3329cd9de4d25dd3d4a34915d580af0f`.
+
+Status: **BASELINE TEKNIS CHARACTER SYSTEM STABIL**. Pekerjaan berikutnya dapat bercabang dari main setelah commit pencatatan status ini dan CI dokumentasi pasca-commit lulus.

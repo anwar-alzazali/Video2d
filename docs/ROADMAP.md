@@ -161,4 +161,4 @@ Gerbang Tahap 4 dipisahkan menjadi dua hal agar pembangunan engine tidak tertaha
 
 **Validasi aset produksi (ditunda, bukan penghalang baseline):** audit kualitas ilustrasi, sidecar dari aset sumber eksternal, serta inspeksi visual kontak lintas karakter/properti/lingkungan. Fixture teknis hanya boleh membuktikan kontrak dan perilaku matematis; tidak boleh diklaim sebagai aset produksi.
 
-Dengan demikian, Tahap 4 dapat dinyatakan **BASELINE TEKNIS STABIL** setelah PR #1–#10 digabung berurutan dan CI main pasca-merge lulus. Status ini tidak menyatakan validasi aset produksi, Motion System, kamera, timeline, atau ekspor video selesai.
+**Status baseline teknis Character System: STABIL.** PR #1–#10 telah digabung berurutan. CI pada main pasca-merge, commit `4f218d9a3329cd9de4d25dd3d4a34915d580af0f`, lulus pada run `46200016284` (job test dan benchmark sukses). Status ini tidak menyatakan validasi aset produksi, Motion System, kamera, timeline, audio, atau ekspor video selesai.
