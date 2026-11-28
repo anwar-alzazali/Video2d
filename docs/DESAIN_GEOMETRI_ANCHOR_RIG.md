@@ -10,7 +10,7 @@ Desain ini menjadi acuan implementasi fixture visual Tahap 4. Ini adalah format 
 2. SVG menggunakan `viewBox` yang ketat mengikuti batas kanvas geometri; jangan memakai kanvas 96x96 seragam untuk semua bagian.
 3. Titik (0, 0) aset adalah origin lokal yang terdokumentasi. Untuk bagian anggota tubuh, origin disarankan berada pada titik sambungan proksimal.
 4. Koordinat anchor dan pivot selalu dinyatakan dalam ruang lokal aset/node, bukan koordinat layar.
-5. Posisi node `x/y` menyatakan posisi pivot node di ruang parent. Rotasi dan skala diterapkan terhadap pivot lokal.
+5. Posisi node `x/y` menyatakan posisi pivot node di ruang parent; `pivot_x/pivot_y` menyatakan posisi pivot dalam koordinat lokal node. Matriks lokal wajib berbentuk `T(x,y) · R(θ) · S(sx,sy) · T(-pivot_x,-pivot_y)`, sehingga pivot lokal selalu dipetakan tepat ke `x/y`. Rotasi dan skala diterapkan terhadap pivot.
 6. Transformasi instance Scene diterapkan setelah transformasi dunia rig.
 7. Renderer tidak boleh menebak anchor dari ukuran gambar atau bounding box transparan.
 8. Metadata geometri wajib memuat width dan height positif, finite, serta konsisten dengan viewBox aset.
@@ -210,3 +210,12 @@ Sidecar dimuat oleh AssetRegistry, disimpan pada AssetRecord, lalu digabung deng
 Radius kontak dinyatakan pada ruang lokal. Saat diselesaikan ke dunia, radius dikalikan singular value terbesar matriks affine agar area lingkaran lokal tetap terwakili secara konservatif pada skala non-uniform. Radius ini hanya memperluas toleransi validasi bila constraint mengaktifkan `use_contact_radius`; ia bukan collision shape atau collision detector.
 
 `validate_interaction` memeriksa setiap pasangan pada AnchorInteraction, termasuk referensi, kompatibilitas, tag wajib, kapasitas, dan constraint. Banyak pasangan dapat direpresentasikan, tetapi belum diselesaikan secara simultan. `align_anchor_assets` hanya menyelaraskan satu pasangan. Solver global dan retensi koneksi sepanjang waktu bukan bagian Character Rig atau Universal Anchor Foundation.
+
+
+---
+
+## Koreksi aturan fixture visual — 2026-11-29
+
+Ketentuan fixture visual pada bagian sebelumnya yang mengizinkan pembuatan stickman, humanoid, atau geometri properti melalui SVG/Skia/Python tidak berlaku untuk pelaksanaan Tahap 4 ini. Bukti visual wajib memakai berkas aset sumber yang telah tersedia secara independen, dibaca melalui AssetRegistry, lalu dirender melalui `render_scene()`. Tidak boleh ada gambar karakter/properti pengganti yang dibuat oleh skrip diagnostik, termasuk bentuk stickman.
+
+Jika aset sumber tidak tersedia, pengujian numerik dan kontrak metadata tetap dapat berjalan, tetapi bukti visual dinyatakan tertunda. Pillow hanya boleh menyusun lembar dari frame produksi yang sudah dirender; Pillow tidak menggambar atau mengubah geometri karakter/properti.

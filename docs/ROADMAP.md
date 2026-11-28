@@ -64,7 +64,7 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - [x] Menyediakan kontrak anchor universal backend-agnostik untuk karakter, benda, lingkungan, dan komponen aset.
 - [x] Menyediakan resolusi posisi/orientasi dunia, pencocokan kompatibilitas, kapasitas, constraint dasar, dan representasi interaksi multi-anchor.
 - [x] Menyediakan solver IK dua ruas yang tidak bergantung pada bentuk geometri karakter.
-- [x] Membuktikan satu kontrak rig untuk fixture stickman dan humanoid melalui artefak visual.
+- [ ] Membuktikan satu kontrak rig dengan aset sumber aktual melalui artefak visual yang dirender jalur produksi.
 - [ ] Memeriksa artefak visual universal anchor dan demonstrasi koneksi lintas aset dari CI setelah inspeksi visual.
 - [ ] Memeriksa enam kategori pose humanoid, artikulasi tangan, IK tangan/kaki, dan occlusion pada artefak CI.
 - [ ] Meluluskan seluruh tes proyek dan audit visual.
@@ -140,3 +140,14 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - [ ] Memeriksa hasil render pegangan, duduk, sandaran, pijakan, permukaan, serta penggunaan ulang aset.
 
 Gerbang Tahap 4 tetap terbuka sampai kedua butir pemeriksaan terakhir selesai. Status CI dari commit sebelumnya tidak dapat dipakai untuk menyatakan commit perbaikan telah lulus.
+
+
+### Koreksi status audit Tahap 4 — 2026-11-29
+
+Bukti visual fixture yang dibuat dengan menggambar karakter/properti melalui string SVG atau geometri dalam skrip Python tidak sah untuk gerbang Tahap 4 dan telah dikeluarkan dari CI. Butir berikut yang sebelumnya dicentang hanya berdasarkan fixture tersebut harus dianggap **belum terbukti**:
+- [ ] Membuktikan rig dengan aset karakter sumber independen, bukan gambar pengganti yang dibuat skrip.
+- [ ] Membuktikan Universal Anchor dengan sidecar aktual untuk karakter, properti, dan lingkungan melalui AssetRegistry dan SceneInstance.
+- [ ] Membuktikan kontak lintas instance tanpa menurunkan transformasi properti dari anchor karakter.
+- [ ] Memeriksa artefak visual Skia aktual dari `render_scene()`.
+
+Status gerbang Tahap 4: **BELUM LULUS** sampai aset sumber dan sidecar tersedia, seluruh tes lulus pada head terbaru, dan artefak visual aktual diperiksa.

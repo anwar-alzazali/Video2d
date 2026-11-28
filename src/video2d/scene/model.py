@@ -81,3 +81,20 @@ class Scene:
                 key=lambda item: (item[1].layer, item[0]),
             )
         )
+
+
+def scene_transform_matrix(transform: Transform) -> tuple[float, float, float, float, float, float]:
+    """Matriks instance untuk aset komposit tanpa pivot geometri tunggal.
+
+    Untuk rig karakter, pivot bagian/root ditentukan oleh CharacterRig.
+    Transformasi SceneInstance menjadi parent transform yang sama bagi
+    renderer dan adapter Universal Anchor karakter.
+    """
+    from math import cos, radians, sin
+
+    angle = radians(transform.rotation_deg)
+    a = cos(angle) * transform.scale_x
+    b = sin(angle) * transform.scale_x
+    c = -sin(angle) * transform.scale_y
+    d = cos(angle) * transform.scale_y
+    return (a, b, c, d, transform.x, transform.y)

@@ -221,3 +221,32 @@ Fixture diagnostik universal harus memuat sidecar melalui AssetRegistry dan Scen
 ### Konvensi koordinat aset, origin, dan pivot
 
 Koordinat lokal citra memakai sistem piksel dengan titik `(0, 0)` di sudut kiri-atas. Koordinat anchor dan geometri renderer mengacu pada sistem lokal citra yang sama. `geometry.pivot` adalah titik lokal yang dipetakan ke posisi `SceneInstance.transform.x/y`; rotasi dan skala diterapkan mengitari pivot tersebut. `geometry.origin` dipertahankan sebagai metadata titik referensi lokal dan tidak menjadi translasi tambahan. Karena origin tidak menggeser citra, origin juga tidak boleh dikurangkan dari koordinat anchor. Adapter anchor dan renderer memakai fungsi matriks instance yang sama agar tidak terjadi perbedaan transformasi.
+
+
+---
+
+## Status audit Tahap 4 — 2026-11-29
+
+Audit ulang menetapkan bahwa bukti visual dari skrip fixture yang menggambar SVG karakter, stickman, kursi, meja, cangkir, pedang, atau lantai melalui kode Python **tidak memenuhi aturan aset** dan tidak boleh dipakai sebagai bukti kelulusan. Skrip diagnostik sintetis tersebut telah dikeluarkan dari workflow dan branch perbaikan. Riwayat keputusan sebelumnya dipertahankan, tetapi klaim bukti visualnya tidak dianggap valid untuk gerbang Tahap 4.
+
+Saat ini repository belum menyediakan aset sumber visual karakter, properti, dan lingkungan beserta sidecar anchor yang disiapkan sebagai berkas independen. Karena itu CI tidak boleh membuat atau mengklaim artefak visual pengganti. Bukti visual lintas aset berstatus **TERTUNDA — SUMBER ASET BELUM TERSEDIA**.
+
+### Konvensi pivot yang mengikat
+
+- `x/y`: posisi pivot lokal node di koordinat parent.
+- `pivot_x/pivot_y`: posisi pivot dalam koordinat lokal node.
+- Matriks lokal: `T(x,y) · R(θ) · S(sx,sy) · T(-pivot_x,-pivot_y)`.
+- Titik pivot lokal harus selalu dipetakan tepat ke `(x,y)`.
+- Transformasi parent-child dikomposisikan sebagai `M_parent · M_local`.
+- Pose hanya menyimpan delta dan tidak memutasi definisi dasar.
+
+### Gerbang yang masih terbuka
+
+1. Menyediakan aset sumber terpisah untuk karakter, properti, dan lingkungan beserta sidecar aktual.
+2. Menguji semua jalur sidecar → AssetRegistry → SceneInstance → AnchorAsset → ResolvedAnchor.
+3. Membuktikan kontak menggunakan dua atau lebih instance independen yang masing-masing memuat metadata sendiri; tidak menghitung posisi properti dari anchor karakter.
+4. Memeriksa transformasi orientasi anchor, kapasitas, kategori/tag, radius kontak, serta penggunaan ulang instance.
+5. Merender bukti hanya melalui `render_scene()` dan memeriksa artefak aktual.
+6. Menjalankan seluruh CI pada head terbaru dan memeriksa artefak, bukan hanya status workflow.
+
+Tahap 4 tetap belum selesai sampai gerbang di atas dipenuhi. Tidak ada klaim visual yang diturunkan dari tes numerik atau CI hijau.

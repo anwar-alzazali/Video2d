@@ -31,7 +31,8 @@ def test_child_world_transform_inherits_parent_rotation():
 
 def test_pivot_keeps_pivot_position_when_node_rotates():
     definition = _definition([
-        {"id": "badan", "pivot": {"x": 10, "y": 0}, "rotation_deg": 90},
+        {"id": "badan", "x": 40, "y": 25,
+         "pivot": {"x": 10, "y": 0}, "rotation_deg": 90},
     ])
 
     node = CharacterRig(definition).evaluate()[0]
@@ -39,7 +40,7 @@ def test_pivot_keeps_pivot_position_when_node_rotates():
     a, b, c, d, tx, ty = node.world_matrix
     pivot_x = a * 10 + c * 0 + tx
     pivot_y = b * 10 + d * 0 + ty
-    assert (pivot_x, pivot_y) == pytest.approx((10, 0), abs=1e-9)
+    assert (pivot_x, pivot_y) == pytest.approx((40, 25), abs=1e-9)
 
 
 def test_named_pose_applies_delta_without_mutating_definition():
@@ -241,7 +242,7 @@ def test_anchor_connection_must_coincide_in_world_space():
             "width": 20, "height": 20,
             "anchors": {"keluar": {"x": 10, "y": 10}},
         }},
-        {"id": "lengan", "parent": "badan", "x": 8, "y": 8,
+        {"id": "lengan", "parent": "badan", "x": 10, "y": 10,
          "pivot": {"x": 2, "y": 2}, "geometry": {
              "width": 12, "height": 6,
              "anchors": {"masuk": {"x": 2, "y": 2}},
@@ -302,7 +303,7 @@ def test_anchor_connection_remains_closed_after_child_rotation():
             "width": 20, "height": 20,
             "anchors": {"keluar": {"x": 10, "y": 10}},
         }},
-        {"id": "lengan", "parent": "badan", "x": 8, "y": 8,
+        {"id": "lengan", "parent": "badan", "x": 10, "y": 10,
          "pivot": {"x": 2, "y": 2}, "geometry": {
              "width": 12, "height": 6,
              "anchors": {"masuk": {"x": 2, "y": 2}},
@@ -369,3 +370,22 @@ def test_global_render_order_uses_declaration_order_not_depth_first_walk():
     assert [node.id for node in result] == [
         "badan", "cabang-a", "cabang-b", "daun-a"
     ]
+
+
+def test_anchor_node_wajib_memiliki_bounds_geometri():
+    definition = _definition([
+        {"id": "badan", "geometry": {"anchors": {"pusat": {"x": 0, "y": 0}}}},
+    ])
+    with pytest.raises(CharacterError, match="wajib memiliki bounds geometri"):
+        CharacterRig(definition)
+
+
+def test_anchor_non_finite_ditolak():
+    definition = _definition([
+        {"id": "badan", "geometry": {
+            "width": 10, "height": 10,
+            "anchors": {"pusat": {"x": float("nan"), "y": 0}},
+        }},
+    ])
+    with pytest.raises(CharacterError, match="tidak finite"):
+        CharacterRig(definition)

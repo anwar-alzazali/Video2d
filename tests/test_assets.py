@@ -150,3 +150,36 @@ def test_same_asset_can_create_independent_instances(tmp_path):
     assert (first.x, first.y) != (second.x, second.y)
     assert first.asset_id == "meja-a"
     assert second.asset_id == "meja-b"
+
+
+def test_registry_rejects_external_asset_pivot_without_explicit_permission(tmp_path):
+    project = _project(tmp_path)
+    sidecar = tmp_path / "meja.svg.anchors.json"
+    data = json.loads(sidecar.read_text())
+    data["geometry"]["pivot"] = {"x": 120, "y": 25}
+    sidecar.write_text(json.dumps(data))
+    with pytest.raises(AssetError, match="allow_external_pivot dan alasan"):
+        AssetRegistry.from_project(project, tmp_path)
+
+
+def test_registry_accepts_external_asset_pivot_with_reason(tmp_path):
+    project = _project(tmp_path)
+    sidecar = tmp_path / "meja.svg.anchors.json"
+    data = json.loads(sidecar.read_text())
+    data["geometry"]["pivot"] = {"x": 120, "y": 25}
+    data["geometry"]["allow_external_pivot"] = True
+    data["geometry"]["external_pivot_reason"] = "Poros mekanis berada di luar bidang visual aset."
+    sidecar.write_text(json.dumps(data))
+    registry = AssetRegistry.from_project(project, tmp_path)
+    assert registry.get("meja").geometry.allow_external_pivot is True
+    assert registry.get("meja").geometry.external_pivot_reason
+
+
+def test_registry_rejects_external_pivot_permission_without_reason(tmp_path):
+    project = _project(tmp_path)
+    sidecar = tmp_path / "meja.svg.anchors.json"
+    data = json.loads(sidecar.read_text())
+    data["geometry"]["allow_external_pivot"] = True
+    sidecar.write_text(json.dumps(data))
+    with pytest.raises(AssetError, match="wajib memiliki alasan"):
+        AssetRegistry.from_project(project, tmp_path)

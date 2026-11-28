@@ -71,7 +71,7 @@ Tahap 3 belum selesai sampai CI dan tinjauan integrasi renderer lulus. Tahap ber
 
 ## Metadata geometri dan Universal Anchor
 
-Asset visual dapat memiliki sidecar `<nama-berkas-aset>.anchors.json`. Sidecar memuat `asset_id`, geometri `width/height`, `origin`, `pivot`, dan array `anchors`. Format ini berada di luar JSON proyek 1.0.0 sehingga tidak menambahkan properti proyek yang belum disahkan.
+Asset visual dapat memiliki sidecar `<nama-berkas-aset>.anchors.json`. Sidecar memuat `asset_id`, geometri `width/height`, `origin`, `pivot`, dan array `anchors`. Pivot di luar bounds hanya diizinkan jika `geometry.allow_external_pivot` bernilai `true` dan `geometry.external_pivot_reason` berisi alasan nonkosong. Format ini berada di luar JSON proyek 1.0.0 sehingga tidak menambahkan properti proyek yang belum disahkan.
 
 Contoh ringkas:
 

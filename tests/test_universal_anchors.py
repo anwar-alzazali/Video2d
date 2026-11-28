@@ -145,7 +145,8 @@ def test_character_rig_anchor_adapts_to_universal_contract_and_scene_transform()
         "id": "tokoh", "root_node": "badan",
         "nodes": [{
             "id": "badan", "x": 4, "y": 5,
-            "geometry": {"anchors": {"telapak": {"x": 2, "y": 3}}},
+            "geometry": {"width": 20, "height": 20,
+                         "anchors": {"telapak": {"x": 2, "y": 3}}},
         }],
     })
     rig = CharacterRig(definition)
@@ -221,7 +222,7 @@ def test_required_semantic_tags_must_exist_on_both_anchors():
 
 
 
-def test_scene_registry_sidecars_prove_cross_asset_interactions(tmp_path):
+def test_scene_registry_resolves_independent_asset_anchors_without_rekayasa_contact(tmp_path):
     """Semua endpoint dimuat dari sidecar dan SceneInstance, bukan objek manual."""
     fixtures = {
         "stickman": [
@@ -297,17 +298,18 @@ def test_scene_registry_sidecars_prove_cross_asset_interactions(tmp_path):
             {"id": "humanoid-01", "asset": "humanoid", "layer": 1,
              "transform": {"x": 200, "y": 100}},
             {"id": "cangkir-dipegang", "asset": "cangkir", "layer": 2,
-             "transform": {"x": 115, "y": 115}},
+             "transform": {"x": 150, "y": 165}},
             {"id": "pedang-dipegang", "asset": "pedang", "layer": 3,
-             "transform": {"x": 215, "y": 115}},
+             "transform": {"x": 280, "y": 165}},
             {"id": "kursi-01", "asset": "kursi", "layer": 4,
-             "transform": {"x": 200, "y": 100}},
+             "transform": {"x": 300, "y": 250}},
             {"id": "meja-01", "asset": "meja", "layer": 5,
-             "transform": {"x": 70, "y": 100}},
+             "transform": {"x": 350, "y": 220}},
             {"id": "lantai-01", "asset": "lantai", "layer": 6,
-             "transform": {"x": 215, "y": 180}},
+             "transform": {"x": 400, "y": 350}},
             {"id": "cangkir-kedua", "asset": "cangkir", "layer": 7,
-             "transform": {"x": 500, "y": 300}},
+             "transform": {"x": 500, "y": 300, "rotation_deg": 35,
+                           "scale_x": 1.4, "scale_y": 0.7}},
         ],
     })
     instances = {
@@ -325,13 +327,43 @@ def test_scene_registry_sidecars_prove_cross_asset_interactions(tmp_path):
         AnchorLink("humanoid-01", "kaki-kanan", "lantai-01", "pijakan-kanan"),
         AnchorLink("cangkir-dipegang", "dasar", "meja-01", "permukaan"),
     ))
-    resolved_pairs = validate_interaction(links, instances)
+    # Pemeriksaan metadata/kompatibilitas tidak mengklaim kontak fisik.
+    # Posisi setiap instance berasal dari transformasinya sendiri dan sengaja
+    # tidak disetel agar semua pasangan menghasilkan jarak nol.
+    links_independen = AnchorInteraction("uji-endpoint-independen", tuple(
+        AnchorLink(
+            link.source_asset_id, link.source_anchor_id,
+            link.target_asset_id, link.target_anchor_id,
+            constraint=AnchorConstraint(lock_position=False),
+        )
+        for link in links.links
+    ))
+    resolved_pairs = validate_interaction(links_independen, instances)
 
     assert len(resolved_pairs) == 8
-    assert all(
-        (source.x, source.y) == pytest.approx((target.x, target.y))
+    assert any(
+        (source.x, source.y) != pytest.approx((target.x, target.y))
         for source, target in resolved_pairs
     )
+
+    # Bila satu pasangan memang perlu dirapatkan, gunakan fungsi alignment engine.
+    sebelum = resolve_anchor(instances["cangkir-dipegang"], "pegangan")
+    tangan = resolve_anchor(instances["stickman-01"], "tangan")
+    assert (sebelum.x, sebelum.y) != pytest.approx((tangan.x, tangan.y))
+    cangkir_selaras = align_anchor_assets(
+        instances["stickman-01"], "tangan",
+        instances["cangkir-dipegang"], "pegangan",
+    )
+    setelah = resolve_anchor(cangkir_selaras, "pegangan")
+    assert (setelah.x, setelah.y) == pytest.approx((tangan.x, tangan.y))
+    validasi_kontak = validate_interaction(
+        AnchorInteraction("kontak-selaras", (
+            AnchorLink("stickman-01", "tangan", "cangkir-dipegang", "pegangan"),
+        )),
+        {**instances, "cangkir-dipegang": cangkir_selaras},
+    )
+    assert len(validasi_kontak) == 1
+
     assert instances["cangkir-dipegang"].id != instances["cangkir-kedua"].id
     assert resolve_anchor(
         instances["cangkir-dipegang"], "pegangan"
@@ -493,11 +525,13 @@ def test_multi_node_rig_anchors_use_each_nodes_own_evaluated_world_matrix():
         "nodes": [
             {
                 "id": "torso", "x": 10, "y": 20,
-                "geometry": {"anchors": {"pelvis": {"x": 4, "y": 8}}},
+                "geometry": {"width": 20, "height": 20,
+                             "anchors": {"pelvis": {"x": 4, "y": 8}}},
             },
             {
                 "id": "arm", "parent": "torso", "x": 30, "y": 5,
-                "geometry": {"anchors": {"palm": {"x": 6, "y": 2}}},
+                "geometry": {"width": 20, "height": 20,
+                             "anchors": {"palm": {"x": 6, "y": 2}}},
             },
         ],
     })

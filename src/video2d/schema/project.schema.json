@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/anwar-alzazali/Video2d/blob/main/specs/schema/project.schema.json",
+  "$id": "https://github.com/anwar-alzazali/Video2d/blob/main/src/video2d/schema/project.schema.json",
   "title": "Video2d Project Specification",
   "description": "Kontrak proyek animasi 2D Video2d versi 1.0.0.",
   "type": "object",

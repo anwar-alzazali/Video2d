@@ -26,7 +26,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 
 ## Status pembangunan
 
-Proyek berada pada **Tahap 0 — Fondasi arsitektur dan kontrak**. Dokumen ini menetapkan arah, bukan menyatakan bahwa seluruh kemampuan sudah tersedia.
+Proyek sedang mengembangkan fondasi engine melalui PR bertingkat Tahap 0–4. Character System dan Universal Anchor masih dalam audit; Tahap 4 belum dinyatakan selesai karena koreksi pivot, validasi integrasi, dan aset sumber untuk bukti visual lintas aset masih harus diverifikasi.
 
 ## Dokumen
 
@@ -35,6 +35,8 @@ Proyek berada pada **Tahap 0 — Fondasi arsitektur dan kontrak**. Dokumen ini m
 - [Aturan Modul](docs/ATURAN_MODUL.md)
 - [Kontrak JSON](docs/KONTRAK_JSON.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Tahap 4 — Character System](docs/TAHAP_4_CHARACTER_SYSTEM.md)
+- [Desain Geometri, Anchor, dan Rig](docs/DESAIN_GEOMETRI_ANCHOR_RIG.md)
 
 ## Batas lingkup
 

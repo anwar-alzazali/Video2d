@@ -51,18 +51,14 @@ jobs:
           python -m pip install -e ".[benchmark]"
       - name: Jalankan benchmark Pillow dan Skia
         run: python scripts/benchmark_renderer.py
-      - name: Render fixture karakter multi-bagian
-        run: python scripts/render_character_showcase.py
-      - name: Render lembar diagnostik rig, titik kait, dan IK melalui Skia
-        run: python scripts/render_character_rig_diagnostics.py
-      - name: Buktikan fleksibilitas stickman dan humanoid melalui Skia
-        run: python scripts/render_character_flexibility_diagnostics.py
-      - name: Render humanoid aktual dan overlay anchor dari matriks node
-        run: python scripts/render_anchor_contact_proof.py
-      - name: Simpan laporan dan bukti visual
+      - name: Simpan laporan benchmark
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-renderer-${{ github.sha }}
           path: benchmark-output/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
+
+# Bukti visual Tahap 4 sengaja tidak dibuat oleh CI sampai aset sumber dan
+# sidecar metadata disediakan sebagai berkas nyata. Tidak ada fixture gambar
+# karakter/properti yang digambar dari kode diagnostik.

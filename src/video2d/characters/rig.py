@@ -45,8 +45,10 @@ def _local_matrix(node: CharacterNode, delta: PoseTransform) -> Affine2D:
     c, d = -sin(angle) * sy, cos(angle) * sy
     x, y = node.x + delta.x, node.y + delta.y
     px, py = node.pivot_x, node.pivot_y
+    # x/y adalah posisi pivot dalam ruang parent. Karena itu pivot lokal
+    # (pivot_x, pivot_y) harus dipetakan tepat ke (x, y), bukan (x+px, y+py).
     return _multiply(
-        _multiply(_translation(x + px, y + py), (a, b, c, d, 0.0, 0.0)),
+        _multiply(_translation(x, y), (a, b, c, d, 0.0, 0.0)),
         _translation(-px, -py),
     )
 
@@ -117,7 +119,8 @@ class CharacterRig:
                 raise CharacterError(f"Transformasi node '{node.id}' harus bernilai finite.")
             if node.scale_x <= 0 or node.scale_y <= 0:
                 raise CharacterError(f"Skala node '{node.id}' harus lebih besar dari nol.")
-            if (node.bounds_width is not None or node.bounds_height is not None):
+            has_bounds = node.bounds_width is not None or node.bounds_height is not None
+            if has_bounds:
                 if node.bounds_width is None or node.bounds_height is None:
                     raise CharacterError(
                         f"Bounds node '{node.id}' harus memuat width dan height."
@@ -127,25 +130,36 @@ class CharacterRig:
                     raise CharacterError(
                         f"Bounds node '{node.id}' tidak valid: width/height={bounds}."
                     )
-                anchor_names: set[str] = set()
-                for name, anchor_x, anchor_y in node.anchors:
-                    if not name.strip() or name in anchor_names:
-                        raise CharacterError(
-                            f"Anchor '{name}' pada node '{node.id}' kosong atau duplikat."
-                        )
-                    anchor_names.add(name)
-                    if not all(isfinite(value) for value in (anchor_x, anchor_y)):
-                        raise CharacterError(
-                            f"Anchor '{name}' node '{node.id}' koordinat "
-                            f"({anchor_x}, {anchor_y}) tidak finite; bounds={bounds}."
-                        )
-                    if not (-1e-6 <= anchor_x <= node.bounds_width + 1e-6
-                            and -1e-6 <= anchor_y <= node.bounds_height + 1e-6):
-                        raise CharacterError(
-                            f"Anchor '{name}' node '{node.id}' koordinat "
-                            f"({anchor_x}, {anchor_y}) di luar bounds "
-                            f"(0, 0, {node.bounds_width}, {node.bounds_height})."
-                        )
+            else:
+                bounds = None
+                if node.anchors:
+                    raise CharacterError(
+                        f"Anchor node '{node.id}' wajib memiliki bounds geometri."
+                    )
+
+            anchor_names: set[str] = set()
+            for name, anchor_x, anchor_y in node.anchors:
+                if not name.strip() or name in anchor_names:
+                    raise CharacterError(
+                        f"Anchor '{name}' pada node '{node.id}' kosong atau duplikat."
+                    )
+                anchor_names.add(name)
+                if not all(isfinite(value) for value in (anchor_x, anchor_y)):
+                    raise CharacterError(
+                        f"Anchor '{name}' node '{node.id}' koordinat "
+                        f"({anchor_x}, {anchor_y}) tidak finite; bounds={bounds}."
+                    )
+                if bounds is not None and not (
+                    -1e-6 <= anchor_x <= node.bounds_width + 1e-6
+                    and -1e-6 <= anchor_y <= node.bounds_height + 1e-6
+                ):
+                    raise CharacterError(
+                        f"Anchor '{name}' node '{node.id}' koordinat "
+                        f"({anchor_x}, {anchor_y}) di luar bounds "
+                        f"(0, 0, {node.bounds_width}, {node.bounds_height})."
+                    )
+
+            if bounds is not None:
                 outside_pivot = not (
                     -1e-6 <= node.pivot_x <= node.bounds_width + 1e-6
                     and -1e-6 <= node.pivot_y <= node.bounds_height + 1e-6
@@ -159,12 +173,12 @@ class CharacterRig:
                         f"di luar bounds (0, 0, {node.bounds_width}, {node.bounds_height}); "
                         "pivot eksternal memerlukan allow_external_pivot dan alasan."
                     )
-                if node.allow_external_pivot and not (
-                    node.external_pivot_reason and node.external_pivot_reason.strip()
-                ):
-                    raise CharacterError(
-                        f"Pivot eksternal node '{node.id}' wajib memiliki alasan."
-                    )
+            if node.allow_external_pivot and not (
+                node.external_pivot_reason and node.external_pivot_reason.strip()
+            ):
+                raise CharacterError(
+                    f"Pivot eksternal node '{node.id}' wajib memiliki alasan."
+                )
 
         state: dict[str, int] = {}
 

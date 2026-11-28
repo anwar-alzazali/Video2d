@@ -9,7 +9,8 @@ from video2d.characters.model import (
 )
 from video2d.characters.rig import CharacterRig, EvaluatedNode
 from video2d.characters.anchors import (
-    AnchorError, anchor_asset_from_rig, resolve_body_anchors, transform_point,
+    AnchorError, anchor_asset_from_rig, anchor_assets_for_scene_instance,
+    resolve_body_anchors, transform_point,
 )
 from video2d.titik_kait import (
     IDENTITAS_AFFINE,
@@ -55,6 +56,7 @@ __all__ = [
     "align_anchor_assets",
     "anchor_assets_from_rig",
     "anchor_asset_from_rig",
+    "anchor_assets_for_scene_instance",
     "anchors_compatible",
     "resolve_anchor",
     "validate_interaction",

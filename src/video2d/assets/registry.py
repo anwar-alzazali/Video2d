@@ -25,6 +25,8 @@ class AssetGeometry:
     origin_y: float
     pivot_x: float
     pivot_y: float
+    allow_external_pivot: bool = False
+    external_pivot_reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +72,8 @@ class AssetRegistry:
                 origin_y=float(origin["y"]),
                 pivot_x=float(pivot["x"]),
                 pivot_y=float(pivot["y"]),
+                allow_external_pivot=bool(geometry.get("allow_external_pivot", False)),
+                external_pivot_reason=geometry.get("external_pivot_reason"),
             )
             numbers = (
                 bounds.width, bounds.height, bounds.origin_x, bounds.origin_y,
@@ -79,15 +83,32 @@ class AssetRegistry:
                 raise AssetError(f"Geometri metadata anchor '{asset_id}' harus finite.")
             if bounds.width <= 0 or bounds.height <= 0:
                 raise AssetError(f"Bounds geometri '{asset_id}' harus positif.")
-            for label, x, y in (
-                ("origin", bounds.origin_x, bounds.origin_y),
-                ("pivot", bounds.pivot_x, bounds.pivot_y),
+            if not (0 <= bounds.origin_x <= bounds.width
+                    and 0 <= bounds.origin_y <= bounds.height):
+                raise AssetError(
+                    f"origin aset '{asset_id}' di luar bounds "
+                    f"(0, 0, {bounds.width}, {bounds.height})."
+                )
+            pivot_di_luar = not (
+                0 <= bounds.pivot_x <= bounds.width
+                and 0 <= bounds.pivot_y <= bounds.height
+            )
+            if pivot_di_luar and not (
+                bounds.allow_external_pivot
+                and bounds.external_pivot_reason
+                and bounds.external_pivot_reason.strip()
             ):
-                if not (0 <= x <= bounds.width and 0 <= y <= bounds.height):
-                    raise AssetError(
-                        f"{label} aset '{asset_id}' di luar bounds "
-                        f"(0, 0, {bounds.width}, {bounds.height})."
-                    )
+                raise AssetError(
+                    f"pivot aset '{asset_id}' di luar bounds; "
+                    "pivot eksternal memerlukan allow_external_pivot dan alasan."
+                )
+            if bounds.allow_external_pivot and not (
+                bounds.external_pivot_reason
+                and bounds.external_pivot_reason.strip()
+            ):
+                raise AssetError(
+                    f"pivot eksternal aset '{asset_id}' wajib memiliki alasan."
+                )
             anchors = tuple(AnchorDefinition.from_dict(item) for item in data["anchors"])
             ids = [item.id for item in anchors]
             if len(ids) != len(set(ids)):
