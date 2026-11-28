@@ -11,6 +11,9 @@ permissions:
 
 jobs:
   test:
+    # Fondasi dokumentasi belum memiliki paket Python. CI runtime mulai
+    # dijalankan ketika kontrak/validator memperkenalkan pyproject.toml.
+    if: ${{ hashFiles('pyproject.toml') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Ambil kode
