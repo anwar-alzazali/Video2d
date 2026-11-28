@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from video2d.assets import AssetError, AssetRegistry, anchor_asset_for_instance
+from video2d.assets import AssetError, AssetRegistry, anchor_asset_for_instance, instance_world_matrix
 from video2d.scene import Scene
 from video2d.titik_kait import resolve_anchor
 
@@ -183,3 +183,55 @@ def test_registry_rejects_external_pivot_permission_without_reason(tmp_path):
     sidecar.write_text(json.dumps(data))
     with pytest.raises(AssetError, match="wajib memiliki alasan"):
         AssetRegistry.from_project(project, tmp_path)
+
+
+def test_registry_rejects_string_for_external_pivot_permission(tmp_path):
+    project = _project(tmp_path)
+    sidecar = tmp_path / "meja.svg.anchors.json"
+    data = json.loads(sidecar.read_text())
+    data["geometry"]["allow_external_pivot"] = "false"
+    sidecar.write_text(json.dumps(data))
+    with pytest.raises(AssetError, match="harus berupa boolean"):
+        AssetRegistry.from_project(project, tmp_path)
+
+
+def test_registry_rejects_non_text_external_pivot_reason(tmp_path):
+    project = _project(tmp_path)
+    sidecar = tmp_path / "meja.svg.anchors.json"
+    data = json.loads(sidecar.read_text())
+    data["geometry"]["external_pivot_reason"] = 123
+    sidecar.write_text(json.dumps(data))
+    with pytest.raises(AssetError, match="harus berupa teks"):
+        AssetRegistry.from_project(project, tmp_path)
+
+
+def test_renderer_matrix_rejects_sidecar_dimensions_different_from_image(tmp_path):
+    project = _project(tmp_path)
+    registry = AssetRegistry.from_project(project, tmp_path)
+    scene = Scene.from_dict({
+        "id": "uji-ukuran", "duration_frames": 1,
+        "instances": [{
+            "id": "meja-instance", "asset": "meja", "layer": 0,
+            "transform": {"x": 100, "y": 100},
+        }],
+    })
+    with pytest.raises(AssetError, match="tidak cocok dengan citra"):
+        instance_world_matrix(
+            registry.get("meja"), scene.instances[0], image_size=(200, 50)
+        )
+
+
+def test_renderer_matrix_rejects_invalid_image_size(tmp_path):
+    project = _project(tmp_path)
+    registry = AssetRegistry.from_project(project, tmp_path)
+    scene = Scene.from_dict({
+        "id": "uji-ukuran", "duration_frames": 1,
+        "instances": [{
+            "id": "meja-instance", "asset": "meja", "layer": 0,
+            "transform": {"x": 100, "y": 100},
+        }],
+    })
+    with pytest.raises(AssetError, match="Ukuran citra"):
+        instance_world_matrix(
+            registry.get("meja"), scene.instances[0], image_size=(0, 50)
+        )
