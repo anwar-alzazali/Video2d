@@ -37,7 +37,7 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - [x] Mengukur waktu render dan penggunaan memori di GitHub Actions.
 - [x] Meninjau bukti visual hasil render.
 
-**Gerbang prototipe dasar:** tercapai pada commit `83b03376`. Skia unggul pada waktu render workload sintetis, tetapi belum dipilih sebagai backend final. Kualitas dan performa pada workload animasi representatif masih harus diuji.
+**Catatan historis Tahap 2:** pada commit `83b03376`, Skia unggul pada waktu render workload sintetis tetapi belum dipilih sebagai backend final. Keputusan itu kemudian diperbarui pada Tahap 4: Skia kini menjadi backend produksi untuk rasterisasi dan komposisi; Pillow hanya format pertukaran RGBA dan alat penyusunan lembar diagnostik.
 
 ## Tahap 3 — Scene dan Asset System
 
@@ -47,19 +47,39 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - [x] Menetapkan pengurutan layer yang stabil.
 - [x] Mengintegrasikan registry dan model scene ke renderer prototipe.
 - [x] Menambahkan pengujian unit dan integrasi.
-- [ ] Meluluskan CI dan meninjau integrasi.
+- [x] Meluluskan CI (run `46137549409`).
+- [ ] Menyelesaikan audit integrasi dan menutup PR bertumpuk.
 
 **Gerbang:** adegan dibangun dari model bertipe; semua ID aset diselesaikan melalui satu registry; path aset tidak dapat keluar dari root proyek; renderer tidak memiliki parser atau resolver aset sendiri.
 
 ## Tahap 4 — Character System
 
-- Struktur karakter berlapis.
-- Hierarki bagian tubuh dan pivot.
-- Rig 2D dasar.
-- Pose dan ekspresi.
-- Penggunaan ulang karakter pada beberapa adegan.
+- [x] Membuat model karakter, node rig, pivot, dan pose internal.
+- [x] Memvalidasi ID node, root, parent, siklus, dan konektivitas.
+- [x] Mengevaluasi transformasi parent-child menjadi matriks dunia.
+- [x] Menerapkan delta pose secara deterministik tanpa mutasi definisi.
+- [x] Menghubungkan referensi node ke AssetRegistry.
+- [x] Mengintegrasikan evaluasi rig dan komposisi karakter melalui backend Skia; Pillow hanya format pertukaran RGBA.
+- [x] Memisahkan pivot, anchor geometri, dan titik kait tubuh; mempertahankan lima titik kait baku.
+- [x] Menyediakan kontrak anchor universal backend-agnostik untuk karakter, benda, lingkungan, dan komponen aset.
+- [x] Menyediakan resolusi posisi/orientasi dunia, pencocokan kompatibilitas, kapasitas, constraint dasar, dan representasi interaksi multi-anchor.
+- [x] Menyediakan solver IK dua ruas yang tidak bergantung pada bentuk geometri karakter.
+- [x] Membuktikan satu kontrak rig untuk fixture stickman dan humanoid melalui artefak visual.
+- [ ] Memeriksa artefak visual universal anchor dan demonstrasi koneksi lintas aset dari CI setelah inspeksi visual.
+- [ ] Memeriksa enam kategori pose humanoid, artikulasi tangan, IK tangan/kaki, dan occlusion pada artefak CI.
+- [ ] Meluluskan seluruh tes proyek dan audit visual.
 
-**Gerbang:** karakter yang sama dapat menampilkan beberapa pose dan ekspresi secara konsisten.
+**Gerbang:** satu implementasi CharacterRig dapat mengevaluasi geometri/proporsi karakter yang berbeda; transformasi dan IK tetap sama, render order eksplisit, anchor universal dapat dipakai lintas aset serta koneksi dan transformasi dunianya dibuktikan. Seluruh bukti visual diperiksa. Interpolasi dan pemeliharaan hubungan sepanjang waktu tetap menjadi tanggung jawab Motion/Interaction System.
+
+### Integrasi Universal Anchor dengan Asset dan Scene
+
+- [x] Menetapkan sidecar metadata anchor tanpa mengubah skema proyek 1.0.0.
+- [x] Memuat dan memvalidasi metadata geometri serta anchor melalui AssetRegistry.
+- [x] Menyediakan adapter SceneInstance menjadi AnchorAsset dengan transformasi dunia.
+- [x] Menyamakan pivot renderer dengan pivot metadata aset.
+- [ ] Meluluskan tes integrasi dan CI pada branch PR.
+
+**Gerbang:** metadata dari berkas aset dapat dipakai oleh Universal Anchor melalui AssetRegistry dan SceneInstance; definisi aset dapat digunakan oleh banyak instance dengan transformasi berbeda.
 
 ## Tahap 5 — Motion dan Camera System
 
@@ -108,3 +128,15 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - Jangan mengerjakan fitur tahap lanjut dengan mengorbankan kontrak tahap sebelumnya.
 - Jangan menambahkan sistem genre atau aplikasi produksi ke engine inti.
 - Perubahan urutan harus disertai alasan teknis dan pembaruan roadmap.
+
+
+### Bukti Universal Anchor — pembaruan 2026-11-28
+
+- [x] Memuat metadata sidecar melalui AssetRegistry.
+- [x] Mengonversi SceneInstance menjadi AnchorAsset dengan matriks dunia per instance.
+- [x] Menambahkan pengujian integrasi karakter, properti, kursi, meja, dan lantai melalui satu kontrak.
+- [x] Mempertahankan lima alias tubuh lama sebagai adapter kompatibilitas.
+- [ ] Menjalankan ulang CI pada commit perbaikan dan memeriksa artefak visual terbaru.
+- [ ] Memeriksa hasil render pegangan, duduk, sandaran, pijakan, permukaan, serta penggunaan ulang aset.
+
+Gerbang Tahap 4 tetap terbuka sampai kedua butir pemeriksaan terakhir selesai. Status CI dari commit sebelumnya tidak dapat dipakai untuk menyatakan commit perbaikan telah lulus.

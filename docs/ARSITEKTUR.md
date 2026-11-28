@@ -51,19 +51,19 @@ Mengelola siklus hidup proyek, identitas adegan, registrasi komponen, dan koordi
 
 ### 2.3 Asset System
 
-Menyelesaikan identitas aset menjadi sumber daya yang dapat digunakan engine. AssetRegistry memetakan ID ke metadata dan path lokal yang telah diperiksa agar tetap berada di root proyek. Pengelolaan cache dan variasi aset belum diimplementasikan. Tidak menentukan kapan aset bergerak.
+Menyelesaikan identitas aset menjadi sumber daya yang dapat digunakan engine. AssetRegistry memetakan ID ke metadata dan path lokal yang telah diperiksa agar tetap berada di root proyek. Metadata geometri/anchor dapat dimuat dari sidecar opsional. Pengelolaan cache dan variasi aset belum diimplementasikan. Tidak menentukan kapan aset bergerak.
 
 ### 2.4 Character System
 
-Mendefinisikan struktur karakter, bagian tubuh, relasi rig, titik pivot, dan data pose. Tidak memiliki timeline global dan tidak merender seluruh adegan.
+Mendefinisikan struktur karakter, bagian tubuh, relasi rig, pivot, anchor geometri, data pose, dan IK. Tidak memiliki timeline global dan tidak merender seluruh adegan.
 
 ### 2.5 Environment System
 
-Menyediakan latar, bidang, properti lingkungan, dan susunan kedalaman. Tidak mengendalikan aksi karakter.
+Menyediakan latar, bidang, properti lingkungan, dan susunan kedalaman. Tidak mengendalikan aksi karakter. Aset lingkungan dapat mengekspos anchor permukaan melalui kontrak Universal Anchor yang sama dengan karakter dan properti.
 
 ### 2.6 Motion System
 
-Mengevaluasi gerakan berdasarkan waktu: transformasi, interpolasi, pose, dan interaksi. Menghasilkan keadaan objek yang siap dikomposisikan. Tidak menggambar piksel.
+Kelak mengevaluasi gerakan berdasarkan waktu: transformasi, interpolasi, pose, dan interaksi. Menghasilkan keadaan objek yang siap dikomposisikan. Tidak menggambar piksel. Solver global dan pemeliharaan koneksi sepanjang waktu berada di lapisan ini, bukan di Universal Anchor Foundation Tahap 4.
 
 ### 2.7 Camera System
 
@@ -79,12 +79,15 @@ Menentukan waktu lokal dan global, urutan adegan, serta sinkronisasi elemen. Men
 
 ### 2.10 Rendering dan Encoding
 
-Rendering mengubah keadaan adegan yang sudah dievaluasi menjadi frame. Renderer mengonsumsi model Scene dan meminta sumber melalui AssetRegistry; ia tidak memiliki registri atau resolver path sendiri. Encoding menggabungkan frame dan, bila diperlukan, audio menjadi berkas video. Keduanya merupakan tanggung jawab berbeda.
+Rendering mengubah keadaan adegan yang sudah dievaluasi menjadi frame. Renderer mengonsumsi model Scene dan meminta sumber melalui AssetRegistry; ia tidak memiliki registri atau resolver path sendiri. Skia menjadi backend rasterisasi dan komposisi produksi. Pillow hanya dipakai sebagai format pertukaran RGBA dan alat bantu lembar diagnostik. Encoding menggabungkan frame dan, bila diperlukan, audio menjadi berkas video. Keduanya merupakan tanggung jawab berbeda.
 
 ## 3. Aturan aliran data
 
 - Spesifikasi mentah divalidasi sebelum dipakai untuk rendering.
-- Aset dirujuk dengan ID melalui AssetRegistry, bukan disalin berulang ke setiap adegan.\n- SceneInstance menyimpan transformasi pemakaian aset; definisi aset tetap terpisah.\n- Pengurutan layer stabil dan tidak mengubah urutan deklarasi sumber.
+- Aset dirujuk dengan ID melalui AssetRegistry, bukan disalin berulang ke setiap adegan.
+- SceneInstance menyimpan transformasi pemakaian aset; definisi aset tetap terpisah.
+- Pengurutan instance Scene menggunakan layer menaik dan urutan deklarasi stabil untuk layer yang sama.
+- Pengurutan node karakter menggunakan render order global menaik, lalu urutan deklarasi node yang stabil untuk nilai setara. Kedalaman hierarki hanya menentukan transformasi parent-child, bukan urutan gambar.
 - Sistem gerakan menghasilkan transformasi; sistem rendering mengonsumsi transformasi tersebut.
 - Kamera mengonsumsi keadaan dunia dan menghasilkan tampilan.
 - Timeline memberikan waktu evaluasi yang eksplisit.
@@ -113,7 +116,7 @@ Evaluasi adegan harus dapat meminta keadaan pada waktu tertentu tanpa bergantung
 
 Python ditetapkan sebagai bahasa utama orkestrasi dan logika engine.
 
-Pilihan pustaka gambar/komposisi belum dibakukan. Prototipe awal menggunakan Pillow untuk komposisi dan CairoSVG untuk dekode vektor SVG. Skia tetap menjadi kandidat pembanding dan belum dipilih. Perbandingan harus memakai workload identik serta mencatat kualitas hasil, waktu render, penggunaan memori, dan kemudahan distribusi.
+Skia (`skia-python`) menjadi backend produksi untuk rasterisasi dan komposisi. Jalur CPU merupakan baseline wajib; GPU merupakan optimasi opsional. Pillow dipertahankan sebagai format pertukaran RGBA dan utilitas diagnostik, bukan pengganti backend karakter Skia. CairoSVG masih dapat dipakai sebagai jalur transisi untuk mengonversi SVG sebelum didekode Skia.
 
 FFmpeg menjadi kandidat untuk encoding video. Pemilihan final harus diuji pada pipeline nyata.
 
@@ -124,4 +127,35 @@ FFmpeg menjadi kandidat untuk encoding video. Pemilihan final harus diuji pada p
 - Motion tidak boleh bergantung pada backend gambar.
 - Renderer mengonsumsi model adegan yang telah dievaluasi.
 - Encoding tidak mengetahui struktur karakter atau objek.
+- Universal Anchor tidak bergantung pada backend renderer.
 - Hindari dependensi melingkar.
+
+## 8. Universal Anchor dan metadata aset
+
+Kontrak Universal Anchor berada pada `video2d.titik_kait` dan tidak membedakan karakter, benda, lingkungan, atau komponen aset. `AnchorDefinition` menyimpan ID lokal aset, posisi lokal X/Y, orientasi opsional, semantic tags, kategori kompatibilitas, radius kontak opsional, kapasitas koneksi opsional, dan metadata tambahan. ID anchor bebas; nama anchor tidak dipakai untuk memilih perilaku atau jenis benda.
+
+Perbedaan tanggung jawab:
+- **Pivot** adalah pusat transformasi lokal node/aset.
+- **Anchor** adalah referensi posisi/orientasi lokal untuk koneksi atau kontak.
+- **Constraint** adalah aturan yang membatasi hubungan antar-anchor, misalnya posisi, orientasi, toleransi, dan radius kontak.
+
+Ketiganya dapat memiliki posisi numerik yang sama, tetapi tidak saling menggantikan.
+
+Aset visual dapat memiliki sidecar bernama `<nama-berkas-aset>.anchors.json`. Sidecar tidak mengubah JSON proyek 1.0.0. Isinya memuat `asset_id`, `geometry.width/height`, `geometry.origin`, `geometry.pivot`, dan daftar `anchors`. Setiap anchor memakai kontrak `AnchorDefinition.from_dict`.
+
+Jalur integrasi:
+1. Sidecar dibaca dan divalidasi oleh AssetRegistry.
+2. AssetRegistry menyimpan metadata pada AssetRecord tanpa mengubah definisi aset atau skema proyek.
+3. SceneInstance menyimpan transformasi pemakaian aset secara independen.
+4. `anchor_asset_for_instance(record, instance)` menghasilkan AnchorAsset ber-ID instance dengan matriks dunia dari transformasi Scene dan pivot metadata.
+5. `resolve_anchor` mengubah koordinat lokal menjadi posisi/orientasi dunia.
+
+Karakter dapat masuk ke kontrak yang sama melalui `anchor_asset_from_rig`, yang menggabungkan matriks dunia node CharacterRig dengan matriks instance. Lima alias `hand_left`, `hand_right`, `foot_left`, `foot_right`, dan `body_center` tetap tersedia melalui adapter legacy `resolve_body_anchors`; lima alias tersebut bukan batas nama atau jumlah anchor Universal Anchor.
+
+`validate_interaction()` memvalidasi referensi aset/anchor, kompatibilitas kategori, tag wajib, kapasitas, dan constraint setiap pasangan dalam AnchorInteraction. Interaksi dapat merepresentasikan banyak pasangan. Fungsi ini tidak menghitung solusi global untuk beberapa constraint yang saling memengaruhi.
+
+`align_anchor_assets()` menghitung transformasi target untuk menyelaraskan satu pasangan anchor. Fungsi ini bukan solver multi-anchor. Solver global, penyelesaian konflik, collision detection umum, dan pemeliharaan koneksi sepanjang waktu tetap menjadi pekerjaan Interaction/Motion System.
+
+Renderer Skia hanya menggambar geometri dengan transformasi yang telah ditentukan. Renderer tidak menebak anchor, tidak memeriksa nama/jenis benda, dan tidak memiliki tanggung jawab Universal Anchor.
+
+Scene saat ini berupa daftar instance datar; nested transform belum didukung. Sidecar bersifat opsional agar proyek lama tetap kompatibel. Aset tanpa sidecar tetap dapat dirender, tetapi tidak dapat menjadi endpoint Universal Anchor melalui adapter Asset/Scene.

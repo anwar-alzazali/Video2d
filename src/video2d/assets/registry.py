@@ -1,10 +1,14 @@
-"""Registri aset dan resolver path lokal yang aman."""
+"""Registri aset, metadata geometri, dan resolver path lokal yang aman."""
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from math import isfinite
 from pathlib import Path, PurePosixPath
 from typing import Any
+
+from video2d.titik_kait import AnchorDefinition, UniversalAnchorError
 
 
 class AssetError(ValueError):
@@ -12,13 +16,32 @@ class AssetError(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class AssetGeometry:
+    """Batas, origin, dan pivot geometri dalam koordinat lokal piksel."""
+
+    width: float
+    height: float
+    origin_x: float
+    origin_y: float
+    pivot_x: float
+    pivot_y: float
+
+
+@dataclass(frozen=True, slots=True)
 class AssetRecord:
-    """Definisi aset terdaftar beserta lokasi lokal yang sudah diresolusi."""
+    """Definisi aset terdaftar beserta lokasi dan metadata geometri."""
 
     id: str
     type: str
     source: str
     path: Path
+    geometry: AssetGeometry | None = None
+    anchors: tuple[AnchorDefinition, ...] = ()
+
+    @property
+    def anchor_sidecar_path(self) -> Path:
+        """Path sidecar metadata yang menjadi bagian dari aset visual."""
+        return self.path.with_name(self.path.name + ".anchors.json")
 
 
 class AssetRegistry:
@@ -28,13 +51,69 @@ class AssetRegistry:
         self._records = dict(records)
         self._project_root = project_root
 
+    @staticmethod
+    def _load_anchor_metadata(asset_id: str, path: Path) -> tuple[AssetGeometry, tuple[AnchorDefinition, ...]]:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if data.get("asset_id") != asset_id:
+                raise AssetError(
+                    f"Metadata anchor {path.name} memiliki asset_id "
+                    f"'{data.get('asset_id')}', seharusnya '{asset_id}'."
+                )
+            geometry = data["geometry"]
+            pivot = geometry["pivot"]
+            origin = geometry.get("origin", {"x": 0, "y": 0})
+            bounds = AssetGeometry(
+                width=float(geometry["width"]),
+                height=float(geometry["height"]),
+                origin_x=float(origin["x"]),
+                origin_y=float(origin["y"]),
+                pivot_x=float(pivot["x"]),
+                pivot_y=float(pivot["y"]),
+            )
+            numbers = (
+                bounds.width, bounds.height, bounds.origin_x, bounds.origin_y,
+                bounds.pivot_x, bounds.pivot_y,
+            )
+            if not all(isfinite(value) for value in numbers):
+                raise AssetError(f"Geometri metadata anchor '{asset_id}' harus finite.")
+            if bounds.width <= 0 or bounds.height <= 0:
+                raise AssetError(f"Bounds geometri '{asset_id}' harus positif.")
+            for label, x, y in (
+                ("origin", bounds.origin_x, bounds.origin_y),
+                ("pivot", bounds.pivot_x, bounds.pivot_y),
+            ):
+                if not (0 <= x <= bounds.width and 0 <= y <= bounds.height):
+                    raise AssetError(
+                        f"{label} aset '{asset_id}' di luar bounds "
+                        f"(0, 0, {bounds.width}, {bounds.height})."
+                    )
+            anchors = tuple(AnchorDefinition.from_dict(item) for item in data["anchors"])
+            ids = [item.id for item in anchors]
+            if len(ids) != len(set(ids)):
+                raise AssetError(f"ID anchor duplikat pada aset '{asset_id}'.")
+            for anchor in anchors:
+                if not (0 <= anchor.x <= bounds.width and 0 <= anchor.y <= bounds.height):
+                    raise AssetError(
+                        f"Anchor '{asset_id}.{anchor.id}' di luar bounds geometri."
+                    )
+            if not anchors:
+                raise AssetError(f"Metadata aset '{asset_id}' wajib memiliki anchor.")
+            return bounds, anchors
+        except AssetError:
+            raise
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError, UniversalAnchorError) as error:
+            raise AssetError(
+                f"Metadata anchor aset '{asset_id}' tidak valid ({path.name}): {error}"
+            ) from error
+
     @classmethod
     def from_project(
         cls,
         project: dict[str, Any],
         project_root: Path,
     ) -> "AssetRegistry":
-        """Membangun registri dan memastikan semua sumber aset tersedia."""
+        """Membangun registri; sidecar anchor dimuat bila tersedia."""
         root = project_root.resolve()
         records: dict[str, AssetRecord] = {}
 
@@ -68,11 +147,18 @@ class AssetRegistry:
             if asset_type not in {"vector", "raster", "rig"}:
                 raise AssetError(f"Tipe aset tidak didukung: {asset_type}")
 
+            sidecar = path.with_name(path.name + ".anchors.json")
+            geometry = None
+            anchors: tuple[AnchorDefinition, ...] = ()
+            if sidecar.exists():
+                resolved_sidecar = sidecar.resolve()
+                if not resolved_sidecar.is_relative_to(root):
+                    raise AssetError(f"Path metadata anchor keluar dari root proyek: {sidecar.name}")
+                geometry, anchors = cls._load_anchor_metadata(asset_id, resolved_sidecar)
+
             records[asset_id] = AssetRecord(
-                id=asset_id,
-                type=asset_type,
-                source=source,
-                path=path,
+                id=asset_id, type=asset_type, source=source, path=path,
+                geometry=geometry, anchors=anchors,
             )
 
         return cls(records, root)

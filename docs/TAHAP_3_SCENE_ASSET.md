@@ -67,3 +67,37 @@ Renderer tidak lagi membangun dictionary aset atau menyelesaikan path sendiri. I
 - Belum ada parent-child scene graph.
 
 Tahap 3 belum selesai sampai CI dan tinjauan integrasi renderer lulus. Tahap berikutnya tidak boleh menganggap rig sudah dapat dirender hanya karena tipe `rig` sudah tercatat di registry.
+
+
+## Metadata geometri dan Universal Anchor
+
+Asset visual dapat memiliki sidecar `<nama-berkas-aset>.anchors.json`. Sidecar memuat `asset_id`, geometri `width/height`, `origin`, `pivot`, dan array `anchors`. Format ini berada di luar JSON proyek 1.0.0 sehingga tidak menambahkan properti proyek yang belum disahkan.
+
+Contoh ringkas:
+
+```json
+{
+  "asset_id": "meja",
+  "geometry": {
+    "width": 240,
+    "height": 120,
+    "origin": {"x": 0, "y": 0},
+    "pivot": {"x": 120, "y": 60}
+  },
+  "anchors": [
+    {
+      "id": "permukaan-atas",
+      "position": {"x": 120, "y": 12},
+      "orientation": 0,
+      "tags": ["contact", "support"],
+      "compatibility": ["support"],
+      "radius": 90,
+      "max_connections": 4
+    }
+  ]
+}
+```
+
+Sidecar diletakkan bersebelahan dengan aset, dengan nama misalnya `meja.svg.anchors.json`. AssetRegistry memuat dan memvalidasi ID aset, bounds, pivot, posisi anchor, serta keunikan ID. Aset tanpa sidecar tetap kompatibel dengan proyek lama, tetapi tidak dapat dikonversi menjadi AnchorAsset sampai metadata disediakan.
+
+Adapter `video2d.assets.anchor_asset_for_instance` menggabungkan AssetRecord dan SceneInstance. Posisi instance adalah posisi pivot di dunia; matriks dunia menghitung translasi, rotasi, dan skala non-uniform. Satu AssetRecord dapat dipakai oleh beberapa instance dengan matriks berbeda.
