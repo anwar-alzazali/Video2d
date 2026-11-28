@@ -65,6 +65,16 @@ class AssetRegistry:
             geometry = data["geometry"]
             pivot = geometry["pivot"]
             origin = geometry.get("origin", {"x": 0, "y": 0})
+            izin_pivot_luar = geometry.get("allow_external_pivot", False)
+            alasan_pivot_luar = geometry.get("external_pivot_reason")
+            if not isinstance(izin_pivot_luar, bool):
+                raise AssetError(
+                    f"allow_external_pivot aset '{asset_id}' harus berupa boolean."
+                )
+            if alasan_pivot_luar is not None and not isinstance(alasan_pivot_luar, str):
+                raise AssetError(
+                    f"external_pivot_reason aset '{asset_id}' harus berupa teks."
+                )
             bounds = AssetGeometry(
                 width=float(geometry["width"]),
                 height=float(geometry["height"]),
@@ -72,8 +82,8 @@ class AssetRegistry:
                 origin_y=float(origin["y"]),
                 pivot_x=float(pivot["x"]),
                 pivot_y=float(pivot["y"]),
-                allow_external_pivot=bool(geometry.get("allow_external_pivot", False)),
-                external_pivot_reason=geometry.get("external_pivot_reason"),
+                allow_external_pivot=izin_pivot_luar,
+                external_pivot_reason=alasan_pivot_luar,
             )
             numbers = (
                 bounds.width, bounds.height, bounds.origin_x, bounds.origin_y,
@@ -123,7 +133,7 @@ class AssetRegistry:
             return bounds, anchors
         except AssetError:
             raise
-        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError, UniversalAnchorError) as error:
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError, UniversalAnchorError, AttributeError) as error:
             raise AssetError(
                 f"Metadata anchor aset '{asset_id}' tidak valid ({path.name}): {error}"
             ) from error
