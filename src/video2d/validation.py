@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from math import isfinite
 from importlib.resources import files
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -55,11 +56,29 @@ def _source_path_error(source: str) -> str | None:
     return None
 
 
+def _non_finite_errors(value: Any, location: str = "$") -> list[str]:
+    """Menolak NaN/Infinity di seluruh struktur sebelum JSON Schema memeriksanya."""
+    errors: list[str] = []
+    if isinstance(value, float) and not isfinite(value):
+        return [f"{location}: angka harus finite, bukan NaN atau Infinity"]
+    if isinstance(value, dict):
+        for key, child in value.items():
+            errors.extend(_non_finite_errors(child, f"{location}.{key}"))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            errors.extend(_non_finite_errors(child, f"{location}[{index}]"))
+    return errors
+
+
 def validate_project(
     project: dict[str, Any],
     schema_path: Path | None = None,
 ) -> list[str]:
     """Mengembalikan daftar kesalahan; daftar kosong berarti spesifikasi valid."""
+    finite_errors = _non_finite_errors(project)
+    if finite_errors:
+        return sorted(finite_errors)
+
     validator = Draft202012Validator(load_schema(schema_path))
     errors = [
         f"{_format_path(error.absolute_path)}: {error.message}"
@@ -102,12 +121,19 @@ def validate_file(project_path: Path) -> list[str]:
     """Membaca JSON proyek dan memvalidasinya."""
     try:
         with project_path.open("r", encoding="utf-8") as file:
-            project = json.load(file)
+            project = json.load(
+                file,
+                parse_constant=lambda value: (_ for _ in ()).throw(
+                    ValueError(f"konstanta numerik {value} tidak diizinkan")
+                ),
+            )
     except json.JSONDecodeError as error:
         return [
             f"JSON tidak dapat dibaca: baris {error.lineno}, "
             f"kolom {error.colno}: {error.msg}"
         ]
+    except ValueError as error:
+        return [f"JSON tidak valid: {error}"]
     except OSError as error:
         return [f"Berkas tidak dapat dibaca: {error}"]
 
