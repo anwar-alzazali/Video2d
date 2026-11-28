@@ -47,3 +47,5 @@ Cabang-cabang lama yang menyimpang jauh dari main diselaraskan dengan mempertaha
 Commit baseline kode: `4f218d9a3329cd9de4d25dd3d4a34915d580af0f`.
 
 Status: **BASELINE TEKNIS CHARACTER SYSTEM STABIL**. Pekerjaan berikutnya dapat bercabang dari main setelah commit pencatatan status ini dan CI dokumentasi pasca-commit lulus.
+
+CI dokumentasi: perubahan pencatatan status ini berada pada commit main setelah commit baseline kode di atas. Status akhir baru ditetapkan setelah workflow CI pada head main terbaru lulus.
