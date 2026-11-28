@@ -13,7 +13,7 @@ from PIL import Image, ImageColor
 
 from video2d.assets import AssetError, AssetRecord, AssetRegistry, instance_world_matrix
 from video2d.characters import CharacterDefinition, CharacterRig
-from video2d.scene import Scene
+from video2d.scene import Scene, scene_transform_matrix
 
 
 class RenderError(ValueError):
@@ -34,12 +34,8 @@ def _multiply(left: Affine2D, right: Affine2D) -> Affine2D:
 
 
 def _scene_matrix(transform) -> Affine2D:
-    angle = radians(transform.rotation_deg)
-    a = cos(angle) * transform.scale_x
-    b = sin(angle) * transform.scale_x
-    c = -sin(angle) * transform.scale_y
-    d = cos(angle) * transform.scale_y
-    return (a, b, c, d, transform.x, transform.y)
+    """Gunakan matriks SceneInstance yang sama dengan adapter anchor karakter."""
+    return scene_transform_matrix(transform)
 
 
 def _warna(nilai):

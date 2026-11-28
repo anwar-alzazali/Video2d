@@ -6,10 +6,12 @@ from math import isfinite
 from typing import Mapping
 
 from video2d.characters.rig import CharacterRig
+from video2d.scene import SceneInstance, scene_transform_matrix
 from video2d.titik_kait import (
     AnchorAsset,
     AnchorDefinition,
     anchor_asset_from_rig as _anchor_asset_from_rig,
+    anchor_assets_from_rig as _anchor_assets_from_rig,
 )
 
 # Nama lama tetap tersedia sebagai alias konvensional, bukan daftar tertutup.
@@ -97,4 +99,19 @@ def anchor_asset_from_rig(
         pose_id=pose_id,
         instance_matrix=instance_matrix,
         metadata=metadata,
+    )
+
+
+def anchor_assets_for_scene_instance(
+    rig: CharacterRig,
+    instance: SceneInstance,
+    *,
+    pose_id: str | None = None,
+) -> dict[str, AnchorAsset]:
+    """Adaptasi anchor rig dengan matriks SceneInstance yang dipakai renderer."""
+    return _anchor_assets_from_rig(
+        rig,
+        instance.id,
+        pose_id=pose_id,
+        instance_matrix=scene_transform_matrix(instance.transform),
     )
