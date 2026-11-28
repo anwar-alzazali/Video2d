@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "background": "#20242B"
+  },
+  "assets": [
+    {
+      "id": "latar_utama",
+      "type": "raster",
+      "source": "assets/backgrounds/latar.webp"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "adegan_001",
+      "duration_frames": 90,
+      "instances": [
+        {
+          "id": "latar_instance",
+          "asset": "latar_utama",
+          "layer": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+"""Validasi struktur dan konsistensi referensi spesifikasi Video2d."""
+
+from __future__ import annotations
+
+import json
+from importlib.resources import files
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from jsonschema import Draft202012Validator
+
+
+def load_schema(schema_path: Path | None = None) -> dict[str, Any]:
+    """Memuat JSON Schema resmi dari paket atau path yang diberikan."""
+    if schema_path is not None:
+        with schema_path.open("r", encoding="utf-8") as file:
+            schema = json.load(file)
+    else:
+        schema_resource = files("video2d").joinpath("schema", "project.schema.json")
+        with schema_resource.open("r", encoding="utf-8") as file:
+            schema = json.load(file)
+    Draft202012Validator.check_schema(schema)
+    return schema
+
+
+def _format_path(parts: Any) -> str:
+    path = "$"
+    for part in parts:
+        path += f"[{part}]" if isinstance(part, int) else f".{part}"
+    return path
+
+
+def _duplicate_errors(values: list[str], location: str, label: str) -> list[str]:
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for value in values:
+        if value in seen:
+            duplicates.add(value)
+        seen.add(value)
+    return [
+        f"{location}: {label} '{value}' digunakan lebih dari sekali"
+        for value in sorted(duplicates)
+    ]
+
+
+def _source_path_error(source: str) -> str | None:
+    """Memastikan sumber aset berupa path relatif yang aman lintas platform."""
+    if source.startswith(("http://", "https://", "//")):
+        return "harus berupa path relatif lokal, bukan URL atau path jaringan"
+    if "\\" in source or ":" in source:
+        return "path tidak boleh memuat backslash atau awalan drive"
+    path = PurePosixPath(source)
+    if path.is_absolute() or any(part == ".." for part in path.parts):
+        return "path tidak boleh absolut atau melakukan traversal"
+    return None
+
+
+def validate_project(
+    project: dict[str, Any],
+    schema_path: Path | None = None,
+) -> list[str]:
+    """Mengembalikan daftar kesalahan; daftar kosong berarti spesifikasi valid."""
+    validator = Draft202012Validator(load_schema(schema_path))
+    errors = [
+        f"{_format_path(error.absolute_path)}: {error.message}"
+        for error in validator.iter_errors(project)
+    ]
+    if errors:
+        return sorted(errors)
+
+    asset_ids = [asset["id"] for asset in project["assets"]]
+    scene_ids = [scene["id"] for scene in project["scenes"]]
+    errors.extend(_duplicate_errors(asset_ids, "$.assets", "ID aset"))
+    errors.extend(_duplicate_errors(scene_ids, "$.scenes", "ID adegan"))
+
+    known_assets = set(asset_ids)
+    for scene_index, scene in enumerate(project["scenes"]):
+        instance_ids = [instance["id"] for instance in scene["instances"]]
+        errors.extend(
+            _duplicate_errors(
+                instance_ids,
+                f"$.scenes[{scene_index}].instances",
+                "ID instance",
+            )
+        )
+        for instance_index, instance in enumerate(scene["instances"]):
+            if instance["asset"] not in known_assets:
+                errors.append(
+                    f"$.scenes[{scene_index}].instances[{instance_index}].asset: "
+                    f"referensi aset '{instance['asset']}' tidak ditemukan"
+                )
+
+    for asset_index, asset in enumerate(project["assets"]):
+        path_error = _source_path_error(asset["source"])
+        if path_error:
+            errors.append(f"$.assets[{asset_index}].source: {path_error}")
+
+    return sorted(errors)
+
+
+def validate_file(project_path: Path) -> list[str]:
+    """Membaca JSON proyek dan memvalidasinya."""
+    try:
+        with project_path.open("r", encoding="utf-8") as file:
+            project = json.load(file)
+    except json.JSONDecodeError as error:
+        return [
+            f"JSON tidak dapat dibaca: baris {error.lineno}, "
+            f"kolom {error.colno}: {error.msg}"
+        ]
+    except OSError as error:
+        return [f"Berkas tidak dapat dibaca: {error}"]
+
+    if not isinstance(project, dict):
+        return ["$: dokumen proyek harus berupa objek JSON"]
+    return validate_project(project)
