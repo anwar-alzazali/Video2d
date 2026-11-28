@@ -370,3 +370,44 @@ def anchor_asset_from_rig(
         else:
             definitions.append(replace(extra, id=anchor_id, x=x, y=y))
     return AnchorAsset(id=asset_id, anchors=tuple(definitions), world_matrix=world)
+
+
+def anchor_assets_from_rig(
+    rig: Any,
+    asset_id: str,
+    *,
+    pose_id: str | None = None,
+    instance_matrix: Affine2D = IDENTITAS_AFFINE,
+    metadata_by_node: Mapping[str, Mapping[str, AnchorDefinition]] | None = None,
+) -> dict[str, AnchorAsset]:
+    """Buat satu AnchorAsset per node, memakai matriks dunia node yang benar.
+
+    Anchor dari node berbeda tidak boleh digabung di bawah satu matriks:
+    setiap ruas anatomi memiliki transformasi hasil evaluasi tersendiri.
+    Kunci hasil memakai `asset_id:node_id` agar referensi link tetap unik.
+    """
+    _validate_matrix(instance_matrix)
+    evaluated_nodes = {item.id: item for item in rig.evaluate(pose_id)}
+    result: dict[str, AnchorAsset] = {}
+    for node in rig.definition.nodes:
+        evaluated = evaluated_nodes.get(node.id)
+        if evaluated is None:
+            raise UniversalAnchorError(
+                f"Node karakter tidak dievaluasi: {node.id}."
+            )
+        world = _kali(instance_matrix, evaluated.world_matrix)
+        definitions = []
+        node_metadata = (metadata_by_node or {}).get(node.id, {})
+        for anchor_id, x, y in node.anchors:
+            extra = node_metadata.get(anchor_id)
+            definitions.append(
+                AnchorDefinition(id=anchor_id, x=x, y=y)
+                if extra is None
+                else replace(extra, id=anchor_id, x=x, y=y)
+            )
+        if definitions:
+            key = f"{asset_id}:{node.id}"
+            result[key] = AnchorAsset(
+                id=key, anchors=tuple(definitions), world_matrix=world
+            )
+    return result

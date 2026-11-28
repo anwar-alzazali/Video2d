@@ -481,3 +481,37 @@ def test_renderer_and_anchor_adapter_share_identical_instance_matrix(tmp_path):
         a * 20 + c * 10 + tx,
         b * 20 + d * 10 + ty,
     ) == pytest.approx((100, 70))
+
+
+
+def test_multi_node_rig_anchors_use_each_nodes_own_evaluated_world_matrix():
+    from video2d.characters import anchor_assets_from_rig
+
+    definition = CharacterDefinition.from_dict({
+        "id": "humanoid-multi-node",
+        "root_node": "torso",
+        "nodes": [
+            {
+                "id": "torso", "x": 10, "y": 20,
+                "geometry": {"anchors": {"pelvis": {"x": 4, "y": 8}}},
+            },
+            {
+                "id": "arm", "parent": "torso", "x": 30, "y": 5,
+                "geometry": {"anchors": {"palm": {"x": 6, "y": 2}}},
+            },
+        ],
+    })
+    rig = CharacterRig(definition)
+    instance = (2, 0, 0, 3, 100, 50)
+    assets = anchor_assets_from_rig(
+        rig, "hero", instance_matrix=instance
+    )
+
+    pelvis = resolve_anchor(assets["hero:torso"], "pelvis")
+    palm = resolve_anchor(assets["hero:arm"], "palm")
+
+    # Torso node translation (10,20) + anchor (4,8), then instance scale/translation.
+    assert (pelvis.x, pelvis.y) == pytest.approx((128, 134))
+    # Arm inherits torso translation plus its own local offset and anchor (6,2).
+    assert (palm.x, palm.y) == pytest.approx((192, 131))
+    assert assets["hero:torso"].world_matrix != assets["hero:arm"].world_matrix
