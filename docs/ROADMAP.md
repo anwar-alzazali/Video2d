@@ -13,15 +13,18 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 
 **Gerbang:** kontrak dan batas antarmodul cukup jelas untuk diimplementasikan tanpa keputusan tersembunyi.
 
-## Tahap 1 — Kontrak dan model data
+## Tahap 1 — Kontrak dan validator
 
-- Membuat JSON Schema formal.
-- Membuat model data proyek, aset, adegan, instance, transformasi, dan timeline.
-- Membuat validator dengan pesan kesalahan yang jelas.
-- Membuat fixture JSON valid dan tidak valid.
-- Menguji kompatibilitas versi kontrak.
+- [x] Membuat JSON Schema formal versi 1.0.0.
+- [x] Menetapkan aturan waktu berbasis frame integer.
+- [x] Menetapkan koordinat kanvas dan nilai efektif transformasi.
+- [x] Membuat validator struktur dan konsistensi referensi.
+- [x] Membuat fixture dan pengujian validasi.
+- [x] Menambahkan perintah CLI untuk validasi.
+- [ ] Menjalankan dan meluluskan CI pada pull request.
+- [ ] Meninjau kompatibilitas dan batas kontrak sebelum dinyatakan stabil.
 
-**Gerbang:** spesifikasi dapat divalidasi secara deterministik tanpa melakukan rendering.
+**Gerbang:** spesifikasi dapat divalidasi secara deterministik tanpa melakukan rendering; seluruh pengujian Tahap 1 lulus di CI.
 
 ## Tahap 2 — Prototipe renderer dan komposisi
 
