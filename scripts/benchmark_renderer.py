@@ -101,6 +101,7 @@ def ukur(folder: Path) -> dict:
 
 
 def main() -> None:
+    global ITERATIONS, WARMUP
     parser = argparse.ArgumentParser(description="Benchmark jalur produksi renderer Skia.")
     parser.add_argument("--iterations", type=int, default=ITERATIONS)
     parser.add_argument("--warmup", type=int, default=WARMUP)
@@ -108,7 +109,6 @@ def main() -> None:
     if args.iterations < 1 or args.warmup < 0:
         parser.error("iterations harus positif dan warmup tidak boleh negatif")
 
-    global ITERATIONS, WARMUP
     ITERATIONS, WARMUP = args.iterations, args.warmup
     with tempfile.TemporaryDirectory() as sementara:
         hasil = ukur(Path(sementara))
