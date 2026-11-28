@@ -93,15 +93,17 @@ Rendering mengubah keadaan adegan yang sudah dievaluasi menjadi frame. Encoding 
 
 ## 4. Koordinat dan waktu
 
-Kontrak awal menetapkan:
+Kontrak versi 1.0.0 menetapkan:
 - koordinat layar menggunakan piksel;
 - titik asal layar berada di kiri atas;
 - sumbu X bertambah ke kanan;
 - sumbu Y bertambah ke bawah;
-- durasi dan waktu dalam detik;
-- frame rate dinyatakan dalam frame per detik.
+- posisi dan ukuran menggunakan satuan piksel;
+- durasi adegan menggunakan jumlah frame integer;
+- frame rate dinyatakan dalam frame per detik;
+- interval frame adegan menggunakan batas awal inklusif dan akhir eksklusif.
 
-Sistem internal boleh memakai representasi lain, tetapi konversinya harus terpusat dan terdokumentasi.
+Durasi dalam detik dihitung dari jumlah frame dibagi frame rate. Representasi waktu internal lain diperbolehkan jika konversinya terpusat dan deterministik.
 
 ## 5. Determinisme
 
@@ -111,7 +113,7 @@ Evaluasi adegan harus dapat meminta keadaan pada waktu tertentu tanpa bergantung
 
 Python ditetapkan sebagai bahasa utama orkestrasi dan logika engine.
 
-Pilihan pustaka gambar/komposisi belum dibakukan. Skia merupakan kandidat prototipe; alternatif harus dibandingkan berdasarkan dukungan vektor-raster, transformasi, clipping, teks, performa, kemudahan distribusi, dan kualitas hasil.
+Pilihan pustaka gambar/komposisi belum dibakukan. Prototipe awal menggunakan Pillow untuk komposisi dan CairoSVG untuk dekode vektor SVG. Skia tetap menjadi kandidat pembanding dan belum dipilih. Perbandingan harus memakai workload identik serta mencatat kualitas hasil, waktu render, penggunaan memori, dan kemudahan distribusi.
 
 FFmpeg menjadi kandidat untuk encoding video. Pemilihan final harus diuji pada pipeline nyata.
 

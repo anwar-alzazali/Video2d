@@ -21,20 +21,23 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - [x] Membuat validator struktur dan konsistensi referensi.
 - [x] Membuat fixture dan pengujian validasi.
 - [x] Menambahkan perintah CLI untuk validasi.
-- [ ] Menjalankan dan meluluskan CI pada pull request.
+- [x] Menjalankan dan meluluskan CI pada pull request.
 - [ ] Meninjau kompatibilitas dan batas kontrak sebelum dinyatakan stabil.
 
 **Gerbang:** spesifikasi dapat divalidasi secara deterministik tanpa melakukan rendering; seluruh pengujian Tahap 1 lulus di CI.
 
 ## Tahap 2 — Prototipe renderer dan komposisi
 
-- Membandingkan kandidat pustaka rendering.
-- Menggambar bentuk vektor.
-- Memuat gambar raster.
-- Menyusun layer, transformasi, opacity, dan clipping.
-- Mengukur waktu render dan penggunaan memori.
+- [x] Membuat backend awal Pillow + CairoSVG.
+- [x] Menggambar aset vektor SVG dan memuat aset raster.
+- [x] Menyusun layer dengan urutan deterministik.
+- [x] Menerapkan transformasi dasar dan opacity.
+- [x] Menguji determinisme frame.
+- [x] Membandingkan kandidat renderer kedua pada workload sintetis.
+- [x] Mengukur waktu render dan penggunaan memori di GitHub Actions.
+- [x] Meninjau bukti visual hasil render.
 
-**Gerbang:** satu frame hybrid vektor-raster berhasil dirender dengan bukti visual dan hasil pengukuran.
+**Gerbang prototipe dasar:** tercapai pada commit `83b03376`. Skia unggul pada waktu render workload sintetis, tetapi belum dipilih sebagai backend final. Kualitas dan performa pada workload animasi representatif masih harus diuji.
 
 ## Tahap 3 — Scene dan Asset System
 
