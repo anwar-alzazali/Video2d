@@ -122,7 +122,7 @@ def main() -> None:
     direktori = ROOT / "benchmark-output"
     direktori.mkdir(exist_ok=True)
     berkas = direktori / "report.json"
-    berkas.write_text(json.dumps(laporan, indent=2, allow_nan=False) + "\\n", encoding="utf-8")
+    berkas.write_text(json.dumps(laporan, indent=2, allow_nan=False) + chr(10), encoding="utf-8")
     # Baca ulang agar artefak yang diunggah terbukti merupakan JSON valid.
     json.loads(berkas.read_text(encoding="utf-8"))
     print(json.dumps(laporan, indent=2, allow_nan=False))
