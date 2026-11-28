@@ -20,6 +20,8 @@ def test_render_scene_composites_svg_and_raster_in_layer_order(tmp_path: Path):
         ],
     }
     scene = {
+        "id": "adegan",
+        "duration_frames": 1,
         "instances": [
             {"id": "atas", "asset": "raster", "layer": 2, "transform": {"x": 20, "y": 20}},
             {"id": "bawah", "asset": "vektor", "layer": 1, "transform": {"x": 20, "y": 20}},
@@ -39,7 +41,7 @@ def test_render_scene_applies_opacity_and_is_deterministic(tmp_path: Path):
         "project": {"width": 16, "height": 16, "fps": 24, "background": "#ffffff"},
         "assets": [{"id": "hitam", "type": "raster", "source": "hitam.png"}],
     }
-    scene = {"instances": [{
+    scene = {"id": "adegan", "duration_frames": 1, "instances": [{
         "id": "objek", "asset": "hitam", "layer": 0,
         "transform": {"x": 8, "y": 8, "opacity": 0.5},
     }]}
@@ -52,11 +54,12 @@ def test_render_scene_applies_opacity_and_is_deterministic(tmp_path: Path):
 
 
 def test_render_scene_rejects_rig_asset_for_now(tmp_path: Path):
+    (tmp_path / "tokoh.json").write_text("{}", encoding="utf-8")
     project = {
         "project": {"width": 8, "height": 8, "fps": 24},
         "assets": [{"id": "tokoh", "type": "rig", "source": "tokoh.json"}],
     }
-    scene = {"instances": [{"id": "tokoh-1", "asset": "tokoh", "layer": 0}]}
+    scene = {"id": "adegan", "duration_frames": 1, "instances": [{"id": "tokoh-1", "asset": "tokoh", "layer": 0}]}
 
     try:
         render_scene(project, scene, tmp_path)

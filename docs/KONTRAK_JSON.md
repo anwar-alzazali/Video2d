@@ -108,7 +108,7 @@ Setiap instance memiliki `id`, `asset`, `layer`, dan `transform` opsional. Angka
 
 JSON Schema memeriksa bentuk dan rentang nilai. Validator Python juga memeriksa ID duplikat, referensi aset yang hilang, dan path sumber aset yang tidak aman.
 
-Validator belum membuka atau memeriksa keberadaan file aset. Pemeriksaan keberadaan, format, dan isi aset menjadi tanggung jawab Asset System.
+Validator JSON tidak membuka file aset. Setelah spesifikasi lolos validasi, AssetRegistry memeriksa keberadaan file dan memastikan path hasil resolusi tetap berada di dalam root proyek. Pemeriksaan isi SVG, dimensi raster, metadata warna, dan struktur rig belum termasuk kemampuan registry tahap ini.
 
 ## 10. Hal yang ditunda
 
