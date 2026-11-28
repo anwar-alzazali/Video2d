@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+      # Tahap dokumentasi belum memiliki paket Python. Kondisi diletakkan
+      # pada langkah, bukan job, agar workflow tetap menghasilkan status CI.
+      - name: Siapkan Python
+        if: ${{ hashFiles('pyproject.toml') != '' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Pasang paket
+        if: ${{ hashFiles('pyproject.toml') != '' }}
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Jalankan pengujian
+        if: ${{ hashFiles('pyproject.toml') != '' }}
+        run: python -m pytest

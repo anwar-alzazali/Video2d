@@ -1,0 +1,101 @@
+# Roadmap Video2d
+
+Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikutnya tidak dianggap selesai hanya karena berkas atau kelas sudah dibuat.
+
+## Tahap 0 — Fondasi arsitektur
+
+- [x] Menetapkan visi Hybrid 2D.
+- [x] Menetapkan batas lingkup engine.
+- [x] Menetapkan tanggung jawab modul.
+- [x] Menyusun rancangan awal kontrak JSON.
+- [ ] Meninjau dan menyetujui keputusan koordinat, waktu, transformasi, dan rig.
+- [ ] Menentukan kriteria prototipe renderer.
+
+**Gerbang:** kontrak dan batas antarmodul cukup jelas untuk diimplementasikan tanpa keputusan tersembunyi.
+
+## Tahap 1 — Kontrak dan model data
+
+- Membuat JSON Schema formal.
+- Membuat model data proyek, aset, adegan, instance, transformasi, dan timeline.
+- Membuat validator dengan pesan kesalahan yang jelas.
+- Membuat fixture JSON valid dan tidak valid.
+- Menguji kompatibilitas versi kontrak.
+
+**Gerbang:** spesifikasi dapat divalidasi secara deterministik tanpa melakukan rendering.
+
+## Tahap 2 — Prototipe renderer dan komposisi
+
+- Membandingkan kandidat pustaka rendering.
+- Menggambar bentuk vektor.
+- Memuat gambar raster.
+- Menyusun layer, transformasi, opacity, dan clipping.
+- Mengukur waktu render dan penggunaan memori.
+
+**Gerbang:** satu frame hybrid vektor-raster berhasil dirender dengan bukti visual dan hasil pengukuran.
+
+## Tahap 3 — Scene dan Asset System
+
+- Memuat aset berdasarkan ID.
+- Memisahkan definisi aset dan instance.
+- Menyusun scene graph dan urutan layer.
+- Menangani referensi hilang dan format tidak didukung.
+
+**Gerbang:** adegan dapat dibangun dari spesifikasi dan aset tanpa logika khusus per contoh.
+
+## Tahap 4 — Character System
+
+- Struktur karakter berlapis.
+- Hierarki bagian tubuh dan pivot.
+- Rig 2D dasar.
+- Pose dan ekspresi.
+- Penggunaan ulang karakter pada beberapa adegan.
+
+**Gerbang:** karakter yang sama dapat menampilkan beberapa pose dan ekspresi secara konsisten.
+
+## Tahap 5 — Motion dan Camera System
+
+- Transformasi berdasarkan waktu.
+- Keyframe dan interpolasi.
+- Gerak dasar karakter dan objek.
+- Koordinat dunia dan kamera.
+- Gerakan kamera dan framing.
+
+**Gerbang:** keadaan adegan dapat dievaluasi pada waktu acak dan menghasilkan hasil yang konsisten.
+
+## Tahap 6 — Environment dan Effects
+
+- Latar berlapis.
+- Kedalaman dan parallax.
+- Properti lingkungan.
+- Bayangan, mask, partikel, dan efek yang terukur.
+
+**Gerbang:** beberapa jenis lingkungan dapat dibuat dari aset dan parameter tanpa mengubah core.
+
+## Tahap 7 — Timeline dan Video Output
+
+- Timeline multiadegan.
+- Penentuan durasi dan frame.
+- Transisi.
+- Pipeline frame sequence.
+- Integrasi encoder video.
+- Sinkronisasi audio sebagai kemampuan terpisah.
+
+**Gerbang:** proyek multiadegan menghasilkan video dengan durasi dan frame rate yang sesuai spesifikasi.
+
+## Tahap 8 — Validasi produksi
+
+- Uji beberapa proyek dengan spesifikasi berbeda.
+- Uji penggunaan ulang aset.
+- Uji determinisme.
+- Uji performa dan memori.
+- Uji kegagalan dan pemulihan.
+- Dokumentasi batas kemampuan engine.
+
+**Gerbang:** engine terbukti dapat digunakan ulang, bukan hanya menjalankan satu demo.
+
+## Aturan perpindahan tahap
+
+- Setiap tahap harus memiliki bukti dan pengujian.
+- Jangan mengerjakan fitur tahap lanjut dengan mengorbankan kontrak tahap sebelumnya.
+- Jangan menambahkan sistem genre atau aplikasi produksi ke engine inti.
+- Perubahan urutan harus disertai alasan teknis dan pembaruan roadmap.
