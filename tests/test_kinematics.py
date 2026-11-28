@@ -84,3 +84,40 @@ def test_rig_memvalidasi_bounds_node_dengan_ukuran_citra_aktual(size):
         from video2d.characters import CharacterError
         with pytest.raises(CharacterError):
             rig.validate_asset_dimensions(node, *size)
+
+
+def test_pose_delta_ik_menolak_parent_dengan_skala_non_uniform():
+    from video2d.characters import pose_delta_for_limb
+
+    rig = CharacterRig(CharacterDefinition.from_dict({
+        "id": "rig-skala-non-uniform",
+        "root_node": "root",
+        "nodes": [
+            {"id": "root", "scale_x": 2.0, "scale_y": 1.0},
+            {"id": "upper", "parent": "root", "x": 10.0},
+            {"id": "lower", "parent": "upper", "x": 10.0},
+        ],
+    }))
+    solution = solve_two_bone((0.0, 0.0), (12.0, 8.0), 10.0, 10.0)
+
+    with pytest.raises(KinematicsError, match="skala seragam"):
+        pose_delta_for_limb(rig, "upper", "lower", solution)
+
+
+def test_pose_delta_ik_menerima_parent_dengan_skala_seragam():
+    from video2d.characters import pose_delta_for_limb
+
+    rig = CharacterRig(CharacterDefinition.from_dict({
+        "id": "rig-skala-seragam",
+        "root_node": "root",
+        "nodes": [
+            {"id": "root", "scale_x": 2.0, "scale_y": 2.0},
+            {"id": "upper", "parent": "root", "x": 10.0},
+            {"id": "lower", "parent": "upper", "x": 10.0},
+        ],
+    }))
+    solution = solve_two_bone((0.0, 0.0), (12.0, 8.0), 10.0, 10.0)
+    delta = pose_delta_for_limb(rig, "upper", "lower", solution)
+
+    assert set(delta) == {"upper", "lower"}
+    assert all(math.isfinite(item.rotation_deg) for item in delta.values())

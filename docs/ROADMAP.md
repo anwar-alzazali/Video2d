@@ -150,4 +150,15 @@ Bukti visual fixture yang dibuat dengan menggambar karakter/properti melalui str
 - [ ] Membuktikan kontak lintas instance tanpa menurunkan transformasi properti dari anchor karakter.
 - [ ] Memeriksa artefak visual Skia aktual dari `render_scene()`.
 
-Status gerbang Tahap 4: **BELUM LULUS** sampai aset sumber dan sidecar tersedia, seluruh tes lulus pada head terbaru, dan artefak visual aktual diperiksa.
+Catatan status: **BELUM LULUS** di atas merujuk pada validasi aset produksi dan bukti visual lintas aset, bukan pada kesiapan fondasi perangkat lunak. Gerbang baseline teknis Character System ditetapkan terpisah pada bagian keputusan baseline di bawah; ketersediaan aset produksi tidak menghalangi baseline tersebut.
+
+
+### Keputusan baseline teknis Character System — 2026-11-29
+
+Gerbang Tahap 4 dipisahkan menjadi dua hal agar pembangunan engine tidak tertahan oleh pekerjaan aset:
+
+**Baseline teknis Character System (wajib sebelum merge):** validasi definisi dan hierarki rig, transformasi lokal/dunia, pivot, pose deterministik, render order, adapter anchor berbasis matriks, IK dua ruas beserta kasus degenerat/batas transformasi, integrasi renderer, seluruh tes, dan benchmark pada head terbaru.
+
+**Validasi aset produksi (ditunda, bukan penghalang baseline):** audit kualitas ilustrasi, sidecar dari aset sumber eksternal, serta inspeksi visual kontak lintas karakter/properti/lingkungan. Fixture teknis hanya boleh membuktikan kontrak dan perilaku matematis; tidak boleh diklaim sebagai aset produksi.
+
+Dengan demikian, Tahap 4 dapat dinyatakan **BASELINE TEKNIS STABIL** setelah PR #1–#10 digabung berurutan dan CI main pasca-merge lulus. Status ini tidak menyatakan validasi aset produksi, Motion System, kamera, timeline, atau ekspor video selesai.
