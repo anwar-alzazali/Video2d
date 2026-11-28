@@ -120,42 +120,8 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - Perubahan urutan harus disertai alasan teknis dan pembaruan roadmap.
 
 
-### Bukti Universal Anchor — pembaruan 2026-11-28
-
-- [x] Memuat metadata sidecar melalui AssetRegistry.
-- [x] Mengonversi SceneInstance menjadi AnchorAsset dengan matriks dunia per instance.
-- [x] Menambahkan pengujian integrasi karakter, properti, kursi, meja, dan lantai melalui satu kontrak.
-- [x] Mempertahankan lima alias tubuh lama sebagai adapter kompatibilitas.
-- [ ] Menjalankan ulang CI pada commit perbaikan dan memeriksa artefak visual terbaru.
-- [ ] Memeriksa hasil render pegangan, duduk, sandaran, pijakan, permukaan, serta penggunaan ulang aset.
-
-Gerbang Tahap 4 tetap terbuka sampai kedua butir pemeriksaan terakhir selesai. Status CI dari commit sebelumnya tidak dapat dipakai untuk menyatakan commit perbaikan telah lulus.
-
-
-### Koreksi status audit Tahap 4 — 2026-11-29
-
-Bukti visual fixture yang dibuat dengan menggambar karakter/properti melalui string SVG atau geometri dalam skrip Python tidak sah untuk gerbang Tahap 4 dan telah dikeluarkan dari CI. Butir berikut yang sebelumnya dicentang hanya berdasarkan fixture tersebut harus dianggap **belum terbukti**:
-- [ ] Membuktikan rig dengan aset karakter sumber independen, bukan gambar pengganti yang dibuat skrip.
-- [ ] Membuktikan Universal Anchor dengan sidecar aktual untuk karakter, properti, dan lingkungan melalui AssetRegistry dan SceneInstance.
-- [ ] Membuktikan kontak lintas instance tanpa menurunkan transformasi properti dari anchor karakter.
-- [ ] Memeriksa artefak visual Skia aktual dari `render_scene()`.
-
-Catatan status: **BELUM LULUS** di atas merujuk pada validasi aset produksi dan bukti visual lintas aset, bukan pada kesiapan fondasi perangkat lunak. Gerbang baseline teknis Character System ditetapkan terpisah pada bagian keputusan baseline di bawah; ketersediaan aset produksi tidak menghalangi baseline tersebut.
-
-
-### Keputusan baseline teknis Character System — 2026-11-29
-
-Gerbang Tahap 4 dipisahkan menjadi dua hal agar pembangunan engine tidak tertahan oleh pekerjaan aset:
-
-**Baseline teknis Character System (wajib sebelum merge):** validasi definisi dan hierarki rig, transformasi lokal/dunia, pivot, pose deterministik, render order, adapter anchor berbasis matriks, IK dua ruas beserta kasus degenerat/batas transformasi, integrasi renderer, seluruh tes, dan benchmark pada head terbaru.
-
-**Validasi aset produksi (ditunda, bukan penghalang baseline):** audit kualitas ilustrasi, sidecar dari aset sumber eksternal, serta inspeksi visual kontak lintas karakter/properti/lingkungan. Fixture teknis hanya boleh membuktikan kontrak dan perilaku matematis; tidak boleh diklaim sebagai aset produksi.
-
-**Status baseline teknis Character System: STABIL.** PR #1–#10 telah digabung berurutan. CI pada main pasca-merge, commit `4f218d9a3329cd9de4d25dd3d4a34915d580af0f`, lulus pada run `46200016284` (job test dan benchmark sukses). Status ini tidak menyatakan validasi aset produksi, Motion System, kamera, timeline, audio, atau ekspor video selesai.
-
-
 ## Catatan audit main — 2026-11-29
 
-Audit menemukan inkonsistensi status roadmap lama. Bagian Tahap 4 di atas menjadi status otoritatif: baseline perangkat lunak Character System stabil, sedangkan validasi aset produksi belum selesai. Butir lama yang menyebut seluruh audit visual sebagai gerbang baseline tidak lagi berlaku.
+Baseline teknis Character System stabil dan PR #1–#10 telah digabung. Validasi aset produksi, sidecar independen, inspeksi kualitas ilustrasi, dan pembuktian kontak visual lintas aset masih tertunda; semuanya bukan bagian dari klaim baseline teknis.
 
-Benchmark CI mengukur jalur produksi `video2d.rendering.render_scene()` dengan backend Skia. Benchmark ini bukan perbandingan Pillow dan Skia; Pillow hanya menjadi format keluaran RGBA. Klaim perbandingan backend memerlukan implementasi pembanding independen dan workload yang setara.
+Benchmark CI mengukur jalur produksi `video2d.rendering.render_scene()` dengan backend Skia. Benchmark ini bukan perbandingan Pillow dan Skia. Pillow hanya menjadi format keluaran RGBA. Klaim perbandingan backend memerlukan dua implementasi independen dan workload setara.
