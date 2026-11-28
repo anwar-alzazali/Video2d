@@ -54,32 +54,22 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 
 ## Tahap 4 — Character System
 
-- [x] Membuat model karakter, node rig, pivot, dan pose internal.
-- [x] Memvalidasi ID node, root, parent, siklus, dan konektivitas.
-- [x] Mengevaluasi transformasi parent-child menjadi matriks dunia.
-- [x] Menerapkan delta pose secara deterministik tanpa mutasi definisi.
-- [x] Menghubungkan referensi node ke AssetRegistry.
-- [x] Mengintegrasikan evaluasi rig dan komposisi karakter melalui backend Skia; Pillow hanya format pertukaran RGBA.
-- [x] Memisahkan pivot, anchor geometri, dan titik kait tubuh; mempertahankan lima titik kait baku.
-- [x] Menyediakan kontrak anchor universal backend-agnostik untuk karakter, benda, lingkungan, dan komponen aset.
-- [x] Menyediakan resolusi posisi/orientasi dunia, pencocokan kompatibilitas, kapasitas, constraint dasar, dan representasi interaksi multi-anchor.
-- [x] Menyediakan solver IK dua ruas yang tidak bergantung pada bentuk geometri karakter.
-- [ ] Membuktikan satu kontrak rig dengan aset sumber aktual melalui artefak visual yang dirender jalur produksi.
-- [ ] Memeriksa artefak visual universal anchor dan demonstrasi koneksi lintas aset dari CI setelah inspeksi visual.
-- [ ] Memeriksa enam kategori pose humanoid, artikulasi tangan, IK tangan/kaki, dan occlusion pada artefak CI.
-- [ ] Meluluskan seluruh tes proyek dan audit visual.
+**Status baseline teknis: STABIL (PR #1–#10 telah digabung).**
 
-**Gerbang:** satu implementasi CharacterRig dapat mengevaluasi geometri/proporsi karakter yang berbeda; transformasi dan IK tetap sama, render order eksplisit, anchor universal dapat dipakai lintas aset serta koneksi dan transformasi dunianya dibuktikan. Seluruh bukti visual diperiksa. Interpolasi dan pemeliharaan hubungan sepanjang waktu tetap menjadi tanggung jawab Motion/Interaction System.
+- [x] Model karakter, node rig, pivot, dan pose.
+- [x] Validasi hierarki, siklus, konektivitas, bounds, dan nilai numerik.
+- [x] Transformasi lokal/dunia dan evaluasi pose deterministik.
+- [x] Integrasi rig dan komposisi melalui backend Skia.
+- [x] Universal Anchor backend-agnostik dan adapter matriks dunia.
+- [x] Solver IK dua ruas beserta kasus degenerat dan batas transformasi.
+- [x] Unit test, integrasi, dan benchmark jalur produksi pada baseline.
 
-### Integrasi Universal Anchor dengan Asset dan Scene
+**Validasi aset produksi — belum selesai, bukan penghalang baseline teknis:**
+- [ ] Menguji aset karakter, properti, dan lingkungan sumber independen beserta sidecar aktual.
+- [ ] Memeriksa kontak lintas instance melalui AssetRegistry dan SceneInstance.
+- [ ] Memeriksa artefak visual aktual dari `render_scene()`, bukan fixture ilustrasi sintetis.
 
-- [x] Menetapkan sidecar metadata anchor tanpa mengubah skema proyek 1.0.0.
-- [x] Memuat dan memvalidasi metadata geometri serta anchor melalui AssetRegistry.
-- [x] Menyediakan adapter SceneInstance menjadi AnchorAsset dengan transformasi dunia.
-- [x] Menyamakan pivot renderer dengan pivot metadata aset.
-- [ ] Meluluskan tes integrasi dan CI pada branch PR.
-
-**Gerbang:** metadata dari berkas aset dapat dipakai oleh Universal Anchor melalui AssetRegistry dan SceneInstance; definisi aset dapat digunakan oleh banyak instance dengan transformasi berbeda.
+**Gerbang:** baseline teknis dianggap stabil setelah seluruh tes dan benchmark lulus pada head terbaru. Validasi kualitas seni dan aset produksi tetap menjadi pekerjaan tersendiri. Interpolasi gerak, pemeliharaan hubungan sepanjang waktu, dan kamera berada di tahap berikutnya.
 
 ## Tahap 5 — Motion dan Camera System
 
@@ -130,35 +120,8 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - Perubahan urutan harus disertai alasan teknis dan pembaruan roadmap.
 
 
-### Bukti Universal Anchor — pembaruan 2026-11-28
+## Catatan audit main — 2026-11-29
 
-- [x] Memuat metadata sidecar melalui AssetRegistry.
-- [x] Mengonversi SceneInstance menjadi AnchorAsset dengan matriks dunia per instance.
-- [x] Menambahkan pengujian integrasi karakter, properti, kursi, meja, dan lantai melalui satu kontrak.
-- [x] Mempertahankan lima alias tubuh lama sebagai adapter kompatibilitas.
-- [ ] Menjalankan ulang CI pada commit perbaikan dan memeriksa artefak visual terbaru.
-- [ ] Memeriksa hasil render pegangan, duduk, sandaran, pijakan, permukaan, serta penggunaan ulang aset.
+Baseline teknis Character System stabil dan PR #1–#10 telah digabung. Validasi aset produksi, sidecar independen, inspeksi kualitas ilustrasi, dan pembuktian kontak visual lintas aset masih tertunda; semuanya bukan bagian dari klaim baseline teknis.
 
-Gerbang Tahap 4 tetap terbuka sampai kedua butir pemeriksaan terakhir selesai. Status CI dari commit sebelumnya tidak dapat dipakai untuk menyatakan commit perbaikan telah lulus.
-
-
-### Koreksi status audit Tahap 4 — 2026-11-29
-
-Bukti visual fixture yang dibuat dengan menggambar karakter/properti melalui string SVG atau geometri dalam skrip Python tidak sah untuk gerbang Tahap 4 dan telah dikeluarkan dari CI. Butir berikut yang sebelumnya dicentang hanya berdasarkan fixture tersebut harus dianggap **belum terbukti**:
-- [ ] Membuktikan rig dengan aset karakter sumber independen, bukan gambar pengganti yang dibuat skrip.
-- [ ] Membuktikan Universal Anchor dengan sidecar aktual untuk karakter, properti, dan lingkungan melalui AssetRegistry dan SceneInstance.
-- [ ] Membuktikan kontak lintas instance tanpa menurunkan transformasi properti dari anchor karakter.
-- [ ] Memeriksa artefak visual Skia aktual dari `render_scene()`.
-
-Catatan status: **BELUM LULUS** di atas merujuk pada validasi aset produksi dan bukti visual lintas aset, bukan pada kesiapan fondasi perangkat lunak. Gerbang baseline teknis Character System ditetapkan terpisah pada bagian keputusan baseline di bawah; ketersediaan aset produksi tidak menghalangi baseline tersebut.
-
-
-### Keputusan baseline teknis Character System — 2026-11-29
-
-Gerbang Tahap 4 dipisahkan menjadi dua hal agar pembangunan engine tidak tertahan oleh pekerjaan aset:
-
-**Baseline teknis Character System (wajib sebelum merge):** validasi definisi dan hierarki rig, transformasi lokal/dunia, pivot, pose deterministik, render order, adapter anchor berbasis matriks, IK dua ruas beserta kasus degenerat/batas transformasi, integrasi renderer, seluruh tes, dan benchmark pada head terbaru.
-
-**Validasi aset produksi (ditunda, bukan penghalang baseline):** audit kualitas ilustrasi, sidecar dari aset sumber eksternal, serta inspeksi visual kontak lintas karakter/properti/lingkungan. Fixture teknis hanya boleh membuktikan kontrak dan perilaku matematis; tidak boleh diklaim sebagai aset produksi.
-
-**Status baseline teknis Character System: STABIL.** PR #1–#10 telah digabung berurutan. CI pada main pasca-merge, commit `4f218d9a3329cd9de4d25dd3d4a34915d580af0f`, lulus pada run `46200016284` (job test dan benchmark sukses). Status ini tidak menyatakan validasi aset produksi, Motion System, kamera, timeline, audio, atau ekspor video selesai.
+Benchmark CI mengukur jalur produksi `video2d.rendering.render_scene()` dengan backend Skia. Benchmark ini bukan perbandingan Pillow dan Skia. Pillow hanya menjadi format keluaran RGBA. Klaim perbandingan backend memerlukan dua implementasi independen dan workload setara.

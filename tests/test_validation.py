@@ -76,3 +76,22 @@ def test_properti_tidak_dikenal_ditolak():
     project = deepcopy(PROJECT_VALID)
     project["project"]["renderer_internal"] = "unknown"
     assert validate_project(project)
+
+
+
+def test_nan_dan_infinity_ditolak_di_seluruh_proyek():
+    for nilai in (float("nan"), float("inf"), float("-inf")):
+        project = deepcopy(PROJECT_VALID)
+        project["scenes"][0]["instances"][0]["transform"]["x"] = nilai
+        errors = validate_project(project)
+        assert errors
+        assert any("finite" in error for error in errors)
+
+
+def test_nan_dan_infinity_ditolak_di_metadata_proyek():
+    for nilai in (float("nan"), float("inf"), float("-inf")):
+        project = deepcopy(PROJECT_VALID)
+        project["project"]["custom"] = {"nilai": nilai}
+        errors = validate_project(project)
+        assert errors
+        assert any("finite" in error for error in errors)

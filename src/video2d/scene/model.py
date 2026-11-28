@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 from typing import Any
 
 
@@ -22,7 +23,7 @@ class Transform:
     @classmethod
     def from_dict(cls, values: dict[str, Any] | None) -> "Transform":
         values = values or {}
-        return cls(
+        hasil = cls(
             x=float(values.get("x", 0)),
             y=float(values.get("y", 0)),
             scale_x=float(values.get("scale_x", 1)),
@@ -32,6 +33,19 @@ class Transform:
             anchor_x=float(values.get("anchor_x", 0.5)),
             anchor_y=float(values.get("anchor_y", 0.5)),
         )
+        numerik = (
+            hasil.x, hasil.y, hasil.scale_x, hasil.scale_y,
+            hasil.rotation_deg, hasil.opacity, hasil.anchor_x, hasil.anchor_y,
+        )
+        if not all(isfinite(value) for value in numerik):
+            raise ValueError("Transformasi adegan harus berisi angka finite.")
+        if hasil.scale_x <= 0 or hasil.scale_y <= 0:
+            raise ValueError("Skala transformasi adegan harus lebih besar dari nol.")
+        if not 0 <= hasil.opacity <= 1:
+            raise ValueError("Opacity transformasi adegan harus berada pada rentang 0 sampai 1.")
+        if not 0 <= hasil.anchor_x <= 1 or not 0 <= hasil.anchor_y <= 1:
+            raise ValueError("Anchor transformasi adegan harus berada pada rentang 0 sampai 1.")
+        return hasil
 
 
 @dataclass(frozen=True, slots=True)
