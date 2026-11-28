@@ -5,6 +5,13 @@ from PIL import Image
 from video2d.rendering import render_scene
 
 
+def _project(root: Path, assets: list[dict]) -> dict:
+    return {
+        "project": {"width": 64, "height": 64, "fps": 24, "background": "#ffffff"},
+        "assets": assets,
+    }
+
+
 def test_render_scene_composites_svg_and_raster_in_layer_order(tmp_path: Path):
     (tmp_path / "lingkaran.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">'
@@ -12,35 +19,28 @@ def test_render_scene_composites_svg_and_raster_in_layer_order(tmp_path: Path):
         encoding="utf-8",
     )
     Image.new("RGBA", (10, 10), (0, 0, 255, 255)).save(tmp_path / "kotak.png")
-    project = {
-        "project": {"width": 40, "height": 40, "fps": 30, "background": "#ffffff"},
-        "assets": [
-            {"id": "vektor", "type": "vector", "source": "lingkaran.svg"},
-            {"id": "raster", "type": "raster", "source": "kotak.png"},
-        ],
-    }
+    project = _project(tmp_path, [
+        {"id": "vektor", "type": "vector", "source": "lingkaran.svg"},
+        {"id": "raster", "type": "raster", "source": "kotak.png"},
+    ])
     scene = {
-        "id": "adegan",
-        "duration_frames": 1,
+        "id": "adegan", "duration_frames": 1,
         "instances": [
             {"id": "atas", "asset": "raster", "layer": 2, "transform": {"x": 20, "y": 20}},
             {"id": "bawah", "asset": "vektor", "layer": 1, "transform": {"x": 20, "y": 20}},
-        ]
+        ],
     }
 
     frame = render_scene(project, scene, tmp_path)
 
-    assert frame.size == (40, 40)
+    assert frame.size == (64, 64)
     assert frame.getpixel((20, 20)) == (0, 0, 255, 255)
     assert frame.getpixel((14, 14)) == (255, 0, 0, 255)
 
 
 def test_render_scene_applies_opacity_and_is_deterministic(tmp_path: Path):
     Image.new("RGBA", (8, 8), (0, 0, 0, 255)).save(tmp_path / "hitam.png")
-    project = {
-        "project": {"width": 16, "height": 16, "fps": 24, "background": "#ffffff"},
-        "assets": [{"id": "hitam", "type": "raster", "source": "hitam.png"}],
-    }
+    project = _project(tmp_path, [{"id": "hitam", "type": "raster", "source": "hitam.png"}])
     scene = {"id": "adegan", "duration_frames": 1, "instances": [{
         "id": "objek", "asset": "hitam", "layer": 0,
         "transform": {"x": 8, "y": 8, "opacity": 0.5},
@@ -50,20 +50,91 @@ def test_render_scene_applies_opacity_and_is_deterministic(tmp_path: Path):
     second = render_scene(project, scene, tmp_path)
 
     assert first.tobytes() == second.tobytes()
-    assert first.getpixel((8, 8)) == (127, 127, 127, 255)
+    pixel = first.getpixel((8, 8))
+    # Skia melakukan kuantisasi alpha 8-bit; toleransi satu tingkat kanal
+    # diperlukan untuk hasil komposisi setengah transparan lintas versi backend.
+    assert pixel[:3] in {(126, 126, 126), (127, 127, 127)}
+    assert pixel[3] == 255
 
 
-def test_render_scene_rejects_rig_asset_for_now(tmp_path: Path):
-    (tmp_path / "tokoh.json").write_text("{}", encoding="utf-8")
-    project = {
-        "project": {"width": 8, "height": 8, "fps": 24},
-        "assets": [{"id": "tokoh", "type": "rig", "source": "tokoh.json"}],
-    }
-    scene = {"id": "adegan", "duration_frames": 1, "instances": [{"id": "tokoh-1", "asset": "tokoh", "layer": 0}]}
+def test_render_scene_renders_rig_parts_and_named_pose(tmp_path: Path):
+    Image.new("RGBA", (12, 12), (255, 0, 0, 255)).save(tmp_path / "badan.png")
+    Image.new("RGBA", (6, 6), (0, 0, 255, 255)).save(tmp_path / "tangan.png")
+    (tmp_path / "karakter.json").write_text(
+        """{
+          "character_format_version": "1.0.0",
+          "id": "tokoh", "root_node": "badan",
+          "nodes": [
+            {"id": "badan", "asset": "badan", "x": 0, "y": 0},
+            {"id": "tangan", "parent": "badan", "asset": "tangan", "x": 12, "y": 0}
+          ],
+          "poses": {
+            "angkat": {"tangan": {"x": 0, "y": 12, "rotation_deg": 0}}
+          }
+        }""",
+        encoding="utf-8",
+    )
+    project = _project(tmp_path, [
+        {"id": "badan", "type": "raster", "source": "badan.png"},
+        {"id": "tangan", "type": "raster", "source": "tangan.png"},
+        {"id": "tokoh", "type": "rig", "source": "karakter.json"},
+    ])
+    scene = {"id": "adegan", "duration_frames": 1, "instances": [{
+        "id": "pemeran", "asset": "tokoh", "layer": 0,
+        "transform": {"x": 10, "y": 10},
+    }]}
+
+    base = render_scene(project, scene, tmp_path)
+    raised = render_scene(project, scene, tmp_path, character_poses={"pemeran": "angkat"})
+
+    assert base.getpixel((15, 15)) == (255, 0, 0, 255)
+    assert base.getpixel((24, 12)) == (0, 0, 255, 255)
+    assert raised.getpixel((24, 12)) == (255, 255, 255, 255)
+    assert raised.getpixel((24, 24)) == (0, 0, 255, 255)
+    assert base.tobytes() != raised.tobytes()
+
+
+def test_render_scene_rejects_invalid_rig_reference(tmp_path: Path):
+    (tmp_path / "karakter.json").write_text(
+        '{"character_format_version":"1.0.0","id":"tokoh","root_node":"badan",'
+        '"nodes":[{"id":"badan","asset":"hilang"}]}',
+        encoding="utf-8",
+    )
+    project = _project(tmp_path, [{"id": "tokoh", "type": "rig", "source": "karakter.json"}])
+    scene = {"id": "adegan", "duration_frames": 1, "instances": [{
+        "id": "pemeran", "asset": "tokoh", "layer": 0,
+    }]}
 
     try:
         render_scene(project, scene, tmp_path)
     except ValueError as error:
-        assert "belum didukung" in str(error)
+        assert "tidak ditemukan" in str(error)
     else:
-        raise AssertionError("Aset rig seharusnya ditolak pada prototipe renderer")
+        raise AssertionError("Referensi aset rig yang hilang harus ditolak")
+
+
+def test_same_character_definition_can_be_reused_across_scenes(tmp_path: Path):
+    Image.new("RGBA", (8, 8), (20, 80, 160, 255)).save(tmp_path / "badan.png")
+    (tmp_path / "karakter.json").write_text(
+        '{"character_format_version":"1.0.0","id":"tokoh","root_node":"badan",'
+        '"nodes":[{"id":"badan","asset":"badan"}],"poses":{}}',
+        encoding="utf-8",
+    )
+    project = _project(tmp_path, [
+        {"id": "badan", "type": "raster", "source": "badan.png"},
+        {"id": "tokoh", "type": "rig", "source": "karakter.json"},
+    ])
+    scene_1 = {"id": "adegan-1", "duration_frames": 1, "instances": [{
+        "id": "pemeran-a", "asset": "tokoh", "layer": 0, "transform": {"x": 5, "y": 6},
+    }]}
+    scene_2 = {"id": "adegan-2", "duration_frames": 1, "instances": [{
+        "id": "pemeran-b", "asset": "tokoh", "layer": 0, "transform": {"x": 30, "y": 28},
+    }]}
+
+    frame_1 = render_scene(project, scene_1, tmp_path)
+    frame_2 = render_scene(project, scene_2, tmp_path)
+
+    # Ambil sampel bagian dalam raster, bukan piksel batas tepat pada origin.
+    assert frame_1.getpixel((8, 9)) == (20, 80, 160, 255)
+    assert frame_2.getpixel((33, 31)) == (20, 80, 160, 255)
+    assert frame_1.tobytes() != frame_2.tobytes()

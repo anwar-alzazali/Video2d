@@ -1,4 +1,4 @@
-"""Benchmark Pillow/CairoSVG versus Skia on a shared vector-raster workload."""
+"""Ukur baseline Skia pada workload vektor dan raster."""
 from __future__ import annotations
 import argparse, hashlib, json, os, resource, subprocess, sys, tempfile, time, tracemalloc
 from pathlib import Path
@@ -63,20 +63,14 @@ def run(backend, folder):
       "pixel_sha256":hashlib.sha256(pixels).hexdigest(),"preview":str(preview.relative_to(ROOT))}
 
 def main():
-    parser=argparse.ArgumentParser(); parser.add_argument("--backend",choices=["pillow","skia"])
-    args=parser.parse_args()
-    if args.backend:
-        with tempfile.TemporaryDirectory() as temp: print(json.dumps(run(args.backend,Path(temp))))
-        return
-    results=[]
-    for backend in ("pillow","skia"):
-        proc=subprocess.run([sys.executable,__file__,"--backend",backend],cwd=ROOT,text=True,
-          capture_output=True,env={**os.environ,"PYTHONPATH":str(ROOT/"src")})
-        if proc.returncode:
-            print(f"Backend {backend} gagal:\\n{proc.stdout}\\n{proc.stderr}", file=sys.stderr)
-            raise SystemExit(proc.returncode)
-        results.append(json.loads(proc.stdout.strip().splitlines()[-1]))
-    report={"runner":os.environ.get("RUNNER_NAME","GitHub Actions ubuntu-latest"),"results":results}
-    out=ROOT/"benchmark-output"/"report.json"; out.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--backend",choices=["skia"],default="skia")
+    parser.parse_args()
+    with tempfile.TemporaryDirectory() as temp:
+        result=run("skia",Path(temp))
+    report={"renderer":"skia-python","runner":os.environ.get("RUNNER_NAME","GitHub Actions ubuntu-latest"),"results":[result]}
+    out=ROOT/"benchmark-output"/"report.json"
+    out.write_text(json.dumps(report,indent=2)+"\\n",encoding="utf-8")
     print(json.dumps(report,indent=2))
+
 if __name__=="__main__": main()

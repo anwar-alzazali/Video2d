@@ -20,6 +20,10 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
+      - name: Pasang pustaka sistem Skia
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1
       - name: Pasang paket
         run: |
           python -m pip install --upgrade pip
@@ -47,6 +51,14 @@ jobs:
           python -m pip install -e ".[benchmark]"
       - name: Jalankan benchmark Pillow dan Skia
         run: python scripts/benchmark_renderer.py
+      - name: Render fixture karakter multi-bagian
+        run: python scripts/render_character_showcase.py
+      - name: Render lembar diagnostik rig, titik kait, dan IK melalui Skia
+        run: python scripts/render_character_rig_diagnostics.py
+      - name: Buktikan fleksibilitas stickman dan humanoid melalui Skia
+        run: python scripts/render_character_flexibility_diagnostics.py
+      - name: Buktikan koneksi anchor universal lintas aset melalui Skia
+        run: python scripts/render_universal_anchor_diagnostics.py
       - name: Simpan laporan dan bukti visual
         uses: actions/upload-artifact@v4
         with:
