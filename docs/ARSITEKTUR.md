@@ -51,7 +51,7 @@ Mengelola siklus hidup proyek, identitas adegan, registrasi komponen, dan koordi
 
 ### 2.3 Asset System
 
-Menyelesaikan identitas aset menjadi sumber daya yang dapat digunakan engine. Mengelola metadata, format, cache, dan pemeriksaan ketersediaan. Tidak menentukan kapan aset bergerak.
+Menyelesaikan identitas aset menjadi sumber daya yang dapat digunakan engine. AssetRegistry memetakan ID ke metadata dan path lokal yang telah diperiksa agar tetap berada di root proyek. Pengelolaan cache dan variasi aset belum diimplementasikan. Tidak menentukan kapan aset bergerak.
 
 ### 2.4 Character System
 
@@ -79,12 +79,12 @@ Menentukan waktu lokal dan global, urutan adegan, serta sinkronisasi elemen. Men
 
 ### 2.10 Rendering dan Encoding
 
-Rendering mengubah keadaan adegan yang sudah dievaluasi menjadi frame. Encoding menggabungkan frame dan, bila diperlukan, audio menjadi berkas video. Keduanya merupakan tanggung jawab berbeda.
+Rendering mengubah keadaan adegan yang sudah dievaluasi menjadi frame. Renderer mengonsumsi model Scene dan meminta sumber melalui AssetRegistry; ia tidak memiliki registri atau resolver path sendiri. Encoding menggabungkan frame dan, bila diperlukan, audio menjadi berkas video. Keduanya merupakan tanggung jawab berbeda.
 
 ## 3. Aturan aliran data
 
 - Spesifikasi mentah divalidasi sebelum dipakai untuk rendering.
-- Aset dirujuk dengan ID, bukan disalin berulang ke setiap adegan.
+- Aset dirujuk dengan ID melalui AssetRegistry, bukan disalin berulang ke setiap adegan.\n- SceneInstance menyimpan transformasi pemakaian aset; definisi aset tetap terpisah.\n- Pengurutan layer stabil dan tidak mengubah urutan deklarasi sumber.
 - Sistem gerakan menghasilkan transformasi; sistem rendering mengonsumsi transformasi tersebut.
 - Kamera mengonsumsi keadaan dunia dan menghasilkan tampilan.
 - Timeline memberikan waktu evaluasi yang eksplisit.

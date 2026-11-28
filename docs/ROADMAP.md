@@ -41,12 +41,15 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 
 ## Tahap 3 — Scene dan Asset System
 
-- Memuat aset berdasarkan ID.
-- Memisahkan definisi aset dan instance.
-- Menyusun scene graph dan urutan layer.
-- Menangani referensi hilang dan format tidak didukung.
+- [x] Membuat AssetRegistry dan resolver path lokal.
+- [x] Memisahkan definisi aset dari instance adegan.
+- [x] Membuat model Scene, SceneInstance, dan Transform bertipe.
+- [x] Menetapkan pengurutan layer yang stabil.
+- [x] Mengintegrasikan registry dan model scene ke renderer prototipe.
+- [x] Menambahkan pengujian unit dan integrasi.
+- [ ] Meluluskan CI dan meninjau integrasi.
 
-**Gerbang:** adegan dapat dibangun dari spesifikasi dan aset tanpa logika khusus per contoh.
+**Gerbang:** adegan dibangun dari model bertipe; semua ID aset diselesaikan melalui satu registry; path aset tidak dapat keluar dari root proyek; renderer tidak memiliki parser atau resolver aset sendiri.
 
 ## Tahap 4 — Character System
 

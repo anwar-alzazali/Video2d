@@ -18,7 +18,7 @@ def pillow(folder):
     from video2d.rendering import render_scene
     project = {"project":{"width":WIDTH,"height":HEIGHT,"fps":30,"background":"#202938"},
       "assets":[{"id":"v","type":"vector","source":"shape.svg"},{"id":"r","type":"raster","source":"texture.png"}]}
-    scene = {"instances":[
+    scene = {"id":"benchmark_scene","duration_frames":1,"instances":[
       {"id":"shape","asset":"v","layer":1,"transform":{"x":470,"y":340,"scale_x":1.2,"scale_y":1.2}},
       {"id":"texture","asset":"r","layer":2,"transform":{"x":850,"y":400,"scale_x":1.1,"scale_y":1.1,"rotation_deg":-8,"opacity":0.72}}]}
     return render_scene(project, scene, folder)

@@ -1,0 +1,83 @@
+"""Model adegan bertipe dengan urutan layer yang deterministik."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True, slots=True)
+class Transform:
+    """Transformasi lokal instance dengan nilai efektif kontrak 1.0.0."""
+
+    x: float = 0.0
+    y: float = 0.0
+    scale_x: float = 1.0
+    scale_y: float = 1.0
+    rotation_deg: float = 0.0
+    opacity: float = 1.0
+    anchor_x: float = 0.5
+    anchor_y: float = 0.5
+
+    @classmethod
+    def from_dict(cls, values: dict[str, Any] | None) -> "Transform":
+        values = values or {}
+        return cls(
+            x=float(values.get("x", 0)),
+            y=float(values.get("y", 0)),
+            scale_x=float(values.get("scale_x", 1)),
+            scale_y=float(values.get("scale_y", 1)),
+            rotation_deg=float(values.get("rotation_deg", 0)),
+            opacity=float(values.get("opacity", 1)),
+            anchor_x=float(values.get("anchor_x", 0.5)),
+            anchor_y=float(values.get("anchor_y", 0.5)),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SceneInstance:
+    """Pemakaian satu aset di dalam adegan; bukan definisi aset."""
+
+    id: str
+    asset_id: str
+    layer: int
+    transform: Transform
+
+    @classmethod
+    def from_dict(cls, values: dict[str, Any]) -> "SceneInstance":
+        return cls(
+            id=values["id"],
+            asset_id=values["asset"],
+            layer=int(values["layer"]),
+            transform=Transform.from_dict(values.get("transform")),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Scene:
+    """Adegan dengan instance yang tetap terpisah dari definisi aset."""
+
+    id: str
+    duration_frames: int
+    instances: tuple[SceneInstance, ...]
+
+    @classmethod
+    def from_dict(cls, values: dict[str, Any]) -> "Scene":
+        return cls(
+            id=values["id"],
+            duration_frames=int(values["duration_frames"]),
+            instances=tuple(
+                SceneInstance.from_dict(instance)
+                for instance in values.get("instances", [])
+            ),
+        )
+
+    def ordered_instances(self) -> tuple[SceneInstance, ...]:
+        """Urutkan layer menaik dan pertahankan urutan JSON untuk layer setara."""
+        return tuple(
+            instance
+            for _, instance in sorted(
+                enumerate(self.instances),
+                key=lambda item: (item[1].layer, item[0]),
+            )
+        )
