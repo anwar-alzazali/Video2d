@@ -34,6 +34,12 @@ class CharacterNode:
     @classmethod
     def from_dict(cls, values: dict[str, Any]) -> "CharacterNode":
         geometry = values.get("geometry") or {}
+        allow_external_pivot = values.get("allow_external_pivot", False)
+        external_pivot_reason = values.get("external_pivot_reason")
+        if not isinstance(allow_external_pivot, bool):
+            raise CharacterError("allow_external_pivot node harus berupa boolean.")
+        if external_pivot_reason is not None and not isinstance(external_pivot_reason, str):
+            raise CharacterError("external_pivot_reason node harus berupa teks.")
         anchors = []
         for name, point in (geometry.get("anchors") or {}).items():
             raw_x = point.get("x") if isinstance(point, dict) else None
@@ -64,8 +70,8 @@ class CharacterNode:
             bounds_width=(float(values["geometry"]["width"]) if values.get("geometry") and "width" in values["geometry"] else None),
             bounds_height=(float(values["geometry"]["height"]) if values.get("geometry") and "height" in values["geometry"] else None),
             anchors=tuple(anchors),
-            allow_external_pivot=bool(values.get("allow_external_pivot", False)),
-            external_pivot_reason=values.get("external_pivot_reason"),
+            allow_external_pivot=allow_external_pivot,
+            external_pivot_reason=external_pivot_reason,
         )
 
 

@@ -110,13 +110,14 @@ def test_unknown_pose_is_rejected():
 
 
 def test_validate_assets_accepts_registered_visual_assets(tmp_path):
-    (tmp_path / "kepala.svg").write_text("<svg/>", encoding="utf-8")
+    (tmp_path / "kepala.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="48"></svg>', encoding="utf-8")
     registry = AssetRegistry.from_project({
         "assets": [{"id": "kepala", "type": "vector", "source": "kepala.svg"}]
     }, tmp_path)
     rig = CharacterRig(_definition([
         {"id": "badan"},
-        {"id": "kepala", "parent": "badan", "asset": "kepala"},
+        {"id": "kepala", "parent": "badan", "asset": "kepala",
+         "geometry": {"width": 32, "height": 48}},
     ]))
 
     rig.validate_assets(registry)
@@ -389,3 +390,23 @@ def test_anchor_non_finite_ditolak():
     ])
     with pytest.raises(CharacterError, match="tidak finite"):
         CharacterRig(definition)
+
+
+
+@pytest.mark.parametrize("value", ["false", 0, 1])
+def test_external_pivot_permission_must_be_boolean(value):
+    with pytest.raises(CharacterError, match="harus berupa boolean"):
+        _definition([{
+            "id": "badan", "allow_external_pivot": value,
+            "external_pivot_reason": "poros di luar bidang",
+            "geometry": {"width": 20, "height": 20, "anchors": {}},
+        }])
+
+
+def test_external_pivot_reason_must_be_text():
+    with pytest.raises(CharacterError, match="harus berupa teks"):
+        _definition([{
+            "id": "badan", "allow_external_pivot": True,
+            "external_pivot_reason": 123,
+            "geometry": {"width": 20, "height": 20, "anchors": {}},
+        }])

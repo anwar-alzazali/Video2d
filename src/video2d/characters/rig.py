@@ -250,7 +250,7 @@ class CharacterRig:
                     )
 
     def validate_assets(self, registry: AssetRegistry) -> None:
-        """Pastikan setiap referensi bagian karakter menunjuk aset visual terdaftar."""
+        """Pastikan aset node memiliki bounds lokal yang eksplisit dan konsisten."""
         for node in self.definition.nodes:
             if node.asset_id is None:
                 continue
@@ -260,6 +260,43 @@ class CharacterRig:
                     f"Aset node '{node.id}' harus bertipe vector atau raster, "
                     f"bukan '{record.type}'."
                 )
+            if node.bounds_width is None or node.bounds_height is None:
+                raise CharacterError(
+                    f"Node visual '{node.id}' wajib memiliki geometry.width dan "
+                    "geometry.height agar pivot/anchor memakai ruang piksel aset."
+                )
+            if record.geometry is not None and (
+                abs(node.bounds_width - record.geometry.width) > 1e-6
+                or abs(node.bounds_height - record.geometry.height) > 1e-6
+            ):
+                raise CharacterError(
+                    f"Bounds node '{node.id}' ({node.bounds_width}x{node.bounds_height}) "
+                    f"tidak cocok dengan sidecar aset '{record.id}' "
+                    f"({record.geometry.width}x{record.geometry.height})."
+                )
+
+    @staticmethod
+    def validate_asset_dimensions(
+        node: CharacterNode, image_width: int, image_height: int
+    ) -> None:
+        """Cocokkan bounds lokal node dengan ukuran citra hasil dekode renderer."""
+        if node.bounds_width is None or node.bounds_height is None:
+            raise CharacterError(
+                f"Node visual '{node.id}' wajib memiliki geometry.width dan geometry.height."
+            )
+        if (
+            not isfinite(float(image_width)) or not isfinite(float(image_height))
+            or image_width <= 0 or image_height <= 0
+        ):
+            raise CharacterError(f"Ukuran citra node '{node.id}' tidak valid.")
+        if (
+            abs(node.bounds_width - image_width) > 1e-6
+            or abs(node.bounds_height - image_height) > 1e-6
+        ):
+            raise CharacterError(
+                f"Bounds node '{node.id}' ({node.bounds_width}x{node.bounds_height}) "
+                f"tidak cocok dengan citra aktual ({image_width}x{image_height})."
+            )
 
     def evaluate(self, pose_id: str | None = None) -> tuple[EvaluatedNode, ...]:
         """Hitung transformasi dunia; hasil diurutkan menurut draw_order global."""
