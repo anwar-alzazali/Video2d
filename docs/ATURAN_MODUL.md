@@ -1,0 +1,75 @@
+# Aturan Modul Video2d
+
+## 1. Prinsip kepemilikan
+
+Setiap kemampuan memiliki satu modul pemilik. Modul lain menggunakan antarmuka pemilik, bukan membuat implementasi kedua.
+
+| Modul | Tanggung jawab tunggal | Bukan tanggung jawabnya |
+|---|---|---|
+| validation | Memeriksa spesifikasi dan referensi | Memperbaiki adegan atau merender |
+| core | Siklus hidup proyek dan koordinasi | Detail gambar dan animasi |
+| scene | Struktur serta instance adegan | Menghitung codec video |
+| assets | Memuat, mengidentifikasi, dan menyediakan aset | Menggerakkan aset |
+| character | Struktur tokoh, rig, pivot, pose | Timeline global dan komposisi final |
+| environment | Latar dan elemen lingkungan | Aksi tokoh |
+| motion | Evaluasi transformasi dan gerakan | Menggambar frame |
+| camera | Transformasi tampilan kamera | Mengubah transformasi dunia |
+| effects | Evaluasi parameter efek visual | Sinkronisasi seluruh proyek |
+| timeline | Waktu global/lokal dan urutan adegan | Menggambar objek |
+| rendering | Mengubah keadaan adegan menjadi frame | Keputusan cerita |
+| encoding | Mengemas frame menjadi video | Mengatur pose atau kamera |
+
+## 2. Aturan penambahan fitur
+
+Sebelum menambahkan fitur:
+1. Identifikasi kemampuan yang dibutuhkan.
+2. Temukan modul pemiliknya.
+3. Periksa apakah kemampuan serupa sudah ada.
+4. Perluas modul pemilik bila masih satu tanggung jawab.
+5. Buat modul baru hanya jika ada tanggung jawab mandiri yang jelas.
+6. Dokumentasikan kontrak dan tambahkan pengujian.
+
+Jangan membuat modul baru hanya untuk membungkus satu fungsi tanpa alasan arsitektural.
+
+## 3. Pemisahan data dan instance
+
+- Definisi aset disimpan terpisah dari instance aset di adegan.
+- Definisi rig karakter terpisah dari instance karakter.
+- Data gerakan terpisah dari aset visual.
+- Keadaan hasil evaluasi tidak boleh merusak definisi sumber.
+- Cache tidak boleh menjadi sumber kebenaran.
+
+## 4. Kontrak antarmodul
+
+Setiap antarmuka harus menjelaskan:
+- data masuk;
+- data keluar;
+- satuan dan sistem koordinat;
+- siapa pemilik data;
+- perilaku saat input tidak valid;
+- apakah operasi mengubah data atau menghasilkan nilai baru;
+- kemungkinan kegagalan dan cara melaporkannya.
+
+Gunakan tipe data dan model yang eksplisit. Hindari dictionary bebas yang menyebarkan asumsi antarbagian.
+
+## 5. Larangan tumpang tindih
+
+- Jangan menghitung gerakan di renderer.
+- Jangan menghitung ulang gerakan yang sudah menjadi tanggung jawab Motion System.
+- Jangan membuat setiap modul memiliki parser JSON sendiri.
+- Jangan membuat setiap jenis aset memiliki timeline sendiri.
+- Jangan membuat Character System dan Motion System sama-sama menjadi pemilik pose.
+- Jangan membuat Scene Orchestrator menggantikan fungsi semua modul.
+- Jangan menyimpan logika encoding di renderer.
+
+## 6. Perubahan kontrak
+
+Perubahan yang memengaruhi lebih dari satu modul harus:
+- memperbarui dokumentasi kontrak;
+- memperbarui pengujian modul terkait;
+- menyediakan migrasi atau perubahan versi bila format eksternal terdampak;
+- menjelaskan dampak kompatibilitas.
+
+## 7. Kapan modul boleh dipecah
+
+Pecah modul jika tanggung jawabnya sudah berbeda secara konseptual, memiliki kontrak mandiri, dan pemisahan mengurangi ketergantungan. Jangan memecah hanya karena satu berkas menjadi panjang; evaluasi kohesi dan dependensinya terlebih dahulu.
