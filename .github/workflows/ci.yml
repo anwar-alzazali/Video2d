@@ -57,8 +57,8 @@ jobs:
         run: python scripts/render_character_rig_diagnostics.py
       - name: Buktikan fleksibilitas stickman dan humanoid melalui Skia
         run: python scripts/render_character_flexibility_diagnostics.py
-      - name: Buktikan koneksi anchor universal lintas aset melalui Skia
-        run: python scripts/render_universal_anchor_diagnostics.py
+      - name: Render humanoid aktual dan overlay anchor dari matriks node
+        run: python scripts/render_anchor_contact_proof.py
       - name: Simpan laporan dan bukti visual
         uses: actions/upload-artifact@v4
         with:
