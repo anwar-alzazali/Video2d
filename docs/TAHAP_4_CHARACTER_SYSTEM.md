@@ -249,7 +249,7 @@ Saat ini repository belum menyediakan aset sumber visual karakter, properti, dan
 5. Merender bukti hanya melalui `render_scene()` dan memeriksa artefak aktual.
 6. Menjalankan seluruh CI pada head terbaru dan memeriksa artefak, bukan hanya status workflow.
 
-Tahap 4 tetap belum selesai sampai gerbang di atas dipenuhi. Tidak ada klaim visual yang diturunkan dari tes numerik atau CI hijau.
+Catatan status: pernyataan BELUM SELESAI pada bagian audit visual merujuk pada validasi aset produksi dan bukti visual sumber independen. Itu bukan penghalang baseline teknis Character System yang didefinisikan pada keputusan gerbang baseline di bagian akhir dokumen. Tidak ada klaim kualitas seni yang diturunkan dari tes numerik atau CI hijau.
 
 
 ### Audit lanjutan IK dan geometri rig — 2026-11-29
@@ -263,3 +263,46 @@ Tes regresi baru meliputi target IK berimpit root dengan beberapa arah pole, pol
 
 
 Audit tambahan pada definisi node menemukan coercion boolean yang sama seperti metadata sidecar: string `false` dapat menjadi izin pivot eksternal karena dibungkus bool(). Parser CharacterNode kini menolak allow_external_pivot selain boolean JSON dan menolak external_pivot_reason selain teks. Tes regresi ditambahkan agar izin tidak dapat aktif akibat coercion tipe.
+
+
+### Batas transformasi untuk IK dua ruas
+
+Adapter pose_delta_for_limb mengubah sudut solusi dunia menjadi delta rotasi lokal. Konversi sudut ini hanya valid bila parent node ruas terkait memiliki transformasi rotasi dan skala seragam tanpa shear. Skala non-uniform atau shear mengubah arah sumbu lokal secara non-linear terhadap sudut; adapter kini menolaknya secara eksplisit daripada menghasilkan pose yang tampak valid tetapi meleset dari target. Panjang ruas yang diberikan ke solve_two_bone harus dinyatakan dalam satuan ruang tempat solusi dihitung.
+
+
+## Keputusan gerbang baseline teknis Character System — 2026-11-29
+
+Bagian ini menggantikan gerbang lama yang mensyaratkan aset produksi eksternal untuk menyatakan fondasi perangkat lunak Character System stabil.
+
+### Ruang lingkup baseline yang harus lulus
+
+Baseline ini menguji kemampuan mesin, bukan kualitas ilustrasi atau kelengkapan pustaka aset.
+
+- Definisi karakter, validasi node, root, parent, siklus, konektivitas, dan nilai numerik.
+- Transformasi lokal/dunia, komposisi parent-child, pivot, skala, dan urutan gambar deterministik.
+- Evaluasi pose tanpa mutasi definisi karakter.
+- Rig yang sama menangani bentuk/proporsi berbeda melalui definisi geometri berbeda, tanpa cabang solver khusus per karakter.
+- Anchor node dan adapter Universal Anchor menghasilkan koordinat dunia dari matriks node/instance yang sama dengan jalur renderer.
+- IK dua ruas menangani target terjangkau/tidak terjangkau, target berimpit root, pole degenerat/non-finite, arah tekukan, serta batas transformasi parent. Kondisi yang tidak didukung harus ditolak eksplisit.
+- Renderer Skia mengonsumsi transformasi hasil evaluasi dan memvalidasi bounds/dimensi sumber; renderer tidak mengambil alih logika rig atau IK.
+- Unit test, integrasi, dan benchmark lulus pada commit head terakhir. Pengujian tidak boleh dilemahkan untuk memperoleh status hijau.
+
+### Yang sengaja ditunda dan bukan penghalang baseline
+
+- Pengadaan atau pembuatan aset karakter produksi.
+- Audit kualitas anatomi, ekspresi, tekstur, dan gaya ilustrasi.
+- Pembuktian kontak visual lintas karakter-properti-lingkungan memakai sidecar produksi.
+- Pemeriksaan visual kesesuaian setiap aset sumber eksternal.
+
+Hal-hal tersebut menjadi tahap validasi aset setelah baseline engine tersedia. Fixture geometris dan data uji boleh dipakai untuk pengujian matematis/kontrak, tetapi tidak boleh diklaim sebagai aset produksi atau bukti kualitas seni.
+
+### Batas klaim
+
+Jika seluruh tes dan benchmark pada head terakhir lulus serta rantai PR digabung berurutan, status yang boleh dinyatakan adalah **BASELINE TEKNIS CHARACTER SYSTEM STABIL**. Status tersebut tidak berarti aset produksi, Universal Anchor lintas aset nyata, Motion System, kamera, timeline, atau ekspor video telah selesai.
+
+### Gerbang merge
+
+1. Seluruh PR fondasi #1–#10 diperiksa dan digabung berurutan; PR #2 harus diselaraskan setelah PR #1 masuk main.
+2. Setiap head akhir harus memiliki CI sukses untuk tes dan benchmark yang berlaku pada tahapnya.
+3. Tidak ada konflik, review thread terbuka, atau perubahan yang belum diuji.
+4. Setelah PR #10 masuk, jalankan CI pada main dan catat SHA baseline. Pekerjaan berikutnya harus bercabang dari SHA tersebut.

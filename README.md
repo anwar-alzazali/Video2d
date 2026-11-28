@@ -26,7 +26,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 
 ## Status pembangunan
 
-Proyek sedang mengembangkan fondasi engine melalui PR bertingkat Tahap 0–4. Character System dan Universal Anchor masih dalam audit; Tahap 4 belum dinyatakan selesai karena koreksi pivot, validasi integrasi, dan aset sumber untuk bukti visual lintas aset masih harus diverifikasi.
+Fondasi teknis sampai Character System telah dibangun melalui PR #1–#10: kontrak JSON, renderer Skia, Scene/Asset Registry, rig, transformasi, pivot, anchor, geometri, dan IK dua ruas. Baseline teknis baru dinyatakan stabil setelah PR #10 digabung dan CI pada main lulus. Pekerjaan aset produksi serta validasi visual lintas aset merupakan tahap lanjutan yang terpisah. Motion System, kamera, timeline, audio, dan ekspor video belum selesai.
 
 ## Dokumen
 
@@ -44,4 +44,4 @@ Video2d berfokus pada mesin animasi 2D. Pengarah cerita berbasis AI, bot, manaje
 
 ## Status teknologi
 
-Python ditetapkan sebagai bahasa utama untuk orkestrasi dan logika engine. Kandidat teknologi rendering, komposisi, serta encoding masih harus diuji sebelum dibakukan. FFmpeg menjadi kandidat encoder video dan bukan pengganti renderer.
+Python ditetapkan sebagai bahasa utama untuk orkestrasi dan logika engine. Skia menjadi backend rasterisasi/komposisi yang diuji pada pipeline saat ini; keputusan perlu dievaluasi kembali bila workload produksi berubah. FFmpeg menjadi kandidat encoder video dan bukan pengganti renderer.

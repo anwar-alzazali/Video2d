@@ -166,7 +166,20 @@ def pose_delta_for_limb(
         parent = evaluated.get(parent_id)
         if parent is None:
             raise KinematicsError("Transformasi parent ruas IK tidak ditemukan.")
-        a, b = parent.world_matrix[:2]
+        a, b, c, d = parent.world_matrix[:4]
+        skala_x = hypot(a, b)
+        skala_y = hypot(c, d)
+        hasil_kali = a * c + b * d
+        toleransi = 1e-6 * max(1.0, skala_x * skala_y)
+        if (
+            abs(skala_x - skala_y) > toleransi
+            or abs(hasil_kali) > toleransi
+        ):
+            raise KinematicsError(
+                "pose_delta_for_limb hanya mendukung parent dengan rotasi dan "
+                "skala seragam. Skala non-uniform atau shear mengubah arah "
+                "sumbu lokal sehingga tidak dapat diwakili oleh delta rotasi saja."
+            )
         return atan2(b, a)
 
     upper_local_target = solution.upper_angle - sudut_parent(upper_node_id)
