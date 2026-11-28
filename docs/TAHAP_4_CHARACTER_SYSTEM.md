@@ -250,3 +250,16 @@ Saat ini repository belum menyediakan aset sumber visual karakter, properti, dan
 6. Menjalankan seluruh CI pada head terbaru dan memeriksa artefak, bukan hanya status workflow.
 
 Tahap 4 tetap belum selesai sampai gerbang di atas dipenuhi. Tidak ada klaim visual yang diturunkan dari tes numerik atau CI hijau.
+
+
+### Audit lanjutan IK dan geometri rig — 2026-11-29
+
+Audit jalur produksi menemukan dua masalah yang diperbaiki pada cabang lanjutan:
+
+- Solver IK dua ruas sebelumnya menghitung arah tekukan dari cross product antara garis root-target dan pole. Ketika target tepat berimpit dengan root, garis tersebut tidak memiliki arah; implementasi lama mengganti vektor target dengan vektor pole lalu menghitung cross product terhadap vektor yang sama, sehingga hasil selalu memilih sisi tekukan yang sama. Kasus degenerat kini memilih arah target bantu tegak lurus pole dan sisi tekukan yang mengarah ke pole. Jika pole juga berimpit dengan root, solver memakai bend_direction.
+- Renderer rig sebelumnya langsung menggambar citra bagian tanpa memastikan geometry.width/height node sama dengan ukuran citra hasil dekode. Kini node visual wajib memiliki bounds eksplisit, bounds dibandingkan dengan metadata sidecar bila ada, dan ukuran citra aktual diperiksa sebelum gambar dikomposisikan.
+
+Tes regresi baru meliputi target IK berimpit root dengan beberapa arah pole, pole berimpit root, pole non-finite, node visual tanpa bounds, serta kecocokan/ketidakcocokan dimensi citra. Perubahan ini belum menjadi bukti visual dan tetap menunggu CI cabang terbaru.
+
+
+Audit tambahan pada definisi node menemukan coercion boolean yang sama seperti metadata sidecar: string `false` dapat menjadi izin pivot eksternal karena dibungkus bool(). Parser CharacterNode kini menolak allow_external_pivot selain boolean JSON dan menolak external_pivot_reason selain teks. Tes regresi ditambahkan agar izin tidak dapat aktif akibat coercion tipe.

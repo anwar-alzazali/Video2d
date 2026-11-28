@@ -129,6 +129,18 @@ def _render_character(
         if node.asset_id is None:
             continue
         visual = _load_asset(registry.get(node.asset_id))
+        definition_node = next(
+            item for item in rig.definition.nodes if item.id == node.id
+        )
+        try:
+            rig.validate_asset_dimensions(
+                definition_node, visual.width(), visual.height()
+            )
+        except ValueError as error:
+            raise RenderError(
+                f"Geometri aset node '{node.id}' pada rig "
+                f"'{rig.definition.id}' tidak konsisten: {error}"
+            ) from error
         _gambar(
             canvas, visual, _multiply(root_matrix, node.world_matrix),
             scene_transform.opacity,

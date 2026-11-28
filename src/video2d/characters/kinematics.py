@@ -80,27 +80,30 @@ def solve_two_bone(
     distance = min(max(raw_distance, minimum), maximum)
     reachable = minimum <= raw_distance <= maximum
 
+    pole_point = _point(pole, "pole") if pole is not None else None
     if raw_distance <= 1e-12:
-        if pole is not None:
-            px, py = _point(pole, "pole")
-            dx, dy = px - rx, py - ry
+        if pole_point is not None and hypot(pole_point[0] - rx, pole_point[1] - ry) > 1e-12:
+            # Saat sasaran tepat di root, garis root-target tidak memiliki arah.
+            # Pilih garis sasaran tegak lurus arah pole; tekukan tetap mengarah
+            # ke sisi pole dan tidak menghasilkan cross product nol palsu.
+            pole_angle = atan2(pole_point[1] - ry, pole_point[0] - rx)
+            direction_angle = pole_angle + radians(90.0)
+            sign = -1
         else:
-            dx, dy = 0.0, float(bend_direction)
-        direction_angle = atan2(dy, dx)
+            direction_angle = radians(90.0 * bend_direction)
+            sign = bend_direction
     else:
         direction_angle = atan2(dy, dx)
+        if pole_point is not None:
+            cross = dx * (pole_point[1] - ry) - dy * (pole_point[0] - rx)
+            sign = 1 if cross >= 0 else -1
+        else:
+            sign = bend_direction
 
     target_x = rx + cos(direction_angle) * distance
     target_y = ry + sin(direction_angle) * distance
     cosine = (l1 * l1 + distance * distance - l2 * l2) / (2.0 * l1 * distance)
     offset = acos(max(-1.0, min(1.0, cosine)))
-
-    if pole is not None:
-        px, py = _point(pole, "pole")
-        cross = dx * (py - ry) - dy * (px - rx)
-        sign = 1 if cross >= 0 else -1
-    else:
-        sign = bend_direction
 
     upper_angle = direction_angle + sign * offset
     joint_x = rx + cos(upper_angle) * l1

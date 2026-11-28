@@ -65,8 +65,8 @@ def test_render_scene_renders_rig_parts_and_named_pose(tmp_path: Path):
           "character_format_version": "1.0.0",
           "id": "tokoh", "root_node": "badan",
           "nodes": [
-            {"id": "badan", "asset": "badan", "x": 0, "y": 0},
-            {"id": "tangan", "parent": "badan", "asset": "tangan", "x": 12, "y": 0}
+            {"id": "badan", "asset": "badan", "x": 0, "y": 0,\n             "geometry": {"width": 12, "height": 12}},
+            {"id": "tangan", "parent": "badan", "asset": "tangan", "x": 12, "y": 0,\n             "geometry": {"width": 6, "height": 6}}
           ],
           "poses": {
             "angkat": {"tangan": {"x": 0, "y": 12, "rotation_deg": 0}}
@@ -117,7 +117,7 @@ def test_same_character_definition_can_be_reused_across_scenes(tmp_path: Path):
     Image.new("RGBA", (8, 8), (20, 80, 160, 255)).save(tmp_path / "badan.png")
     (tmp_path / "karakter.json").write_text(
         '{"character_format_version":"1.0.0","id":"tokoh","root_node":"badan",'
-        '"nodes":[{"id":"badan","asset":"badan"}],"poses":{}}',
+        '"nodes":[{"id":"badan","asset":"badan","geometry":{"width":8,"height":8}}],"poses":{}}',
         encoding="utf-8",
     )
     project = _project(tmp_path, [
