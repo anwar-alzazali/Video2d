@@ -156,7 +156,7 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 ## Tahap 10 — Audio System
 
-**Status: DESAIN DOKUMENTASI TERSEDIA; IMPLEMENTASI BELUM DIMULAI.** Kontrak normatif dan rencana verifikasi: [TAHAP_10_AUDIO.md](TAHAP_10_AUDIO.md).
+**Status: IMPLEMENTASI AWAL TERSEDIA DI CABANG `tahap-10-audio-system`; BELUM TERGABUNG.** Kontrak dan keputusan implementasi: [TAHAP_10_AUDIO.md](TAHAP_10_AUDIO.md).
 
 - [ ] Model sumber audio lokal, rentang sumber/proyek, offset frame, gain linear, dan marker generik.
 - [ ] Sinkronisasi ke Timeline melalui satu konversi terpusat frame-ke-sampel dengan pembulatan half-up dari batas absolut.

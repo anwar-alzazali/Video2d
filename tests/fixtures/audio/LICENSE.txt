@@ -1,0 +1,8 @@
+CC0 1.0 Universal
+
+Waveform sintetis yang dibangkitkan oleh tes Audio System Video2d di folder ini
+didedikasikan ke domain publik. Sejauh diizinkan oleh hukum, pembuat melepaskan
+seluruh hak cipta dan hak terkait atas data waveform sintetis tersebut.
+
+Teks lengkap lisensi:
+https://creativecommons.org/publicdomain/zero/1.0/legalcode

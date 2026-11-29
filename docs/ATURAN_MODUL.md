@@ -15,9 +15,10 @@ Setiap kemampuan memiliki satu modul pemilik. Modul lain menggunakan antarmuka p
 | motion | Evaluasi transformasi dan gerakan | Menggambar frame |
 | camera | Transformasi tampilan kamera | Mengubah transformasi dunia |
 | effects | Evaluasi parameter efek visual | Sinkronisasi seluruh proyek |
-| timeline | Waktu global/lokal dan urutan adegan | Menggambar objek |
+| timeline | Waktu global/lokal, urutan adegan, dan pemetaan frame-ke-sampel | Menggambar objek atau mencampur audio |
+| audio | Validasi sumber, dekode, resampling, penempatan, dan mixing PCM | Mengubah Timeline, merender frame, atau mengodekan container |
 | rendering | Mengubah keadaan adegan menjadi frame | Keputusan cerita |
-| encoding | Mengurutkan frame proyek dan mengemas frame jadi video | Menggambar adegan, mengatur pose, atau mengevaluasi gerakan |
+| encoding | Mengurutkan frame proyek dan mengemas video serta audio opsional | Menggambar adegan, mengatur pose, atau mengevaluasi gerakan |
 
 ## 2. Aturan penambahan fitur
 
@@ -37,6 +38,14 @@ Jangan membuat modul baru hanya untuk membungkus satu fungsi tanpa alasan arsite
 - `video2d.encoding.FFmpegEncoder` hanya menerima frame RGBA beserta metadata FPS/dimensi; ia tidak boleh mengimpor Scene, AssetRegistry, Character, Motion, atau modul renderer.
 - Encoder mengalirkan frame satu per satu, memeriksa jumlah/urutan/dimensi, dan menulis output sementara sebelum mengganti berkas tujuan.
 - Audio/mixing tidak termasuk kontrak Video Output Tahap 8.
+
+## 3.1 Kontrak Audio System
+
+- `video2d.audio` adalah pemilik validasi runtime sumber, dekode, resampling, marker, dan mixing PCM.
+- `video2d.timeline` tetap pemilik waktu proyek dan menyediakan pemetaan frame absolut ke indeks sampel.
+- `video2d.encoding.FFmpegEncoder` menerima `FrameSequence` dan `AudioMix` opsional; ia tidak mendekode atau mencampur sumber.
+- Tanpa properti audio, ekspor tetap menghasilkan MP4 tanpa stream audio.
+- Audio tidak boleh mengubah jumlah, urutan, waktu, atau byte RGBA frame.
 
 ## 4. Pemisahan data dan instance
 

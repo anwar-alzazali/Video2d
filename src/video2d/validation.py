@@ -177,6 +177,29 @@ def validate_project(
         if path_error:
             errors.append(f"$.assets[{asset_index}].source: {path_error}")
 
+    audio = project.get("audio")
+    if audio is not None:
+        sources = audio.get("sources", []) if isinstance(audio, dict) else []
+        source_ids: set[str] = set()
+        for source_index, source in enumerate(sources):
+            location = f"$.audio.sources[{source_index}]"
+            source_id = source.get("id")
+            if source_id in source_ids:
+                errors.append(f"{location}.id: ID sumber audio '{source_id}' digunakan lebih dari sekali")
+            source_ids.add(source_id)
+            if source.get("source_out_seconds", 0) <= source.get("source_in_seconds", 0):
+                errors.append(f"{location}: source_out_seconds harus lebih besar dari source_in_seconds")
+            path_error = _source_path_error(source.get("path", ""))
+            if path_error:
+                errors.append(f"{location}.path: {path_error}")
+            marker_ids: set[str] = set()
+            for marker_index, marker in enumerate(source.get("markers", [])):
+                marker_location = f"{location}.markers[{marker_index}]"
+                marker_id = marker.get("id")
+                if marker_id in marker_ids:
+                    errors.append(f"{marker_location}.id: ID marker '{marker_id}' digunakan lebih dari sekali")
+                marker_ids.add(marker_id)
+
     return sorted(errors)
 
 

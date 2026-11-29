@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from video2d.audio import AudioError, AudioSystem
 from video2d.encoding import FFmpegEncoder, FrameSequence, VideoOutputError
 from video2d.validation import validate_file
 
@@ -28,9 +29,9 @@ def main() -> int:
 
 
 def export_main() -> int:
-    """Ekspor proyek tervalidasi menjadi MP4 tanpa audio."""
+    """Ekspor proyek tervalidasi menjadi MP4 dengan audio opsional."""
     parser = argparse.ArgumentParser(
-        description="Render dan ekspor proyek Video2d menjadi MP4 tanpa audio."
+        description="Render dan ekspor proyek Video2d menjadi MP4."
     )
     parser.add_argument("project", type=Path, help="Path berkas JSON proyek")
     parser.add_argument("output", type=Path, help="Path keluaran .mp4")
@@ -57,10 +58,15 @@ def export_main() -> int:
         with project_path.open("r", encoding="utf-8") as source:
             project = json.load(source)
         sequence = FrameSequence.from_project(project, project_path.parent)
+        audio_mix = None
+        if project.get("audio") is not None:
+            audio_mix = AudioSystem(ffmpeg=args.ffmpeg).mix(
+                project["audio"], project_path.parent, sequence.timeline,
+            )
         output = FFmpegEncoder(
             args.ffmpeg, preset=args.preset, crf=args.crf,
-        ).encode(sequence, args.output, overwrite=args.overwrite)
-    except (OSError, json.JSONDecodeError, ValueError, VideoOutputError) as error:
+        ).encode(sequence, args.output, overwrite=args.overwrite, audio=audio_mix)
+    except (OSError, json.JSONDecodeError, ValueError, AudioError, VideoOutputError) as error:
         print(f"Ekspor video gagal: {error}", file=sys.stderr)
         return 1
 
@@ -68,7 +74,8 @@ def export_main() -> int:
     print(
         f"Ekspor selesai: {output}\n"
         f"{sequence.total_frames} frame, {sequence.fps} fps, "
-        f"{durasi:.3f} detik, tanpa audio."
+        f"{durasi:.3f} detik, "
+        f"{'dengan audio AAC-LC' if audio_mix is not None else 'tanpa audio'}."
     )
     return 0
 
