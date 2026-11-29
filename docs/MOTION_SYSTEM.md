@@ -56,7 +56,7 @@ Akar proyek tetap memerlukan `project` dan `assets` sesuai kontrak lengkap. Cont
 - Satu keyframe menghasilkan nilai konstan. Sebelum keyframe pertama dan sesudah keyframe terakhir, nilai batas ditahan.
 - Interpolasi milik keyframe kiri untuk interval menuju keyframe berikutnya.
 - `step` menahan nilai kiri hingga batas akhir interval; `linear` memakai (t); `ease_in` memakai (t^2); `ease_out` memakai (1-(1-t)^2); `ease_in_out` memakai (3t^2-2t^3).
-- `replace` menetapkan nilai pada prioritasnya. Prioritas lebih tinggi dievaluasi setelah prioritas lebih rendah. `add` menambahkan offset pada nilai yang telah dibentuk; pada prioritas sama, replace diterapkan sebelum add.
+- `replace` menetapkan nilai pada prioritasnya. Prioritas lebih tinggi dievaluasi setelah prioritas lebih rendah. `add` hanya tersedia untuk `x`, `y`, dan `rotation_deg`; ia menambahkan offset pada nilai replace atau transformasi dasar bila tidak ada replace. Pada prioritas sama, replace diterapkan sebelum add. Skala dan opacity hanya mendukung replace.
 - Dua track replace untuk target, properti, dan prioritas sama ditolak.
 - Track instance memakai nilai transformasi Scene. Track node rig memakai delta lokal: posisi dan rotasi dijumlahkan, skala dikalikan.
 - Track node hanya untuk aset rig. Opacity per-node belum didukung.
