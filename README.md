@@ -26,7 +26,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 
 ## Status pembangunan
 
-**Baseline Character System, Motion System, dan Tahap 6 (Environment/Effects): TERIMPLEMENTASI DAN TERVERIFIKASI DI MAIN.** Character System PR #1–#10, Motion System PR #16, serta komponen Tahap 6 (PR #18–#22) telah digabung. Merge Tahap 6B berada pada commit `c149612caabca3395e70a831c1da55b6b3c7c3ff`; CI main run `46220658841` lulus untuk `test` dan `benchmark`. Tahap 6 mencakup Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D. Validasi aset produksi serta kualitas visual lintas aset tetap menjadi pekerjaan lanjutan. Tahap 7 (Timeline System) telah digabung melalui PR #24 pada commit `c7b2677550dd56ff73cf7b723a9cd654c363e507`; CI PR run `46223388743` lulus untuk job `test` dan `benchmark`. Tahap 8 (Video Output) telah digabung melalui PR #26 pada commit `70eea72cac82e95b6cdc4cd57d77fb8b7598c2d5`; CI PR run `46224159575` lulus dengan 260 pengujian serta benchmark. Prototipe 60 frame 320x180 menghasilkan MP4 H.264 30 FPS berdurasi 2 detik, throughput 249,74 frame/detik pada runner CI. Audio tetap di luar kontrak proyek saat ini.
+**Tahap 4–10 telah terimplementasi dan terverifikasi di `main` sesuai ruang lingkup masing-masing.** Character System, Motion System, Environment/Effects, Timeline, Video Output, Validasi Produksi, dan Audio System telah melewati gerbang teknis yang tercatat pada [Roadmap](docs/ROADMAP.md). Tahap 9 memverifikasi ekspor 300 frame dan determinisme; Tahap 10 menambahkan audio AAC-LC opsional pada proyek 1.2.0 tanpa mengubah waktu atau byte frame visual. Validasi kualitas artistik aset produksi dan pengukuran RSS/memori native menyeluruh tetap merupakan pekerjaan terpisah.
 
 ## Dokumen
 
@@ -40,6 +40,9 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 - [Motion System](docs/MOTION_SYSTEM.md)
 - [Tahap 7 — Timeline System](docs/TAHAP_7_TIMELINE.md)
 - [Tahap 8 — Video Output](docs/TAHAP_8_VIDEO_OUTPUT.md)
+- [Tahap 9 — Validasi Produksi](docs/TAHAP_9_VALIDASI_PRODUKSI.md)
+- [Cache Dekode Aset](docs/CACHE_DEKODE_ASET.md)
+- [Tahap 10 — Audio System](docs/TAHAP_10_AUDIO.md)
 
 ## Ekspor video
 
@@ -49,7 +52,7 @@ Setelah memasang FFmpeg pada sistem, ekspor proyek tervalidasi dengan:
 video2d-export proyek.json hasil.mp4
 ```
 
-Gunakan `video2d-export --help` untuk opsi preset, CRF, executable FFmpeg, dan overwrite. Ekspor Tahap 8 menghasilkan video tanpa audio.
+Gunakan `video2d-export --help` untuk opsi preset, CRF, executable FFmpeg, dan overwrite. Proyek 1.0.0/1.1.0 tanpa properti audio tetap menghasilkan video tanpa audio. Proyek 1.2.0 dapat menyertakan sumber audio lokal opsional yang di-mux sebagai AAC-LC.
 
 ## Batas lingkup
 

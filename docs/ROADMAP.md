@@ -142,17 +142,24 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 ## Tahap 9 — Validasi produksi
 
-**Status: BERJALAN.** Matriks pengujian dan benchmark beban 300 frame ditambahkan pada PR tahap ini. Lihat [TAHAP_9_VALIDASI_PRODUKSI.md](TAHAP_9_VALIDASI_PRODUKSI.md).
+**Status: SELESAI DAN TERVERIFIKASI DI MAIN.** PR #28 digabung melalui commit `cad9cb5d777690614c563d9f1ec2e20486eb4d58`. CI `main` run `46227125945` (run #1058) sukses pada 29 November 2026; job `test` dan `benchmark` keduanya sukses. PR #29 kemudian menambahkan cache dekode aset dan digabung melalui commit `de9fec7905e7c52858fe8d4b3d292e24bbe631f1`; CI `main` run `46227016647` juga sukses.
 
 - [x] Uji proyek 1.0.0 dan 1.1.0 dengan FPS serta ukuran kanvas berbeda.
 - [x] Uji penggunaan satu ID aset pada instance dan adegan berbeda.
 - [x] Uji determinisme iterasi frame dan hasil decode dua MP4.
-- [x] Tambahkan benchmark streaming 300 frame / 10 detik dan catatan alokasi Python.
-- [ ] Verifikasi hasil tes, metadata MP4, performa, dan artefak CI.
-- [ ] Audit kegagalan, pembersihan file sementara, dan batas memori native.
-- [ ] Dokumentasikan batas kemampuan setelah bukti CI diperiksa.
+- [x] Tambahkan dan jalankan benchmark streaming 300 frame / 10 detik.
+- [x] Verifikasi hasil tes, metadata MP4, performa, dan laporan CI.
+- [x] Audit jalur kegagalan encoder, perlindungan output lama, dan penghapusan berkas sementara.
+- [x] Dokumentasikan batas pengukuran memori Python dan memori native yang belum diukur.
 
-**Gerbang:** engine terbukti dapat digunakan ulang, bukan hanya menjalankan satu demo; seluruh tes dan benchmark Tahap 9 harus lulus di CI.
+**Bukti benchmark produksi 300 frame (CI main run #1058):** dua adegan, satu ID aset bersama, 320x180, 30 FPS, 300 frame, durasi FFprobe 10,0 detik, H.264. Waktu encoding 1,0833 detik; throughput 276,92 frame/detik; peak alokasi Python menurut `tracemalloc` 7.077.576 byte; ukuran MP4 6.693 byte. Angka performa berlaku untuk runner CI yang tercatat, bukan jaminan perangkat lain.
+
+**Audit kegagalan dan memori:** pengujian encoder memastikan output lama tidak berubah saat render gagal. Implementasi encoder menghapus berkas sementara dalam blok `finally`. `tracemalloc` hanya mengukur alokasi Python; laporan benchmark tidak mengukur seluruh RSS/memori native Skia, Pillow, atau proses FFmpeg. Karena itu belum ada klaim anggaran memori native atau batas RSS produksi.
+
+**Batas kemampuan:** validasi ini membuktikan kompatibilitas proyek 1.0.0/1.1.0 pada matriks uji, penggunaan ulang ID aset lintas adegan, determinisme frame dan ekspor, serta ekspor beban 300 frame. Ini bukan sertifikasi kualitas artistik aset produksi, bukan pengukuran memori native menyeluruh, dan bukan validasi audio. Cache dekode aset per iterasi frame didokumentasikan terpisah di [CACHE_DEKODE_ASET.md](CACHE_DEKODE_ASET.md).
+
+**Gerbang: TERPENUHI untuk ruang lingkup Tahap 9.** Tes dan benchmark 300 frame lulus di CI `main`; metadata MP4 diperiksa melalui FFprobe; laporan memori dibaca dengan batas pengukuran dinyatakan; jalur kegagalan dan cleanup ditinjau. Pengukuran RSS/native memory menyeluruh tetap menjadi keterbatasan terdokumentasi, bukan klaim yang sudah dipenuhi.
+
 
 ## Tahap 10 — Audio System
 
