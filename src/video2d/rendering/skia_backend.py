@@ -18,6 +18,9 @@ from video2d.scene import Scene, scene_transform_matrix
 from video2d.environment import (
     EnvironmentDefinition, EnvironmentInstance, environment_scene_instances,
 )
+from video2d.effects import (
+    EffectsDefinition, EffectsInstance, EffectsError, validate_effects,
+)
 from video2d.motion import Motion, MotionEvaluator, apply_motion_to_scene, node_motion_for_instance
 
 
@@ -90,12 +93,15 @@ def _gambar(
     image: skia.Image,
     matrix: Affine2D,
     opacity: float = 1.0,
+    blend_mode=None,
 ) -> None:
     a, b, c, d, _, _ = matrix
     if abs(a * d - b * c) < 1e-12:
         raise RenderError("Transformasi menghasilkan matriks singular.")
     paint = skia.Paint(AntiAlias=True)
     paint.setAlphaf(max(0.0, min(1.0, opacity)))
+    if blend_mode is not None:
+        paint.setBlendMode(blend_mode)
     canvas.save()
     canvas.concat(_matriks(matrix))
     canvas.drawImage(image, 0, 0, skia.SamplingOptions(), paint)
@@ -181,6 +187,7 @@ def render_scene(
     motion_frame=None,
     frame: int | None = None,
     environments: tuple[tuple[EnvironmentDefinition, EnvironmentInstance], ...] = (),
+    effects: tuple[tuple[EffectsDefinition, EffectsInstance], ...] = (),
 ) -> Image.Image:
     """Render satu adegan dengan Skia, lalu kembalikan frame RGBA Pillow.
 
@@ -223,6 +230,25 @@ def render_scene(
             duration_frames=scene_model.duration_frames,
             instances=scene_model.instances + tambahan,
         )
+    efek_target = {}
+    if effects:
+        ids_scene = {item.id: item for item in scene_model.instances}
+        for definition, instance in effects:
+            try:
+                validate_effects(definition, instance, registry)
+            except EffectsError as error:
+                raise RenderError(str(error)) from error
+            if instance.target_instance_id not in ids_scene:
+                raise RenderError(
+                    f"Target efek tidak ditemukan di Scene: {instance.target_instance_id}"
+                )
+            if registry.get(ids_scene[instance.target_instance_id].asset_id).type == "rig":
+                raise RenderError("Efek bayangan dan mask belum mendukung target rig karakter.")
+            if instance.target_instance_id in efek_target:
+                raise RenderError(
+                    f"Lebih dari satu definisi efek diterapkan ke instance: {instance.target_instance_id}"
+                )
+            efek_target[instance.target_instance_id] = definition
     if motion_frame is not None:
         try:
             scene_model = apply_motion_to_scene(scene_model, motion_frame)
@@ -250,12 +276,40 @@ def render_scene(
 
         visual = _load_asset(asset)
         transform = instance.transform
+        effect = efek_target.get(instance.id)
         # Matriks ini juga dipakai adapter Universal Anchor; tidak ada
         # transformasi gambar dan anchor yang dihitung secara terpisah.
         matrix = instance_world_matrix(
             asset, instance, image_size=(visual.width(), visual.height())
         )
-        _gambar(canvas, visual, matrix, transform.opacity)
+        if effect is not None and effect.shadow is not None:
+            bayangan = effect.shadow
+            shadow_paint = skia.Paint(AntiAlias=True)
+            shadow_paint.setAlphaf(bayangan.opacity * transform.opacity)
+            shadow_paint.setImageFilter(skia.ImageFilters.DropShadow(
+                bayangan.offset_x, bayangan.offset_y,
+                bayangan.blur_radius, bayangan.blur_radius,
+                _warna(bayangan.color),
+            ))
+            canvas.save()
+            canvas.concat(_matriks(matrix))
+            canvas.drawImage(visual, 0, 0, skia.SamplingOptions(), shadow_paint)
+            canvas.restore()
+
+        if effect is not None and effect.mask is not None:
+            mask_asset = registry.get(effect.mask.asset_id)
+            mask_image = _load_asset(mask_asset)
+            canvas.saveLayer(None, None)
+            _gambar(canvas, visual, matrix, transform.opacity)
+            mode = (
+                skia.BlendMode.kDstIn
+                if effect.mask.mode == "alpha"
+                else skia.BlendMode.kDstOut
+            )
+            _gambar(canvas, mask_image, matrix, 1.0, blend_mode=mode)
+            canvas.restore()
+        else:
+            _gambar(canvas, visual, matrix, transform.opacity)
 
     snapshot = surface.makeImageSnapshot()
     png = snapshot.encodeToData()

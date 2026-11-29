@@ -32,11 +32,27 @@ jobs:
         run: python -m pytest
       - name: Render demonstrasi Motion System dengan Skia
         run: python scripts/render_motion_demo.py
+      - name: Render demonstrasi Effects System dengan Skia
+        run: python scripts/render_effects_demo.py
       - name: Simpan bukti visual Motion System
         uses: actions/upload-artifact@v4
         with:
           name: motion-demo-${{ github.sha }}
           path: motion-demo-output/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Simpan bukti visual Effects System
+        uses: actions/upload-artifact@v4
+        with:
+          name: effects-demo-${{ github.sha }}
+          path: effects-demo-output/bayangan.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Simpan bukti visual Mask System
+        uses: actions/upload-artifact@v4
+        with:
+          name: mask-demo-${{ github.sha }}
+          path: effects-demo-output/mask-alpha.png
           if-no-files-found: error
           retention-days: 30
 

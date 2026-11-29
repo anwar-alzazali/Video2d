@@ -138,3 +138,60 @@ def test_same_character_definition_can_be_reused_across_scenes(tmp_path: Path):
     assert frame_1.getpixel((8, 9)) == (20, 80, 160, 255)
     assert frame_2.getpixel((33, 31)) == (20, 80, 160, 255)
     assert frame_1.tobytes() != frame_2.tobytes()
+
+
+def test_render_scene_applies_alpha_mask_without_mutating_source(tmp_path: Path):
+    import video2d.effects as effects
+
+    Image.new("RGBA", (8, 8), (220, 40, 30, 255)).save(tmp_path / "objek.png")
+    mask = Image.new("RGBA", (8, 8), (255, 255, 255, 0))
+    for x in range(4):
+        for y in range(8):
+            mask.putpixel((x, y), (255, 255, 255, 255))
+    mask.save(tmp_path / "mask.png")
+    project = _project(tmp_path, [
+        {"id": "objek", "type": "raster", "source": "objek.png"},
+        {"id": "mask", "type": "raster", "source": "mask.png"},
+    ])
+    scene = {"id": "adegan", "duration_frames": 1, "instances": [{
+        "id": "target", "asset": "objek", "layer": 0,
+        "transform": {"x": 8, "y": 8},
+    }]}
+    definition = effects.EffectsDefinition.from_dict({
+        "id": "potong", "mask": {"asset": "mask", "mode": "alpha"},
+    })
+    instance = effects.EffectsInstance.from_dict({
+        "id": "terapan", "effects": "potong", "target": "target",
+    })
+
+    frame = render_scene(project, scene, tmp_path, effects=((definition, instance),))
+
+    assert frame.getpixel((5, 8)) == (220, 40, 30, 255)
+    assert frame.getpixel((10, 8)) == (255, 255, 255, 255)
+
+
+def test_render_scene_renders_shadow_from_source_silhouette(tmp_path: Path):
+    import video2d.effects as effects
+
+    Image.new("RGBA", (8, 8), (220, 40, 30, 255)).save(tmp_path / "objek.png")
+    project = _project(tmp_path, [
+        {"id": "objek", "type": "raster", "source": "objek.png"},
+    ])
+    scene = {"id": "adegan", "duration_frames": 1, "instances": [{
+        "id": "target", "asset": "objek", "layer": 0,
+        "transform": {"x": 8, "y": 8},
+    }]}
+    definition = effects.EffectsDefinition.from_dict({
+        "id": "bayang", "shadow": {
+            "offset_x": 5, "offset_y": 0, "blur_radius": 0,
+            "color": "#000000", "opacity": 1,
+        },
+    })
+    instance = effects.EffectsInstance.from_dict({
+        "id": "terapan", "effects": "bayang", "target": "target",
+    })
+
+    frame = render_scene(project, scene, tmp_path, effects=((definition, instance),))
+
+    assert frame.getpixel((14, 8)) == (0, 0, 0, 255)
+    assert frame.getpixel((6, 8)) == (220, 40, 30, 255)

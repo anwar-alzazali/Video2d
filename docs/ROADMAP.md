@@ -96,11 +96,11 @@ Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi p
 
 ## Tahap 6 — Environment dan Effects
 
-**Status: 6A DALAM IMPLEMENTASI pada cabang `tahap-6a-environment-system`; belum diterima.** Model definisi/instance bidang dan adapter ke `SceneInstance` sedang diuji. 6B–6D belum dimulai. Lihat `docs/TAHAP_6_ENVIRONMENT_EFFECTS.md` untuk batas lingkup, dependensi, kontrak, dan gerbang penerimaan tiap bagian.
+**Status: 6A SELESAI DAN TERVERIFIKASI DI MAIN.** PR #18 digabung pada commit `8895ba429960107b38006a23e984c409c3961254`; CI PR run `46217959663` dan CI main run `46218174859` lulus untuk `test` dan `benchmark`. 6C sedang diimplementasikan pada cabang `tahap-6c-effects-shadow-mask`; 6B tetap menunggu Camera System. Lihat `docs/TAHAP_6_ENVIRONMENT_EFFECTS.md` untuk batas lingkup, dependensi, kontrak, dan gerbang penerimaan tiap bagian.
 
-- [ ] 6A — Environment System: bidang dan kedalaman statis (implementasi dan gerbang CI belum selesai).
+- [x] 6A — Environment System: bidang dan kedalaman statis.
 - [ ] 6B — Kedalaman tampilan dan parallax (menunggu kontrak Camera System).
-- [ ] 6C — Effects System: bayangan dan mask.
+- [ ] 6C — Effects System: bayangan dan mask (implementasi awal pada cabang `tahap-6c-effects-shadow-mask`; belum diterima).
 - [ ] 6D — Effects System: partikel deterministik.
 
 **Gerbang:** beberapa lingkungan dapat dirakit dari aset dan parameter tanpa mengubah core; efek dievaluasi deterministik dan dirender melalui Skia.
