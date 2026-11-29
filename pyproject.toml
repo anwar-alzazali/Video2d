@@ -41,6 +41,7 @@ benchmark = []
 
 [project.scripts]
 video2d-validate = "video2d.cli:main"
+video2d-export = "video2d.cli:export_main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
