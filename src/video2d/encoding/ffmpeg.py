@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+from math import isfinite
 import subprocess
 import tempfile
 from pathlib import Path
@@ -37,8 +38,13 @@ class FFmpegEncoder:
             raise VideoOutputError("Preset x264 tidak didukung.")
         if isinstance(crf, bool) or not isinstance(crf, int) or not 0 <= crf <= 51:
             raise VideoOutputError("CRF harus berupa integer pada rentang 0 sampai 51.")
-        if timeout_seconds is not None and timeout_seconds <= 0:
-            raise VideoOutputError("Batas waktu encoding harus lebih besar dari nol.")
+        if timeout_seconds is not None and (
+            isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, (int, float))
+            or not isfinite(timeout_seconds)
+            or timeout_seconds <= 0
+        ):
+            raise VideoOutputError("Batas waktu encoding harus berupa angka finite lebih besar dari nol.")
         self.executable = executable
         self.preset = preset
         self.crf = crf
@@ -155,10 +161,15 @@ class FFmpegEncoder:
                 process.kill()
                 process.wait()
             raise
-        except (BrokenPipeError, OSError, ValueError) as error:
+        except Exception as error:
             if process is not None and process.poll() is None:
                 process.kill()
                 process.wait()
+            if isinstance(error, VideoOutputError):
+                raise
             raise VideoOutputError(f"Pipeline encoding gagal: {error}") from error
         finally:
+            if process is not None and process.poll() is None:
+                process.kill()
+                process.wait()
             temporary.unlink(missing_ok=True)
