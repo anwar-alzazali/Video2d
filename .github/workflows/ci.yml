@@ -28,7 +28,19 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
-      - name: Jalankan pengujian
+      - name: Render bahan uji karakter dan bangku melalui Skia
+        env:
+          VIDEO2D_FIXTURE_OUTPUT: character-fixture-output/karakter-bangku.png
+        run: python -m pytest tests/test_aset_uji_regresi.py -q
+      - name: Simpan bukti visual aset uji
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aset-uji-skia-${{ github.sha }}
+          path: character-fixture-output/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Jalankan pengujian regresi lengkap
         run: python -m pytest
       - name: Render demonstrasi Motion System dengan Skia
         run: python scripts/render_motion_demo.py
