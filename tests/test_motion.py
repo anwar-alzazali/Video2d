@@ -193,3 +193,17 @@ def test_blend_add_menolak_skala_dan_opacity():
                             "blend": "add",
                             "keyframes": [{"frame": 0, "value": 0.1}]}],
             })
+
+
+def test_komposisi_track_menolak_overflow_non_finite():
+    motion = Motion.from_dict({
+        "id": "overflow", "duration_frames": 2,
+        "tracks": [
+            {"target_instance": "a", "property": "x", "blend": "add",
+             "keyframes": [{"frame": 0, "value": 1e308}]},
+            {"target_instance": "a", "property": "x", "blend": "add",
+             "priority": 1, "keyframes": [{"frame": 0, "value": 1e308}]},
+        ],
+    })
+    with pytest.raises(MotionError, match="non-finite"):
+        MotionEvaluator([motion]).evaluate(0).by_target()
