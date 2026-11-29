@@ -182,3 +182,14 @@ def test_rumus_kurva_ease_dan_step_di_titik_tengah():
     assert interpolate(0, 1, 0.5, "ease_in") == 0.25
     assert interpolate(0, 1, 0.5, "ease_out") == 0.75
     assert interpolate(0, 1, 0.5, "ease_in_out") == 0.5
+
+
+def test_blend_add_menolak_skala_dan_opacity():
+    for prop in ("scale_x", "scale_y", "opacity"):
+        with pytest.raises(MotionError, match="blend add"):
+            Motion.from_dict({
+                "id": "invalid-add", "duration_frames": 5,
+                "tracks": [{"target_instance": "a", "property": prop,
+                            "blend": "add",
+                            "keyframes": [{"frame": 0, "value": 0.1}]}],
+            })
