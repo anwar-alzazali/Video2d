@@ -195,3 +195,49 @@ def test_render_scene_renders_shadow_from_source_silhouette(tmp_path: Path):
 
     assert frame.getpixel((14, 8)) == (0, 0, 0, 255)
     assert frame.getpixel((6, 8)) == (220, 40, 30, 255)
+
+
+def test_render_scene_draws_particles_deterministically_from_absolute_frame(tmp_path: Path):
+    from video2d.particles import ParticleEmitter
+
+    project = _project(tmp_path, [])
+    scene = {"id": "partikel", "duration_frames": 40, "instances": []}
+    emitter = ParticleEmitter.from_dict({
+        "id": "debu", "seed": 123, "count": 30,
+        "x": 32, "y": 32,
+        "velocity_x_min": -1, "velocity_x_max": 1,
+        "velocity_y_min": -1, "velocity_y_max": 1,
+        "lifetime_frames": 40, "radius": 2, "color": "#ff0000",
+    })
+
+    first = render_scene(
+        project, scene, tmp_path, particle_emitters=(emitter,), particle_frame=12,
+    )
+    render_scene(
+        project, scene, tmp_path, particle_emitters=(emitter,), particle_frame=3,
+    )
+    repeated = render_scene(
+        project, scene, tmp_path, particle_emitters=(emitter,), particle_frame=12,
+    )
+    next_frame = render_scene(
+        project, scene, tmp_path, particle_emitters=(emitter,), particle_frame=13,
+    )
+
+    assert first.tobytes() == repeated.tobytes()
+    assert first.tobytes() != next_frame.tobytes()
+
+
+def test_render_scene_requires_explicit_particle_frame(tmp_path: Path):
+    from video2d.particles import ParticleEmitter
+    from video2d.rendering import RenderError
+
+    emitter = ParticleEmitter.from_dict({
+        "id": "debu", "seed": 1, "count": 1, "lifetime_frames": 10,
+    })
+    with pytest.raises(RenderError, match="particle_frame wajib"):
+        render_scene(
+            _project(tmp_path, []),
+            {"id": "partikel", "duration_frames": 10, "instances": []},
+            tmp_path,
+            particle_emitters=(emitter,),
+        )
