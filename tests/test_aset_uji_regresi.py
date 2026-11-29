@@ -24,7 +24,7 @@ def test_render_scene_regresi_aset_sumber_dan_kontak_karakter_bangku():
     project = {
         "project": {
             "width": 280,
-            "height": 280,
+            "height": 360,
             "fps": 24,
             "background": "#ffffff",
         },
@@ -114,7 +114,9 @@ def test_render_scene_regresi_aset_sumber_dan_kontak_karakter_bangku():
             encoding="utf-8",
         )
 
-    assert frame.size == (280, 280)
+    assert frame.size == (280, 360)
+    # Bagian bawah sepatu harus tetap berada di dalam kanvas, tidak terpotong.
+    assert frame.getpixel((110, 266)) == (90, 58, 34, 255)
     assert frame.tobytes() == frame_ulang.tobytes()
     assert frame.getpixel((130, 100)) == (47, 111, 179, 255)
     assert frame.getpixel((76, 165)) == (169, 118, 63, 255)
