@@ -3,7 +3,6 @@
 **Video2d** adalah proyek fondasi mesin animasi 2D modular dengan pendekatan visual **Hybrid 2D**. Mesin menerima spesifikasi proyek berbentuk JSON, menyusun adegan, mengevaluasi gerakan berdasarkan waktu, merender frame, lalu menghasilkan video.
 
 ## Tujuan
-
 Membangun engine animasi 2D yang dapat menggabungkan:
 - grafis vektor;
 - gambar raster dan ilustrasi berlapis;
@@ -26,7 +25,9 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 
 ## Status pembangunan
 
-**Baseline Character System, Motion System, dan Tahap 6 (Environment/Effects): TERIMPLEMENTASI DAN TERVERIFIKASI DI MAIN.** Character System PR #1–#10, Motion System PR #16, serta komponen Tahap 6 (PR #18–#22) telah digabung. Merge Tahap 6B berada pada commit `c149612caabca3395e70a831c1da55b6b3c7c3ff`; CI main run `46220658841` lulus untuk `test` dan `benchmark`. Tahap 6 mencakup Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D. Validasi aset produksi serta kualitas visual lintas aset tetap menjadi pekerjaan lanjutan. Tahap 7 (Timeline System) telah digabung melalui PR #24 pada commit `c7b2677550dd56ff73cf7b723a9cd654c363e507`; CI PR run `46223388743` lulus untuk job `test` dan `benchmark`. Tahap 8 (Video Output) telah digabung melalui PR #26 pada commit `70eea72cac82e95b6cdc4cd57d77fb8b7598c2d5`; CI PR run `46224159575` lulus dengan 260 pengujian serta benchmark. Prototipe 60 frame 320x180 menghasilkan MP4 H.264 30 FPS berdurasi 2 detik, throughput 249,74 frame/detik pada runner CI. Audio tetap di luar kontrak proyek saat ini.
+**Baseline Character System, Motion System, Tahap 6 (Environment/Effects), Tahap 7 (Timeline), dan Tahap 8 (Video Output): TERIMPLEMENTASI DAN TERVERIFIKASI DI MAIN.** Character System PR #1–#10, Motion System PR #16, komponen Tahap 6 (PR #18–#22), Timeline PR #24, dan Video Output PR #26 telah digabung. CI untuk baseline dan tahap-tahap tersebut lulus sesuai catatan di [Roadmap](docs/ROADMAP.md). Tahap 6 mencakup Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D. Tahap 8 menghasilkan MP4 H.264 tanpa audio; audio tetap di luar kontrak proyek saat ini.
+
+**Tahap 9 — Validasi Produksi: SELESAI untuk ruang lingkup yang ditetapkan.** PR #28 telah digabung ke `main`; CI main run #1058 (`46227125945`) sukses untuk job `test` dan `benchmark`. Validasi ekspor 300 frame menghasilkan MP4 H.264 320x180, 30 FPS, berdurasi 10 detik; throughput terukur 276,92 frame/detik pada runner CI. Peak alokasi Python `tracemalloc` tercatat 7.077.576 byte. Nilai ini bukan total RSS/native memory; pengukuran memori native menyeluruh belum dilakukan. PR #29 menambahkan cache dekode aset yang hidup selama satu iterasi FrameSequence dan juga telah digabung ke `main`; CI main run `46227016647` sukses. Rincian bukti dan batas validasi tersedia di [Tahap 9 — Validasi Produksi](docs/TAHAP_9_VALIDASI_PRODUKSI.md) dan [Cache Dekode Aset](docs/CACHE_DEKODE_ASET.md).
 
 ## Dokumen
 
@@ -40,6 +41,8 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 - [Motion System](docs/MOTION_SYSTEM.md)
 - [Tahap 7 — Timeline System](docs/TAHAP_7_TIMELINE.md)
 - [Tahap 8 — Video Output](docs/TAHAP_8_VIDEO_OUTPUT.md)
+- [Tahap 9 — Validasi Produksi](docs/TAHAP_9_VALIDASI_PRODUKSI.md)
+- [Cache Dekode Aset](docs/CACHE_DEKODE_ASET.md)
 
 ## Ekspor video
 
