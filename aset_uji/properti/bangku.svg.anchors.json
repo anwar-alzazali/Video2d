@@ -1,0 +1,32 @@
+{
+  "asset_id": "bangku",
+  "geometry": {
+    "width": 120,
+    "height": 70,
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "pivot": {
+      "x": 60,
+      "y": 9
+    }
+  },
+  "anchors": [
+    {
+      "id": "permukaan-duduk",
+      "position": {
+        "x": 60,
+        "y": 9
+      },
+      "tags": [
+        "contact",
+        "support"
+      ],
+      "compatibility": [
+        "support"
+      ],
+      "max_connections": 1
+    }
+  ]
+}
