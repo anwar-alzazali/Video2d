@@ -274,8 +274,8 @@ def render_scene(
         if camera is not None:
             faktor = faktor_parallax.get(instance.id, 1.0)
             canvas.translate(
-                (1.0 - faktor) * camera.center_x * camera.zoom,
-                (1.0 - faktor) * camera.center_y * camera.zoom,
+                (1.0 - faktor) * camera.center_x,
+                (1.0 - faktor) * camera.center_y,
             )
         node_values = (
             node_motion_for_instance(motion_frame, instance.id, composed_motion)
