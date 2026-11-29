@@ -8,6 +8,8 @@ from typing import Any
 
 from video2d.scene import SceneInstance, Transform
 from video2d.assets import AssetError, AssetRegistry
+from video2d.environment.surfaces import (EnvironmentSurface, ResolvedEnvironmentSurface, SurfaceError, resolve_environment_surface)
+from video2d.scene import scene_transform_matrix
 
 
 class EnvironmentError(ValueError):
@@ -39,6 +41,7 @@ class EnvironmentPlane:
     layer: int
     transform: Transform
     depth_factor: float = 1.0
+    surfaces: tuple[EnvironmentSurface, ...] = ()
 
     @classmethod
     def from_dict(cls, values: dict[str, Any]) -> "EnvironmentPlane":
@@ -51,10 +54,20 @@ class EnvironmentPlane:
             depth_factor = _finite(values.get("depth_factor", 1.0), "Faktor kedalaman bidang")
             if not 0 <= depth_factor <= 1:
                 raise EnvironmentError("Faktor kedalaman bidang harus berada pada rentang 0 sampai 1.")
+            raw_surfaces = values.get("surfaces", [])
+            if not isinstance(raw_surfaces, list):
+                raise EnvironmentError("surfaces bidang harus berupa daftar.")
+            try:
+                surfaces = tuple(EnvironmentSurface.from_dict(item) for item in raw_surfaces)
+            except SurfaceError as error:
+                raise EnvironmentError(f"Permukaan bidang '{plane_id}' tidak valid: {error}") from error
+            surface_ids = [surface.id for surface in surfaces]
+            if len(surface_ids) != len(set(surface_ids)):
+                raise EnvironmentError(f"ID permukaan duplikat pada bidang '{plane_id}'.")
             return cls(
                 id=plane_id, asset_id=asset_id, layer=layer,
                 transform=Transform.from_dict(values.get("transform")),
-                depth_factor=depth_factor,
+                depth_factor=depth_factor, surfaces=surfaces,
             )
         except KeyError as error:
             raise EnvironmentError(f"Properti bidang lingkungan tidak ditemukan: {error}") from error
@@ -148,4 +161,41 @@ def environment_scene_instances(
                 anchor_x=transform.anchor_x, anchor_y=transform.anchor_y,
             ),
         ))
+    return tuple(result)
+
+
+def environment_world_surfaces(
+    definition: EnvironmentDefinition,
+    instance: EnvironmentInstance,
+    registry: AssetRegistry,
+) -> tuple[ResolvedEnvironmentSurface, ...]:
+    """Resolusi permukaan bidang ke ruang dunia memakai matriks render yang sama.
+
+    Koordinat permukaan adalah piksel lokal aset dari sudut kiri-atas (0, 0).
+    Transformasi berasal dari SceneInstance hasil adapter lingkungan; karena itu
+    translasi instance, transformasi bidang, skala, dan rotasi tetap selaras
+    dengan gambar yang dirender Skia.
+    """
+    scene_instances = {
+        item.id.rsplit(".", 1)[-1]: item
+        for item in environment_scene_instances(definition, instance, registry)
+    }
+    result: list[ResolvedEnvironmentSurface] = []
+    for plane in definition.planes:
+        scene_instance = scene_instances[plane.id]
+        matrix = scene_transform_matrix(scene_instance.transform)
+        for surface in plane.surfaces:
+            try:
+                resolved = resolve_environment_surface(surface, matrix)
+            except SurfaceError as error:
+                raise EnvironmentError(
+                    f"Permukaan '{plane.id}.{surface.id}' gagal diresolusikan: {error}"
+                ) from error
+            result.append(ResolvedEnvironmentSurface(
+                id=f"{instance.id}.{plane.id}.{resolved.id}",
+                start=resolved.start,
+                end=resolved.end,
+                tags=resolved.tags,
+                compatibility=resolved.compatibility,
+            ))
     return tuple(result)
