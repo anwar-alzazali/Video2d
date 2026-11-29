@@ -96,12 +96,14 @@ Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi p
 
 ## Tahap 6 — Environment dan Effects
 
-- Latar berlapis.
-- Kedalaman dan parallax.
-- Properti lingkungan.
-- Bayangan, mask, partikel, dan efek yang terukur.
+**Status: RANCANGAN DIPECAH MENJADI 6A–6D; implementasi belum dimulai.** Lihat `docs/TAHAP_6_ENVIRONMENT_EFFECTS.md` untuk batas lingkup, dependensi, kontrak, dan gerbang penerimaan tiap bagian.
 
-**Gerbang:** beberapa jenis lingkungan dapat dibuat dari aset dan parameter tanpa mengubah core.
+- [ ] 6A — Environment System: bidang dan kedalaman statis.
+- [ ] 6B — Kedalaman tampilan dan parallax (menunggu kontrak Camera System).
+- [ ] 6C — Effects System: bayangan dan mask.
+- [ ] 6D — Effects System: partikel deterministik.
+
+**Gerbang:** beberapa lingkungan dapat dirakit dari aset dan parameter tanpa mengubah core; efek dievaluasi deterministik dan dirender melalui Skia.
 
 ## Tahap 7 — Timeline dan Video Output
 
