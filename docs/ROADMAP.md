@@ -107,7 +107,7 @@ Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi p
 
 ## Tahap 7 — Timeline System
 
-**Status: IMPLEMENTASI AWAL DI CABANG `tahap-7-timeline`; belum dinyatakan selesai sampai gerbang CI dan integrasi terpenuhi.**
+**Status: SELESAI DAN TERGABUNG DI MAIN melalui PR #24 pada commit `c7b2677550dd56ff73cf7b723a9cd654c363e507`.** CI PR run `46223388743` lulus untuk job `test` dan `benchmark`.
 
 Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi sumber waktu global/lokal, tanpa mengambil alih evaluator Motion, Camera, Environment, Effects, Particles, atau renderer.
 
@@ -118,9 +118,9 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 - [x] Metadata transisi dasar dengan validasi adegan bertetangga dan rentang frame.
 - [x] Integrasi kontrak frame Timeline dengan Motion dan Particle pada jalur render melalui frame lokal.
 - [x] Uji determinisme frame acak dan kompatibilitas model Scene; benchmark pencarian frame tersedia untuk CI.
-- [ ] Audit kode, CI, dan sinkronisasi dokumentasi pada hasil final.
+- [x] Audit kode, CI PR, dan sinkronisasi dokumentasi; PR #24 telah digabung ke `main`.
 
-**Gerbang:** setiap frame proyek dapat dipetakan langsung ke satu adegan dan frame lokal yang benar; evaluasi frame tidak bergantung pada urutan permintaan; tidak ada mutasi Scene atau state lintas frame; seluruh tes dan benchmark lulus.
+**Gerbang: TERPENUHI.** Frame proyek dipetakan langsung ke adegan dan frame lokal; evaluasi acak deterministik tanpa mutasi Scene; CI PR `test` dan `benchmark` lulus. Benchmark 50.000 pencarian pada 1.000 adegan mencatat rata-rata 2,46 mikrodetik per pencarian pada runner CI.
 
 ## Tahap 8 — Video Output (terpisah dari Timeline)
 
