@@ -10,6 +10,8 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
+from video2d.motion import Motion, MotionError
+
 
 def load_schema(schema_path: Path | None = None) -> dict[str, Any]:
     """Memuat JSON Schema resmi dari paket atau path yang diberikan."""
@@ -84,6 +86,23 @@ def validate_project(
         f"{_format_path(error.absolute_path)}: {error.message}"
         for error in validator.iter_errors(project)
     ]
+    if errors:
+        return sorted(errors)
+
+    for scene_index, scene in enumerate(project["scenes"]):
+        motions = scene.get("motions", [])
+        if motions and project.get("version") != "1.1.0":
+            errors.append(
+                f"$.scenes[{scene_index}].motions: gerakan memerlukan kontrak 1.1.0"
+            )
+        for motion_index, motion_data in enumerate(motions):
+            try:
+                Motion.from_dict(motion_data)
+            except MotionError as error:
+                errors.append(
+                    f"$.scenes[{scene_index}].motions[{motion_index}]: {error}"
+                )
+
     if errors:
         return sorted(errors)
 
