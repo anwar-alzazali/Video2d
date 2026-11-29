@@ -175,3 +175,10 @@ def test_beberapa_instance_dapat_digerakkan_serentak():
     result = MotionEvaluator([motion]).evaluate(0).by_target()
     assert result[("bola", None)]["x"] == 1
     assert result[("pedang", None)]["rotation_deg"] == 45
+
+
+def test_rumus_kurva_ease_dan_step_di_titik_tengah():
+    assert interpolate(0, 1, 0.5, "step") == 0
+    assert interpolate(0, 1, 0.5, "ease_in") == 0.25
+    assert interpolate(0, 1, 0.5, "ease_out") == 0.75
+    assert interpolate(0, 1, 0.5, "ease_in_out") == 0.5
