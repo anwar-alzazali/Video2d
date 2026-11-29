@@ -55,8 +55,11 @@ class MotionTrack:
         frames = data.get("keyframes")
         if not isinstance(target, str) or not target.strip():
             raise MotionError("target_instance wajib berupa ID non-kosong.")
-        if data.get("target_node") is not None and not str(data["target_node"]).strip():
-            raise MotionError("target_node tidak boleh kosong.")
+        target_node = data.get("target_node")
+        if target_node is not None and (
+            not isinstance(target_node, str) or not target_node.strip()
+        ):
+            raise MotionError("target_node harus berupa ID teks non-kosong.")
         if prop not in PROPERTIES:
             raise MotionError(f"Properti transformasi tidak didukung: {prop}.")
         if not isinstance(frames, list) or not frames:
@@ -75,7 +78,7 @@ class MotionTrack:
             raise MotionError("Nilai skala keyframe harus lebih besar dari nol.")
         if prop == "opacity" and any(not 0 <= item.value <= 1 for item in keyframes):
             raise MotionError("Opacity keyframe harus berada pada rentang 0 sampai 1.")
-        return cls(target, prop, keyframes, data.get("target_node"), priority, blend)
+        return cls(target, prop, keyframes, target_node, priority, blend)
 
 
 @dataclass(frozen=True, slots=True)
