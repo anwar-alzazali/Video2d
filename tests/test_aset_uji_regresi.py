@@ -110,7 +110,7 @@ def test_render_scene_regresi_aset_sumber_dan_kontak_karakter_bangku():
                 "frame_size": list(frame.size),
                 "sha256_rgba": hashlib.sha256(frame.tobytes()).hexdigest(),
                 "deterministic": frame.tobytes() == frame_ulang.tobytes(),
-            }, ensure_ascii=False, indent=2) + "\\n",
+            }, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
 
