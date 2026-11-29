@@ -58,9 +58,12 @@ def test_render_skia_mengonsumsi_motion_frame_dan_mengulang_deterministik(tmp_pa
     tengah = render_scene(project, scene, tmp_path, frame=6)
     akhir = render_scene(project, scene, tmp_path, frame=11)
     ulang = render_scene(project, scene, tmp_path, frame=6)
+    setelah_selesai = render_scene(project, scene, tmp_path, frame=12)
     assert awal.tobytes() != tengah.tobytes()
     assert tengah.tobytes() != akhir.tobytes()
     assert tengah.tobytes() == ulang.tobytes()
+    # Setelah durasi gerak habis, properti dilepas kembali ke transformasi dasar.
+    assert setelah_selesai.tobytes() == awal.tobytes()
 
 
 def test_motion_node_rig_mengubah_transformasi_anggota_tubuh(tmp_path: Path):
