@@ -37,6 +37,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 - [Roadmap](docs/ROADMAP.md)
 - [Tahap 4 — Character System](docs/TAHAP_4_CHARACTER_SYSTEM.md)
 - [Desain Geometri, Anchor, dan Rig](docs/DESAIN_GEOMETRI_ANCHOR_RIG.md)
+- [Motion System](docs/MOTION_SYSTEM.md)
 
 ## Batas lingkup
 
