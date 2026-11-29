@@ -150,3 +150,51 @@ def test_transisi_invalid_ditolak(values):
 def test_transisi_menolak_rentang_tidak_positif():
     with pytest.raises(TimelineError, match="lebih besar"):
         Transition("salah", "a", "b", 10, 10)
+
+
+
+def test_timeline_meneruskan_frame_lokal_ke_motion_dan_particle(tmp_path):
+    from PIL import Image
+
+    from video2d.particles import ParticleEmitter
+    from video2d.rendering import render_scene
+
+    Image.new("RGBA", (2, 2), (220, 30, 40, 255)).save(tmp_path / "objek.png")
+    project = {
+        "project": {"width": 32, "height": 32, "fps": 30, "background": "#ffffff"},
+        "assets": [{"id": "objek", "type": "raster", "source": "objek.png"}],
+    }
+    scenes = [
+        {"id": "awal", "duration_frames": 10, "instances": []},
+        {"id": "adegan-gerak", "duration_frames": 10, "instances": [{
+            "id": "objek", "asset": "objek", "layer": 0,
+        }], "motions": [{
+            "id": "geser", "duration_frames": 10, "tracks": [{
+                "target_instance": "objek", "property": "x",
+                "keyframes": [
+                    {"frame": 0, "value": 0},
+                    {"frame": 5, "value": 10},
+                    {"frame": 9, "value": 0},
+                ],
+            }],
+        }]},
+    ]
+    timeline = ProjectTimeline.from_scenes(30, scenes)
+    position = timeline.locate_frame(15)
+    assert position.scene_id == "adegan-gerak"
+    assert position.scene_frame == 5
+
+    emitter = ParticleEmitter.from_dict({
+        "id": "percik", "seed": 3, "count": 1,
+        "x": 20, "y": 20, "velocity_x_min": 1, "velocity_x_max": 1,
+        "velocity_y_min": 0, "velocity_y_max": 0,
+        "lifetime_frames": 10, "radius": 1, "color": "#ff0000",
+    })
+    frame = render_scene(
+        project, scenes[1], tmp_path,
+        frame=position.scene_frame,
+        particle_emitters=(emitter,),
+        particle_frame=position.scene_frame,
+    )
+    assert frame.getpixel((10, 0)) == (220, 30, 40, 255)
+    assert frame.getpixel((25, 20)) == (255, 0, 0, 255)
