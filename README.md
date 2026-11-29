@@ -26,7 +26,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 
 ## Status pembangunan
 
-**Baseline teknis Character System: STABIL.** PR #1–#10 telah digabung ke main. CI main pasca-merge pada commit 4f218d9a3329cd9de4d25dd3d4a34915d580af0f lulus (run 46200016284: test dan benchmark sukses). Baseline mencakup kontrak JSON, renderer Skia, Scene/Asset Registry, rig, transformasi, pivot, anchor, geometri, dan IK dua ruas. Validasi aset produksi serta kualitas visual lintas aset tetap menjadi tahap lanjutan. Motion System, kamera, timeline, audio, dan ekspor video belum selesai.
+**Baseline Character System, Motion System, dan Tahap 6 (Environment/Effects): TERIMPLEMENTASI DAN TERVERIFIKASI DI MAIN.** Character System PR #1–#10, Motion System PR #16, serta komponen Tahap 6 (PR #18–#22) telah digabung. Merge Tahap 6B berada pada commit `c149612caabca3395e70a831c1da55b6b3c7c3ff`; CI main run `46220658841` lulus untuk `test` dan `benchmark`. Tahap 6 mencakup Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D. Validasi aset produksi serta kualitas visual lintas aset tetap menjadi pekerjaan lanjutan. Timeline multiadegan, audio, dan ekspor video belum selesai.
 
 ## Dokumen
 
