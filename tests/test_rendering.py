@@ -242,3 +242,25 @@ def test_render_scene_requires_explicit_particle_frame(tmp_path: Path):
             tmp_path,
             particle_emitters=(emitter,),
         )
+
+
+def test_render_scene_applies_camera_without_mutating_world_transform(tmp_path: Path):
+    from video2d.camera import Camera
+    from video2d.scene import Scene
+
+    Image.new("RGBA", (8, 8), (220, 30, 40, 255)).save(tmp_path / "objek.png")
+    project = _project(tmp_path, [{"id": "objek", "type": "raster", "source": "objek.png"}])
+    scene_data = {"id": "adegan", "duration_frames": 1, "instances": [{
+        "id": "target", "asset": "objek", "layer": 0,
+        "transform": {"x": 32, "y": 32},
+    }]}
+    before = Scene.from_dict(scene_data).instances[0].transform
+    normal = render_scene(project, scene_data, tmp_path)
+    diperbesar = render_scene(
+        project, scene_data, tmp_path, camera=Camera(32, 32, 2),
+    )
+    after = Scene.from_dict(scene_data).instances[0].transform
+
+    assert before == after
+    assert normal.getpixel((38, 32)) == (255, 255, 255, 255)
+    assert diperbesar.getpixel((38, 32)) == (220, 30, 40, 255)
