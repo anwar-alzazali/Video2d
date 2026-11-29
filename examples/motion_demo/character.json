@@ -72,7 +72,7 @@
         "x": 14,
         "y": 14
       },
-      "render_order": 1,
+      "draw_order": 1,
       "geometry": {
         "width": 28,
         "height": 90
@@ -88,7 +88,7 @@
         "x": 22,
         "y": 13
       },
-      "render_order": 2,
+      "draw_order": 2,
       "geometry": {
         "width": 44,
         "height": 96
