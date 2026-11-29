@@ -8,10 +8,35 @@ version = "0.1.0"
 description = "Fondasi mesin animasi 2D Hybrid"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["jsonschema>=4.21,<5", "Pillow>=10,<13", "CairoSVG>=2.7,<3", "skia-python>=120,<145"]
+dependencies = [
+    "jsonschema==4.26.0",
+    "Pillow==12.3.0",
+    "CairoSVG==2.9.1",
+    "skia-python==144.1",
+    "attrs==26.1.0",
+    "jsonschema-specifications==2025.9.1",
+    "referencing==0.37.0",
+    "rpds-py==2026.9.1",
+    "numpy==2.4.6",
+    "pybind11==3.1.0",
+    "typing-extensions==4.16.0",
+    "cairocffi==1.7.1",
+    "cffi==2.1.1",
+    "cssselect2==0.10.1",
+    "defusedxml==0.7.1",
+    "tinycss2==1.5.1",
+    "pycparser==3.12",
+    "webencodings==0.6.1",
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<9"]
+dev = [
+    "pytest==8.4.2",
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "Pygments==2.21.0",
+]
 benchmark = []
 
 [project.scripts]
