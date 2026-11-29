@@ -121,3 +121,17 @@ Validator JSON tidak membuka file aset. Setelah spesifikasi lolos validasi, Asse
 - ekstensi aset serta kebijakan sanitasi SVG.
 
 Hal-hal tersebut tidak boleh disisipkan sebagai properti bebas sebelum kontraknya dirancang dan diuji.
+
+## 11. Kepemilikan dan adapter Universal Anchor
+
+Keputusan audit B: **pembungkus sah, didokumentasikan**. Implementasi kontrak anchor universal hanya dimiliki oleh `video2d.titik_kait`. Modul `video2d.characters.anchors` bukan pemilik implementasi kedua; modul itu adalah batas kompatibilitas untuk API karakter lama.
+
+Aturan pemakaian:
+- `AnchorDefinition`, `AnchorAsset`, `ResolvedAnchor`, `resolve_anchor`, validasi interaksi, penyelarasan, serta konversi rig ke anchor universal dimiliki `video2d.titik_kait`.
+- `characters.anchors.anchor_asset_from_rig` adalah pembungkus nama lama yang meneruskan argumen ke `titik_kait.anchor_asset_from_rig`. Jangan menambah logika konversi di pembungkus ini.
+- `resolve_body_anchors` dan `anchor_assets_for_scene_instance` adalah adapter karakter: yang pertama mempertahankan bentuk hasil koordinat bernama untuk pemanggil lama; yang kedua memasukkan transformasi instance Scene. Keduanya menggunakan hasil evaluasi anchor dari pemilik universal.
+- `transform_point` dipertahankan sebagai utilitas kompatibilitas titik affine 2D. Ia bukan resolver anchor dan tidak boleh berkembang menjadi implementasi kedua kontrak anchor.
+- `AnchorError` adalah kesalahan batas API adapter karakter (mapping/argumen legacy). `UniversalAnchorError` adalah kesalahan definisi, transformasi, dan relasi pada kontrak universal. Adapter yang menerjemahkan kegagalan inti ke API legacy harus mempertahankan penyebab melalui exception chaining; API universal tetap mengeluarkan `UniversalAnchorError`.
+- `KUNCI_TITIK_KAIT` hanya alias konvensional untuk kompatibilitas, bukan daftar anchor yang diizinkan.
+
+Dengan demikian, dua kelas error memiliki cakupan berbeda dan bukan duplikasi semantik. Pemanggil baru sebaiknya menggunakan API universal; API adapter karakter dipertahankan untuk kompatibilitas.

@@ -10,6 +10,8 @@ from video2d.scene import SceneInstance, scene_transform_matrix
 from video2d.titik_kait import (
     AnchorAsset,
     AnchorDefinition,
+    UniversalAnchorError,
+    resolve_anchor,
     anchor_asset_from_rig as _anchor_asset_from_rig,
     anchor_assets_from_rig as _anchor_assets_from_rig,
 )
@@ -61,22 +63,24 @@ def resolve_body_anchors(
     if len(set(references)) != len(references):
         raise AnchorError("Setiap titik kait tubuh harus memiliki referensi anchor yang unik.")
 
-    evaluated = {node.id: node for node in rig.evaluate(pose_id)}
-    nodes = {node.id: node for node in rig.definition.nodes}
+    assets_by_node: dict[str, AnchorAsset] = {}
     result: dict[str, tuple[float, float]] = {}
     for name, (node_id, anchor_name) in mapping.items():
-        node = nodes.get(node_id)
-        if node is None or node_id not in evaluated:
-            raise AnchorError(f"Node titik kait {name} tidak ditemukan: {node_id}.")
-        local = next(
-            ((x, y) for key, x, y in node.anchors if key == anchor_name),
-            None,
-        )
-        if local is None:
+        if node_id not in assets_by_node:
+            try:
+                assets_by_node[node_id] = _anchor_asset_from_rig(
+                    rig, f"karakter:{rig.definition.id}:{node_id}", node_id,
+                    pose_id=pose_id,
+                )
+            except UniversalAnchorError as error:
+                raise AnchorError(str(error)) from error
+        try:
+            resolved = resolve_anchor(assets_by_node[node_id], anchor_name)
+        except UniversalAnchorError as error:
             raise AnchorError(
                 f"Anchor lokal {node_id}.{anchor_name} untuk {name} tidak ditemukan."
-            )
-        result[name] = transform_point(evaluated[node_id].world_matrix, local)
+            ) from error
+        result[name] = (resolved.x, resolved.y)
     return result
 
 
