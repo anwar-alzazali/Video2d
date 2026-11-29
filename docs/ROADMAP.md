@@ -73,13 +73,24 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 
 ## Tahap 5 — Motion dan Camera System
 
-- Transformasi berdasarkan waktu.
-- Keyframe dan interpolasi.
-- Gerak dasar karakter dan objek.
-- Koordinat dunia dan kamera.
-- Gerakan kamera dan framing.
+**Status: implementasi Motion System sedang berjalan; belum dinyatakan selesai.**
 
-**Gerbang:** keadaan adegan dapat dievaluasi pada waktu acak dan menghasilkan hasil yang konsisten.
+- [x] Model motion, track, keyframe, dan validasi nilai.
+- [x] Interpolasi step, linear, ease-in, ease-out, dan ease-in-out.
+- [x] Evaluator frame absolut dan komposisi prioritas replace/add.
+- [x] Adapter transformasi instance Scene dan delta node CharacterRig.
+- [x] Jalur konsumsi hasil evaluasi oleh Renderer Skia.
+- [x] Adapter Universal Anchor menerima transformasi rig hasil evaluasi.
+- [x] Kontrak proyek 1.1.0; proyek 1.0.0 tetap kompatibel tanpa properti motions.
+- [x] Unit dan integrasi awal serta benchmark motion.
+- [ ] Uji penerimaan end-to-end memakai aset sumber independen.
+- [ ] Bukti render awal/tengah/akhir dari workflow CI dan inspeksi artefak.
+- [ ] Verifikasi benchmark pada runner CI dan bandingkan baseline.
+- [ ] Audit seluruh hasil, merge ke main, dan verifikasi CI main.
+
+Kamera dan framing tetap berada dalam ruang lingkup tahap ini hanya jika ditambahkan sebagai pekerjaan terpisah setelah Motion System stabil; bukan bagian dari kontrak gerakan saat ini.
+
+**Gerbang:** seluruh uji penerimaan, bukti Skia aktual, benchmark, dan CI lulus; evaluasi frame acak menghasilkan hasil identik.
 
 ## Tahap 6 — Environment dan Effects
 
