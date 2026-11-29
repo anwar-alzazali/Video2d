@@ -23,6 +23,10 @@ src/video2d/rendering/skia_backend.py.
 - Backend Skia menerima parameter opsional asset_cache; nilai default
   None mempertahankan jalur tanpa cache bagi pemanggil lama.
 - Hasil dekode raster/SVG yang sukses digunakan ulang selama iterasi.
+- Kunci cache hanya pasangan tipe dan path; waktu modifikasi file tidak
+  diperiksa karena cache berumur satu iterasi ekspor.
+- Asumsi operasional ditulis: aset tidak boleh berubah selama ekspor berjalan.
+  Perubahan aset di tengah ekspor tidak didukung.
 - Cache dikosongkan melalui finally, termasuk saat generator ditutup atau
   render gagal.
 
@@ -31,6 +35,13 @@ src/video2d/rendering/skia_backend.py.
 - Perbandingan byte pixel hasil iterasi bercache dengan render tanpa cache.
 - Cache kosong setelah generator dihentikan di tengah iterasi.
 - Cache kosong setelah render melempar error.
+
+## Catatan pengukuran lanjutan
+
+_load_rig() masih melakukan parsing rig karakter pada setiap frame. Biayanya
+belum diukur. Catat sebagai kandidat investigasi performa; lakukan benchmark
+terlebih dahulu sebelum mengusulkan atau mengerjakan cache rig. Tidak ada
+perubahan kode terkait _load_rig() pada PR ini.
 
 ## Status
 
