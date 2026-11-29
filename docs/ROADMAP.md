@@ -73,7 +73,7 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 
 ## Tahap 5 — Motion System
 
-**Status: IMPLEMENTASI INTI SELESAI DAN DIGABUNG KE MAIN; validasi end-to-end dengan aset sumber independen masih tertunda.**
+**Status: SELESAI DAN TERVERIFIKASI DI MAIN untuk ruang lingkup Motion System.**
 
 PR #16 telah digabung ke `main` pada commit `59987f39563dca4ff02c2ec0717ed6c09ef257c1`. CI push ke `main` run `46216422667` sukses; job `test` dan `benchmark` sama-sama lulus.
 
@@ -88,11 +88,11 @@ PR #16 telah digabung ke `main` pada commit `59987f39563dca4ff02c2ec0717ed6c09ef
 - [x] Artefak demo CI untuk frame awal, tengah, dan akhir dihasilkan dan diperiksa; bukti ini memverifikasi jalur gerak demo, bukan kualitas aset produksi independen.
 - [x] Benchmark Motion dan benchmark renderer jalur produksi tersedia dari CI dan diperiksa.
 - [x] Audit implementasi, merge PR #16, dan verifikasi CI pada `main`.
-- [ ] Uji penerimaan end-to-end memakai aset sumber independen yang dimuat melalui AssetRegistry dan sidecar aktual.
+- [x] Uji penerimaan end-to-end memakai aset sumber independen CC0, sidecar aktual, AssetRegistry, SceneInstance, dan render Skia; artefak CI telah diperiksa.
 
 Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi pekerjaan terpisah. Jangan menganggap Camera System telah tersedia.
 
-**Gerbang:** implementasi inti Motion System stabil setelah tes, benchmark, merge, dan CI `main` lulus. Tahap 5 baru dapat dinyatakan tervalidasi penuh setelah uji penerimaan end-to-end memakai aset sumber independen melalui AssetRegistry selesai dan artefak `render_scene()`-nya diperiksa.
+**Gerbang:** terpenuhi untuk Motion System: tes, benchmark, merge, CI `main`, dan penerimaan end-to-end dengan aset sumber independen telah lulus. Kamera tetap di luar cakupan Tahap 5 ini.
 
 ## Tahap 6 — Environment dan Effects
 
@@ -139,4 +139,4 @@ Baseline teknis Character System stabil dan PR #1–#10 telah digabung. Validasi
 
 Benchmark CI mengukur jalur produksi `video2d.rendering.render_scene()` dengan backend Skia. Benchmark ini bukan perbandingan Pillow dan Skia. Pillow hanya menjadi format keluaran RGBA. Klaim perbandingan backend memerlukan dua implementasi independen dan workload setara.
 
-PR #16 Tahap 5 telah digabung ke `main`. CI main run `46216422667` pada commit merge `59987f39563dca4ff02c2ec0717ed6c09ef257c1` lulus untuk job `test` dan `benchmark`. Artefak demo motion awal/tengah/akhir serta laporan benchmark dari run tersebut telah diperiksa. Validasi dengan aset sumber independen melalui AssetRegistry tetap terbuka dan tidak boleh disamakan dengan demo fixture.
+PR #16 Tahap 5 telah digabung ke `main`. CI main run `46216422667` pada commit merge `59987f39563dca4ff02c2ec0717ed6c09ef257c1` lulus untuk job `test` dan `benchmark`. Artefak demo motion awal/tengah/akhir serta laporan benchmark dari run tersebut telah diperiksa. Validasi Motion System juga dijalankan pada aset uji CC0 yang dipisahkan dari kode: tujuh SVG karakter/properti dengan sidecar anchor aktual, dimuat melalui AssetRegistry dan dirender oleh Skia pada frame 0, 15, dan 29. Artefak CI run `46217065044` diperiksa. Aset ini merupakan aset uji independen, bukan klaim kualitas aset produksi.
