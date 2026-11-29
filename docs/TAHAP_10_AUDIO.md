@@ -104,9 +104,9 @@ Proyek JSON 1.0.0 dan 1.1.0 tetap valid dan berperilaku sama. Tanpa properti aud
 
 Properti audio merupakan properti opsional. Jika ada, ia hanya mendeskripsikan sumber, penempatan, rentang, gain, dan marker generik. Tidak ada instruksi penyedia atau perilaku genre.
 
-Rekomendasi: properti audio diperkenalkan pada versi proyek minor berikutnya, 1.2.0. Validator 1.0.0/1.1.0 tidak diubah maknanya. Jangan menyisipkan properti baru ke kontrak versi lama tanpa aturan kompatibilitas eksplisit. Versi dokumen kontrak Audio System (1.0.0) berbeda dari versi proyek JSON. Perubahan semantik audio yang tidak kompatibel memerlukan versi kontrak/proyek baru; penambahan opsional kompatibel memakai versi minor berikutnya.
+Properti audio diperkenalkan secara opsional pada proyek 1.2.0. Versi 1.0.0 tetap tidak menerima `motions` atau `audio`; versi 1.1.0 menerima `motions` tetapi tidak menerima `audio`; versi 1.2.0 mempertahankan `motions` dan menerima `audio` opsional. Proyek lama tanpa properti audio tetap valid dan mengikuti jalur ekspor tanpa stream audio. Versi dokumen kontrak Audio System (1.0.0) berbeda dari versi proyek JSON. Perubahan semantik audio yang tidak kompatibel memerlukan versi kontrak/proyek baru; penambahan opsional kompatibel memakai versi minor berikutnya.
 
-Dokumen ini tidak mengubah JSON Schema. Properti, validator, migrasi, dan kode hanya boleh dibuat pada sesi implementasi terpisah setelah keputusan versi disetujui.
+Implementasi Tahap 10 telah memperbarui JSON Schema Draft 2020-12 dan validator untuk menerima properti `audio` hanya pada proyek 1.2.0. Tidak ada migrasi otomatis: berkas proyek lama tetap menggunakan versi dan struktur aslinya. Validator runtime juga harus mempertahankan kemampuan `motions` pada versi 1.2.0, karena versi tersebut merupakan kelanjutan kompatibel dari kontrak 1.1.0.
 
 ### 7.1 Bentuk data proyek 1.2.0
 
