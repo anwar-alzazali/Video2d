@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from video2d.scene import SceneInstance, Transform
+from video2d.scene import SceneInstance, Transform, scene_transform_matrix
 from video2d.assets import AssetError, AssetRegistry
 from video2d.environment.surfaces import (
     EnvironmentSurface,
@@ -14,7 +14,6 @@ from video2d.environment.surfaces import (
     SurfaceError,
     resolve_environment_surface,
 )
-from video2d.scene import scene_transform_matrix
 
 
 class EnvironmentError(ValueError):
@@ -181,13 +180,9 @@ def environment_world_surfaces(
     translasi instance, transformasi bidang, skala, dan rotasi tetap selaras
     dengan gambar yang dirender Skia.
     """
-    scene_instances = {
-        item.id.rsplit(".", 1)[-1]: item
-        for item in environment_scene_instances(definition, instance, registry)
-    }
+    scene_instances = environment_scene_instances(definition, instance, registry)
     result: list[ResolvedEnvironmentSurface] = []
-    for plane in definition.planes:
-        scene_instance = scene_instances[plane.id]
+    for plane, scene_instance in zip(definition.planes, scene_instances):
         matrix = scene_transform_matrix(scene_instance.transform)
         for surface in plane.surfaces:
             try:
