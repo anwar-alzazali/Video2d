@@ -160,25 +160,17 @@ def test_ekspor_mp4_terintegrasi_memiliki_fps_durasi_dan_dimensi_benar(tmp_path:
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="FFmpeg diperlukan")
-def test_kegagalan_render_tidak_merusak_output_sebelumnya(tmp_path: Path):
+def test_kegagalan_render_tidak_merusak_output_sebelumnya(tmp_path: Path, monkeypatch):
     sequence = FrameSequence.from_project(_project(tmp_path), tmp_path)
     output = tmp_path / "hasil.mp4"
     output.write_bytes(b"output-lama")
+    iterasi_asli = FrameSequence.iter_frames
 
-    class SequenceRusak:
-        def __init__(self, original):
-            self.original = original
-            self.fps = original.fps
-            self.width = original.width
-            self.height = original.height
-            self.total_frames = original.total_frames
+    def iterasi_gagal(self):
+        yield from iterasi_asli(self)
+        raise RuntimeError("simulasi kegagalan render")
 
-        def iter_frames(self):
-            yield from self.original.iter_frames()
-            raise RuntimeError("simulasi kegagalan render")
-
+    monkeypatch.setattr(FrameSequence, "iter_frames", iterasi_gagal)
     with pytest.raises(VideoOutputError, match="simulasi kegagalan render"):
-        FFmpegEncoder(preset="ultrafast").encode(
-            SequenceRusak(sequence), output, overwrite=True,
-        )
+        FFmpegEncoder(preset="ultrafast").encode(sequence, output, overwrite=True)
     assert output.read_bytes() == b"output-lama"
