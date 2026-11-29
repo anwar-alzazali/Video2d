@@ -2,6 +2,8 @@
 
 from video2d.environment.surfaces import (
     EnvironmentSurface,
+    SupportTarget,
+    find_support_target,
     ResolvedEnvironmentSurface,
     SurfaceError,
     resolve_environment_surface,
@@ -17,6 +19,8 @@ from video2d.environment.model import (
 
 __all__ = [
     "EnvironmentSurface",
+    "SupportTarget",
+    "find_support_target",
     "ResolvedEnvironmentSurface",
     "SurfaceError",
     "resolve_environment_surface",
