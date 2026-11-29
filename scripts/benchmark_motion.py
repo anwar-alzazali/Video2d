@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import statistics
 import time
 from pathlib import Path
 
@@ -47,6 +46,17 @@ def main():
         ],
     })
     evaluator_many = MotionEvaluator([many_tracks])
+    hundred_tracks = Motion.from_dict({
+        "id": "seratus-track", "duration_frames": 120,
+        "tracks": [
+            {"target_instance": f"instance-{index}", "property": "x",
+             "keyframes": [{"frame": 0, "value": 0},
+                           {"frame": 60, "value": index + 1},
+                           {"frame": 119, "value": 0}]}
+            for index in range(100)
+        ],
+    })
+    evaluator_hundred = MotionEvaluator([hundred_tracks])
 
     nodes = [{"id": "root"}]
     for index in range(199):
@@ -67,7 +77,7 @@ def main():
         ukur("satu-track", lambda: evaluator_one.evaluate(45)),
         ukur("200-track", lambda: evaluator_many.evaluate(45)),
         ukur("200-node-rig", lambda: rig.evaluate(node_transforms=node_overrides)),
-        ukur("100-instance-track", lambda: evaluator_many.evaluate(75), 250),
+        ukur("100-instance-track", lambda: evaluator_hundred.evaluate(75), 250),
         ukur("frame-sama-berulang", lambda: evaluator_one.evaluate(45), 1000),
     ]
     output = Path("benchmark-output")
