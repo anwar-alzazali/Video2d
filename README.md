@@ -38,6 +38,8 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 - [Tahap 4 — Character System](docs/TAHAP_4_CHARACTER_SYSTEM.md)
 - [Desain Geometri, Anchor, dan Rig](docs/DESAIN_GEOMETRI_ANCHOR_RIG.md)
 - [Motion System](docs/MOTION_SYSTEM.md)
+- [Tahap 7 — Timeline System](docs/TAHAP_7_TIMELINE.md)
+- [Tahap 8 — Video Output](docs/TAHAP_8_VIDEO_OUTPUT.md)
 
 ## Batas lingkup
 
