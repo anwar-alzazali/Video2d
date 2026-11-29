@@ -72,7 +72,6 @@ Setiap `EnvironmentPlane` memiliki `depth_factor` finite pada rentang 0 sampai 1
 - Kamera perspektif atau proyeksi non-ortografis.
 - Kamera bertarget/timeline tersendiri.
 - Frustum culling dan optimasi viewport.
-- Rotasi kamera dan kamera perspektif.
 - Properti Camera di JSON proyek.
 
 ## Gerbang
