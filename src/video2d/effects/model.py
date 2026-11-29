@@ -64,9 +64,9 @@ class MaskEffect:
     def from_dict(cls, values: dict[str, Any]) -> "MaskEffect":
         asset_id = _teks(values.get("asset"), "ID aset mask")
         mode = values.get("mode", "alpha")
-        if mode not in {"alpha", "inverse_alpha", "luminance"}:
+        if mode not in {"alpha", "inverse_alpha"}:
             raise EffectsError(
-                "Mode mask harus alpha, inverse_alpha, atau luminance."
+                "Mode mask harus alpha atau inverse_alpha."
             )
         return cls(asset_id=asset_id, mode=mode)
 
