@@ -119,9 +119,8 @@ def test_environment_depth_factor_controls_camera_translation_only(tmp_path):
         "id": "latar", "environment": "berlapis", "x": 32, "y": 32,
     })
     scene = {"id": "uji", "duration_frames": 1, "instances": []}
-    before = environment_scene_instances(
-        definition, instance, _registry(tmp_path)
-    )[0].transform
+    registry = AssetRegistry.from_project(project, tmp_path)
+    before = environment_scene_instances(definition, instance, registry)[0].transform
 
     from video2d.camera import Camera
     from video2d.rendering import render_scene
@@ -130,9 +129,7 @@ def test_environment_depth_factor_controls_camera_translation_only(tmp_path):
         camera=Camera(40, 32, 1),
     )
 
-    after = environment_scene_instances(
-        definition, instance, _registry(tmp_path)
-    )[0].transform
+    after = environment_scene_instances(definition, instance, registry)[0].transform
     assert before == after
     assert frame.getpixel((28, 32)) == (20, 180, 80, 255)
     assert frame.getpixel((24, 32)) == (255, 255, 255, 255)
