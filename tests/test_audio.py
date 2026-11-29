@@ -79,6 +79,15 @@ def test_timeline_frame_ke_sampel_menghitung_batas_absolut():
     assert timeline.seconds_to_sample(0.5, 44_100) == 22_050
 
 
+
+@pytest.mark.parametrize("fps", [24, 25, 30, 48, 50, 60])
+def test_timeline_pemetaan_sampel_mendukung_semua_fps(fps: int):
+    timeline = ProjectTimeline.from_scenes(
+        fps, [{"id": "satu_detik", "duration_frames": fps}],
+    )
+    assert timeline.frame_to_sample(fps, 44_100) == 44_100
+    assert timeline.frame_to_sample(fps, 48_000) == 48_000
+
 def test_validator_menerima_audio_hanya_di_proyek_1_2(tmp_path: Path):
     project = _project(tmp_path, audio_sources=[_source()])
     assert validate_project(project) == []

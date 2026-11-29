@@ -47,3 +47,9 @@ Uji mux diperketat: selain codec, kanal, sample rate, dan jumlah frame video, te
 Dokumen Tahap 8 kini menjelaskan bahwa perilaku tanpa audio tetap menjadi default, sementara Tahap 10 memperluas encoder dengan `AudioMix` opsional. Tes validator juga mencakup gain negatif, NaN, dan Infinity.
 
 Sinyal audio uji dibuat secara sintetis saat tes berjalan; tidak memakai rekaman pihak ketiga. Catatan fixture dan dedikasi CC0 1.0 disediakan pada `tests/fixtures/audio/`.
+
+## Verifikasi final di main
+
+PR #32 berhasil digabung dengan squash pada commit `c9344bd5773e81f0c3671c3af8ff6f184b5abdf7`. CI pasca-merge main run #1081 (`46230494000`) sukses untuk `test` dan `benchmark`. Pada commit PR terakhir, 279 tes lulus dan kedua job CI sukses.
+
+Tes pemetaan frame-ke-sampel diperluas untuk seluruh FPS kontrak: 24, 25, 30, 48, 50, dan 60, pada sample rate 44.100 serta 48.000 Hz. Perubahan pengujian dan penyelarasan status roadmap ini merupakan penutupan dokumentasi/verifikasi, bukan perubahan runtime.

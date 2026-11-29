@@ -156,16 +156,16 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 ## Tahap 10 — Audio System
 
-**Status: IMPLEMENTASI AWAL TERSEDIA DI CABANG `tahap-10-audio-system`; BELUM TERGABUNG.** Kontrak dan keputusan implementasi: [TAHAP_10_AUDIO.md](TAHAP_10_AUDIO.md).
+**Status: SELESAI DAN TERVERIFIKASI DI MAIN.** PR #32 digabung pada commit `c9344bd5773e81f0c3671c3af8ff6f184b5abdf7`; CI main run `46230494000` (#1081) sukses untuk `test` dan `benchmark`. Kontrak dan bukti: [TAHAP_10_AUDIO.md](TAHAP_10_AUDIO.md).
 
-- [ ] Model sumber audio lokal, rentang sumber/proyek, offset frame, gain linear, dan marker generik.
+- [x] Model sumber audio lokal, rentang sumber/proyek, offset frame, gain linear, dan marker generik.
 - [ ] Sinkronisasi ke Timeline melalui satu konversi terpusat frame-ke-sampel dengan pembulatan half-up dari batas absolut.
 - [ ] Aturan durasi: trim audio panjang, isi hening untuk audio pendek; jangan ubah sumber waktu visual.
 - [ ] Mixing dasar beberapa sumber dan encoding/mux audio ke MP4.
 - [ ] Kompatibilitas proyek 1.0.0/1.1.0; properti audio opsional direncanakan untuk 1.2.0 setelah persetujuan.
 - [ ] Verifikasi durasi, sample rate, FPS, jumlah frame, determinisme visual, metadata FFprobe, dan fixture audio CC0 terpisah dari kode produksi.
 
-**Gerbang:** audio dapat dipadukan ke MP4 tanpa mengubah sumber waktu visual dan tanpa mengganggu determinisme frame. Gerbang hanya terpenuhi setelah implementasi, tes, metadata, fixture berlisensi, dan CI lulus.
+**Gerbang: TERPENUHI.** Audio AAC-LC berhasil di-mux; 279 tes lulus di CI PR; CI `main` run #1081 lulus; FFprobe memverifikasi stream audio/video dan durasi sampel; fixture sintetis CC0 tersedia; frame RGBA sebelum/sesudah penambahan audio identik.
 ## Aturan perpindahan tahap
 
 - Setiap tahap harus memiliki bukti dan pengujian.

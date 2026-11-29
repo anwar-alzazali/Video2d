@@ -1,6 +1,6 @@
 # Kontrak dan Desain Tahap 10 — Audio System
 
-Status: kontrak normatif; implementasi awal tersedia pada cabang `tahap-10-audio-system` dan menunggu audit/CI.  
+Status: IMPLEMENTASI SELESAI DAN TERVERIFIKASI DI MAIN melalui PR #32, commit `c9344bd5773e81f0c3671c3af8ff6f184b5abdf7`. CI main run #1081 sukses untuk `test` dan `benchmark`.  
 Versi dokumen: 1.0.0.
 
 ## 1. Tujuan dan batas
@@ -146,7 +146,7 @@ Untuk iterasi pertama, rekomendasi pada tabel keputusan diterapkan: AAC-LC 48 kH
 
 ## 8. Rencana verifikasi implementasi
 
-Seluruh butir di sini adalah rencana penerimaan, bukan hasil yang sudah dijalankan dalam tugas dokumentasi.
+Daftar ini adalah kriteria penerimaan; hasil implementasi dan CI terbaru dicatat pada log kerja Tahap 10.
 
 ### Durasi dan batas
 - Uji audio lebih pendek, sama panjang, dan lebih panjang daripada video.
