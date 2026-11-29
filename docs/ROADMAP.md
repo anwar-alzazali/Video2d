@@ -71,9 +71,11 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 
 **Gerbang:** baseline teknis dianggap stabil setelah seluruh tes dan benchmark lulus pada head terbaru. Validasi kualitas seni dan aset produksi tetap menjadi pekerjaan tersendiri. Interpolasi gerak, pemeliharaan hubungan sepanjang waktu, dan kamera berada di tahap berikutnya.
 
-## Tahap 5 — Motion dan Camera System
+## Tahap 5 — Motion System
 
-**Status: implementasi Motion System sedang berjalan; belum dinyatakan selesai.**
+**Status: IMPLEMENTASI INTI SELESAI DAN DIGABUNG KE MAIN; validasi end-to-end dengan aset sumber independen masih tertunda.**
+
+PR #16 telah digabung ke `main` pada commit `59987f39563dca4ff02c2ec0717ed6c09ef257c1`. CI push ke `main` run `46216422667` sukses; job `test` dan `benchmark` sama-sama lulus.
 
 - [x] Model motion, track, keyframe, dan validasi nilai.
 - [x] Interpolasi step, linear, ease-in, ease-out, dan ease-in-out.
@@ -82,15 +84,15 @@ Roadmap ini mengurutkan pembangunan berdasarkan dependensi teknis. Tahap berikut
 - [x] Jalur konsumsi hasil evaluasi oleh Renderer Skia.
 - [x] Adapter Universal Anchor menerima transformasi rig hasil evaluasi.
 - [x] Kontrak proyek 1.1.0; proyek 1.0.0 tetap kompatibel tanpa properti motions.
-- [x] Unit dan integrasi awal serta benchmark motion.
-- [ ] Uji penerimaan end-to-end memakai aset sumber independen.
-- [ ] Bukti render awal/tengah/akhir dari workflow CI dan inspeksi artefak.
-- [ ] Verifikasi benchmark pada runner CI dan bandingkan baseline.
-- [ ] Audit seluruh hasil, merge ke main, dan verifikasi CI main.
+- [x] Unit dan integrasi serta benchmark motion lulus di CI.
+- [x] Artefak demo CI untuk frame awal, tengah, dan akhir dihasilkan dan diperiksa; bukti ini memverifikasi jalur gerak demo, bukan kualitas aset produksi independen.
+- [x] Benchmark Motion dan benchmark renderer jalur produksi tersedia dari CI dan diperiksa.
+- [x] Audit implementasi, merge PR #16, dan verifikasi CI pada `main`.
+- [ ] Uji penerimaan end-to-end memakai aset sumber independen yang dimuat melalui AssetRegistry dan sidecar aktual.
 
-Kamera dan framing tetap berada dalam ruang lingkup tahap ini hanya jika ditambahkan sebagai pekerjaan terpisah setelah Motion System stabil; bukan bagian dari kontrak gerakan saat ini.
+Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi pekerjaan terpisah. Jangan menganggap Camera System telah tersedia.
 
-**Gerbang:** seluruh uji penerimaan, bukti Skia aktual, benchmark, dan CI lulus; evaluasi frame acak menghasilkan hasil identik.
+**Gerbang:** implementasi inti Motion System stabil setelah tes, benchmark, merge, dan CI `main` lulus. Tahap 5 baru dapat dinyatakan tervalidasi penuh setelah uji penerimaan end-to-end memakai aset sumber independen melalui AssetRegistry selesai dan artefak `render_scene()`-nya diperiksa.
 
 ## Tahap 6 — Environment dan Effects
 
@@ -136,3 +138,5 @@ Kamera dan framing tetap berada dalam ruang lingkup tahap ini hanya jika ditamba
 Baseline teknis Character System stabil dan PR #1–#10 telah digabung. Validasi aset produksi, sidecar independen, inspeksi kualitas ilustrasi, dan pembuktian kontak visual lintas aset masih tertunda; semuanya bukan bagian dari klaim baseline teknis.
 
 Benchmark CI mengukur jalur produksi `video2d.rendering.render_scene()` dengan backend Skia. Benchmark ini bukan perbandingan Pillow dan Skia. Pillow hanya menjadi format keluaran RGBA. Klaim perbandingan backend memerlukan dua implementasi independen dan workload setara.
+
+PR #16 Tahap 5 telah digabung ke `main`. CI main run `46216422667` pada commit merge `59987f39563dca4ff02c2ec0717ed6c09ef257c1` lulus untuk job `test` dan `benchmark`. Artefak demo motion awal/tengah/akhir serta laporan benchmark dari run tersebut telah diperiksa. Validasi dengan aset sumber independen melalui AssetRegistry tetap terbuka dan tidak boleh disamakan dengan demo fixture.
