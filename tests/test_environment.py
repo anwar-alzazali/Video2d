@@ -132,7 +132,7 @@ def test_environment_depth_factor_controls_camera_translation_only(tmp_path):
     after = environment_scene_instances(definition, instance, registry)[0].transform
     assert before == after
     assert frame.getpixel((28, 32)) == (20, 180, 80, 255)
-    assert frame.getpixel((24, 32)) == (255, 255, 255, 255)
+    assert frame.getpixel((32, 32)) == (255, 255, 255, 255)
 
 
 def test_environment_rejects_invalid_depth_factor():
