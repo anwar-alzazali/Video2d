@@ -135,3 +135,52 @@ Aturan pemakaian:
 - `KUNCI_TITIK_KAIT` hanya alias konvensional untuk kompatibilitas, bukan daftar anchor yang diizinkan.
 
 Dengan demikian, dua kelas error memiliki cakupan berbeda dan bukan duplikasi semantik. Pemanggil baru sebaiknya menggunakan API universal; API adapter karakter dipertahankan untuk kompatibilitas.
+
+## 12. Kontrak Python publik Rig, Anchor, dan IK
+
+Bagian ini mendokumentasikan API Python yang tersedia untuk membangun dan mengevaluasi rig karakter, menghubungkan titik kontak, serta menghitung solusi inverse kinematics. Bagian ini **bukan perluasan JSON Schema proyek versi 1.0.0**. Format rig eksternal sebagai jenis aset `rig` tetap ditunda sebagaimana bagian 6 dan 10; `CharacterDefinition.from_dict` adalah parser model Python yang digunakan langsung oleh implementasi saat ini, bukan janji bahwa berkas rig sudah menjadi bagian skema proyek.
+
+### 12.1 Model dan evaluasi rig
+
+API publik dari `video2d.characters`:
+
+- `CharacterDefinition(id, root_node, nodes, poses=(), connections=())`: definisi rig. `from_dict(mapping)` membaca `id`, `root_node`, `nodes`, `poses`, `connections`; `character_format_version` yang diterima adalah `1.0.0` (default bila tidak dicantumkan).
+- `CharacterNode`: `id`, `parent_id`, `asset_id`, `draw_order`, posisi lokal `x/y`, `pivot_x/pivot_y`, `rotation_deg`, `scale_x/scale_y`, bounds geometri, anchor lokal, dan metadata izin pivot eksternal. Parser dictionary memakai nama kunci `parent`, `asset`, `render_order` (fallback `draw_order`), `pivot`, dan `geometry.width/height/anchors`.
+- `CharacterPose(id, transforms)` menyimpan delta per node; `PoseTransform` memuat `x`, `y`, `rotation_deg`, `scale_x`, `scale_y`. Delta posisi/rotasi ditambahkan ke transformasi dasar, sedangkan skala delta dikalikan dengan skala dasar.
+- `CharacterRig(definition)` memvalidasi definisi. `evaluate(pose_id=None) -> tuple[EvaluatedNode, ...]` menghasilkan matriks dunia tiap node. ID pose yang tidak dikenal ditolak. Hasil memuat `id`, `parent_id`, `asset_id`, `draw_order`, `depth`, dan `world_matrix`.
+- `validate_assets(registry)` memeriksa tipe aset visual dan kecocokan bounds dengan sidecar; `validate_asset_dimensions(node, image_width, image_height)` memeriksa ukuran citra hasil dekode.
+
+Root wajib ada dan tidak memiliki parent; setiap node lain harus terhubung ke root. ID node dan pose harus unik. Transformasi harus finite, skala positif, bounds harus berpasangan dan positif, anchor geometri harus berada dalam bounds, dan pivot di luar bounds memerlukan `allow_external_pivot=true` beserta `external_pivot_reason` yang tidak kosong. Sambungan `connections` harus menunjuk anchor yang ada pada parent dan child langsung. Pose hanya boleh merujuk node yang ada dan memakai delta finite dengan skala positif. Pelanggaran model rig menghasilkan `CharacterError`.
+
+Matriks affine memakai tuple `(a, b, c, d, tx, ty)`, dengan pemetaan titik `x' = a*x + c*y + tx`, `y' = b*x + d*y + ty`. Transformasi lokal memetakan pivot node ke posisi `x/y` dalam ruang parent. Evaluasi mengomposisikan matriks parent dengan matriks lokal; rotasi node dan pose dinyatakan dalam derajat. Urutan hasil evaluasi ditentukan oleh kedalaman, `draw_order`, lalu urutan deklarasi.
+
+### 12.2 Universal Anchor
+
+Pemilik tunggal API inti adalah `video2d.titik_kait`; nama-nama berikut juga diekspor melalui `video2d.characters`:
+
+- `AnchorDefinition`: `id`, koordinat lokal `x/y`, `orientation_deg` opsional, `tags`, `compatibility`, `radius`, `max_connections` opsional, dan `metadata`. `from_dict` menerima koordinat langsung atau di dalam `position`, serta kunci `orientation` atau `orientation_deg`.
+- `AnchorAsset(id, anchors, world_matrix=IDENTITAS_AFFINE)`: kumpulan anchor sebuah aset/komponen. ID anchor harus unik; matriks harus enam nilai finite dan tidak singular.
+- `ResolvedAnchor`: hasil `resolve_anchor(asset, anchor_id)`, berisi identitas aset/anchor, posisi dunia, orientasi dunia opsional, tags, compatibility, radius, kapasitas, dan metadata. Radius dunia dikalikan faktor skala maksimum matriks agar area kontak tetap terwakili secara konservatif.
+- `anchors_compatible(first, second, required_tags=())`: benar bila kategori `compatibility` beririsan dan semua tag wajib terdapat pada kedua anchor.
+- `AnchorConstraint`: `lock_position=True`, `lock_orientation=False`, `position_tolerance=0.01`, `orientation_tolerance_deg=1.0`, `use_contact_radius=False`. Toleransi harus finite dan non-negatif.
+- `AnchorLink`: referensi aset dan anchor sumber/target, constraint, serta `required_tags`. `AnchorInteraction(id, links)` harus memiliki ID dan minimal satu link; referensi tidak boleh kosong dan pasangan link tidak boleh duplikat.
+- `validate_interaction(interaction, assets)` memvalidasi keberadaan aset/anchor, kompatibilitas, kapasitas koneksi, dan constraint. Hasilnya tuple pasangan `ResolvedAnchor`. Constraint posisi membandingkan jarak dengan toleransi; bila `use_contact_radius` aktif, radius kedua anchor ditambahkan. Constraint orientasi memerlukan orientasi pada keduanya.
+- `align_anchor_assets(source_asset, source_anchor_id, target_asset, target_anchor_id, constraint=AnchorConstraint())` mengembalikan salinan AnchorAsset target dengan matriks dunia yang diselaraskan. Fungsi ini hanya menghitung transformasi; bukan menjalankan simulasi atau menjadwalkan gerakan.
+- `anchor_asset_from_rig(rig, asset_id, node_id, *, pose_id=None, instance_matrix=IDENTITAS_AFFINE, metadata=None)` menghasilkan AnchorAsset untuk satu node.
+- `anchor_assets_from_rig(rig, asset_id, *, pose_id=None, instance_matrix=IDENTITAS_AFFINE, metadata_by_node=None)` menghasilkan mapping satu AnchorAsset per node yang memiliki anchor; kuncinya `asset_id:node_id`. Matriks instance dikomposisikan dengan matriks dunia node hasil evaluasi rig.
+
+Definisi anchor harus memiliki ID tidak kosong, angka finite, radius non-negatif, kapasitas minimal satu bila dibatasi, serta tags/compatibility tidak kosong dan tidak duplikat. Kegagalan kontrak inti menghasilkan `UniversalAnchorError`. Adapter kompatibilitas karakter dan batas error-nya dijelaskan pada bagian 11.
+
+### 12.3 Inverse kinematics dua ruas
+
+API publik dari `video2d.characters`:
+
+- `solve_two_bone(root, target, upper_length, lower_length, *, pole=None, bend_direction=1) -> TwoBoneSolution`.
+- `TwoBoneSolution` memuat `root`, `joint`, `target`, `requested_target`, `upper_angle`, `lower_angle`, `reachable`, dan `distance`.
+- Koordinat dan panjang ruas berada dalam satuan ruang 2D yang sama. Panjang harus finite dan positif; koordinat harus dua angka finite; `bend_direction` hanya `-1` atau `1`. `pole` opsional menentukan sisi tekukan melalui arah relatif terhadap garis root-target.
+- Sudut hasil dalam radian; sumbu Y mengikuti koordinat layar (bertambah ke bawah). Solver menyisakan margin maksimum 0,5 satuan dari konfigurasi lurus/terlipat penuh. Target di luar jangkauan diproyeksikan ke batas tersebut; `requested_target` tetap menyimpan target masukan dan `reachable=False`.
+- `pose_delta_for_limb(rig, upper_node_id, lower_node_id, solution, pose_parent_id=None) -> dict[str, PoseTransform]` mengubah solusi dunia menjadi delta rotasi lokal untuk dua node pada satu rantai. Node bawah boleh memiliki simpul pivot transform-only di antaranya, tetapi harus merupakan turunan node atas. Fungsi menolak rantai yang tidak ditemukan dan parent dengan skala non-uniform atau shear karena arah tersebut tidak dapat diwakili oleh delta rotasi saja.
+- Input IK tidak valid atau rantai tidak didukung menghasilkan `KinematicsError`.
+
+Batas cakupan saat ini: solver menyelesaikan satu rantai dua ruas secara geometris. API ini tidak melakukan deteksi tabrakan, simulasi dinamika, penjadwalan keyframe, interpolasi, atau otomatisasi seluruh anggota tubuh. Tidak ada kontrak publik untuk `sudut_lokal` melalui paket `video2d.characters`; fungsi tersebut hanya berada di modul implementasi kinematika.
+
