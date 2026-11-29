@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import os
 import shutil
-from math import isfinite
 import subprocess
 import tempfile
+from math import isfinite
 from pathlib import Path
-from typing import Any
 
 from video2d.encoding.frame_sequence import FrameSequence
 
@@ -81,6 +80,14 @@ class FFmpegEncoder:
         temporary = Path(temporary_name)
         temporary.unlink(missing_ok=True)
 
+        # yuv420p adalah format kompatibilitas umum, tetapi mensyaratkan
+        # dimensi genap. Untuk kanvas ganjil gunakan yuv444p agar ukuran asli
+        # tidak berubah akibat padding atau scaling.
+        pixel_format = (
+            "yuv420p"
+            if sequence.width % 2 == 0 and sequence.height % 2 == 0
+            else "yuv444p"
+        )
         command = [
             executable,
             "-hide_banner",
@@ -96,7 +103,7 @@ class FFmpegEncoder:
             "-c:v", "libx264",
             "-preset", self.preset,
             "-crf", str(self.crf),
-            "-pix_fmt", "yuv420p",
+            "-pix_fmt", pixel_format,
             "-movflags", "+faststart",
             "-f", "mp4",
             str(temporary),
@@ -168,8 +175,6 @@ class FFmpegEncoder:
             if process is not None and process.poll() is None:
                 process.kill()
                 process.wait()
-            if isinstance(error, VideoOutputError):
-                raise
             raise VideoOutputError(f"Pipeline encoding gagal: {error}") from error
         finally:
             if process is not None and process.poll() is None:
