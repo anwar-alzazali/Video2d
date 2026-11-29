@@ -1,0 +1,29 @@
+# Log kerja — Tahap 7 Timeline System
+
+Tanggal: 2026-11-29
+
+## Baseline
+
+- Branch kerja: `tahap-7-timeline`.
+- Basis branch: main setelah PR dokumentasi Tahap 6 #23 digabung.
+- Merge PR #23: `fbb89ae92630f48478d46fea2536818df4969059`.
+- PR #23 CI run `46220887499`: job `test` dan `benchmark` sukses.
+- JSON Schema 1.0.0/1.1.0 tetap menjadi kontrak sumber; tidak ada properti Timeline global.
+
+## Audit arsitektur
+
+- Scene sudah menyimpan `duration_frames`; urutan scene ditentukan array.
+- MotionEvaluator menerima frame integer lokal dan deterministik.
+- `render_scene` menerima `frame` untuk Motion dan `particle_frame` untuk Particle.
+- Camera, Environment, Effects dan Particle memiliki model pemilik sendiri; Timeline tidak membuat evaluator duplikat.
+- Renderer tetap Skia dan tidak menjadi pemilik pemetaan waktu.
+
+## Implementasi awal
+
+- Menambahkan `video2d.timeline` dengan ProjectTimeline, SceneSpan, ScenePosition, Transition, dan TimelineError.
+- Menambahkan pemetaan global/lokal, konversi detik-frame, pencarian rentang adegan, dan validasi metadata transisi.
+- Menambahkan tes batas adegan, frame pertama/terakhir, konversi, input invalid, determinisme urutan acak, dan transisi.
+
+## Status validasi
+
+Tes dan benchmark Tahap 7 belum dinyatakan lulus sebelum workflow branch/PR selesai. Implementasi awal masih harus diaudit dan diuji melalui GitHub Actions.
