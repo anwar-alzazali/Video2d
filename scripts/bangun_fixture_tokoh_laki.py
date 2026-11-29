@@ -89,6 +89,9 @@ def build(root):
       node("tangan-kanan","tangan-kanan","lengan-bawah-kanan",18,88,(18,10),36,54,2),
     ]
     nodes[0]["geometry"]["anchors"]={"leher":{"x":62,"y":14},"panggul":{"x":62,"y":160}}
+    # Titik telapak berasal dari geometri sepatu, bukan posisi layar.
+    nodes[3]["geometry"]["anchors"]={"telapak":{"x":30,"y":126}}
+    nodes[5]["geometry"]["anchors"]={"telapak":{"x":30,"y":126}}
     data={"character_format_version":"1.0.0","id":"tokoh-laki","root_node":"badan","nodes":nodes,"poses":{"netral":{}}}
     (d/"character.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 

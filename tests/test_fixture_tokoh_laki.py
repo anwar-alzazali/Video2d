@@ -1,9 +1,11 @@
 import hashlib
 import json
 import os
+
+import pytest
 from pathlib import Path
 
-from video2d.characters import CharacterDefinition, CharacterRig
+from video2d.characters import CharacterDefinition, CharacterRig, resolve_body_anchors
 from video2d.assets import AssetRegistry
 from video2d.rendering import render_scene
 
@@ -46,6 +48,18 @@ def test_fixture_tokoh_laki_memuat_rig_dan_render_skia(tmp_path):
     registry = AssetRegistry.from_project(project, root)
     rig.validate_assets(registry)
 
+    # Tempatkan rig dengan menyelaraskan anchor telapak ke bidang tanah.
+    # Ini menguji kontak geometris; bukan koordinat root hasil tebakan.
+    titik_kaki = resolve_body_anchors(rig, {
+        "telapak_kiri": ("betis-kiri", "telapak"),
+        "telapak_kanan": ("betis-kanan", "telapak"),
+    })
+    garis_tanah = 800.0
+    assert titik_kaki["telapak_kiri"][1] == pytest.approx(
+        titik_kaki["telapak_kanan"][1], abs=0.01
+    )
+    posisi_tokoh_y = garis_tanah - titik_kaki["telapak_kiri"][1]
+
     scene = {
         "id": "uji-tokoh-laki",
         "duration_frames": 1,
@@ -53,9 +67,14 @@ def test_fixture_tokoh_laki_memuat_rig_dan_render_skia(tmp_path):
             {"id": "latar-01", "asset": "latar", "layer": 0,
              "transform": {"x": 270, "y": 480}},
             {"id": "tokoh-utama", "asset": "tokoh-laki", "layer": 1,
-             "transform": {"x": 270, "y": 240}},
+             "transform": {"x": 270, "y": posisi_tokoh_y}},
         ],
     }
+    # Kedua anchor telapak harus tepat berada pada garis tanah setelah
+    # transformasi instance diterapkan.
+    assert titik_kaki["telapak_kiri"][1] + posisi_tokoh_y == pytest.approx(garis_tanah)
+    assert titik_kaki["telapak_kanan"][1] + posisi_tokoh_y == pytest.approx(garis_tanah)
+
     frame = render_scene(
         project, scene, root, character_poses={"tokoh-utama": "netral"}
     )
