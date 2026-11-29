@@ -222,6 +222,11 @@ def render_scene(
         except ValueError as error:
             raise RenderError(f"Spesifikasi gerakan adegan tidak valid: {error}") from error
     scene_model = Scene.from_dict(scene)
+    faktor_parallax = {
+        f"{environment_instance.id}.{plane.id}": plane.depth_factor
+        for definition, environment_instance in environments
+        for plane in definition.planes
+    }
     if environments:
         tambahan = tuple(
             scene_instance
@@ -265,6 +270,13 @@ def render_scene(
     composed_motion = motion_frame.by_target() if motion_frame is not None else {}
     for instance in scene_model.ordered_instances():
         asset = registry.get(instance.asset_id)
+        canvas.save()
+        if camera is not None:
+            faktor = faktor_parallax.get(instance.id, 1.0)
+            canvas.translate(
+                (1.0 - faktor) * camera.center_x * camera.zoom,
+                (1.0 - faktor) * camera.center_y * camera.zoom,
+            )
         node_values = (
             node_motion_for_instance(motion_frame, instance.id, composed_motion)
             if motion_frame is not None else {}
@@ -274,6 +286,7 @@ def render_scene(
                 canvas, registry, asset, instance.transform, poses.get(instance.id),
                 _pose_deltas(node_values),
             )
+            canvas.restore()
             continue
         if node_values:
             raise RenderError(
@@ -317,6 +330,7 @@ def render_scene(
             canvas.restore()
         else:
             _gambar(canvas, visual, matrix, transform.opacity)
+        canvas.restore()
 
     if particle_emitters and particle_frame is None:
         raise RenderError("particle_frame wajib ditentukan saat emitter partikel digunakan.")
