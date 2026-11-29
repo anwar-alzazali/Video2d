@@ -1,0 +1,45 @@
+{
+  "asset_id": "badan",
+  "geometry": {
+    "width": 80,
+    "height": 120,
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "pivot": {
+      "x": 40,
+      "y": 14
+    }
+  },
+  "anchors": [
+    {
+      "id": "leher",
+      "position": {
+        "x": 40,
+        "y": 14
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    },
+    {
+      "id": "panggul",
+      "position": {
+        "x": 40,
+        "y": 104
+      },
+      "tags": [
+        "contact",
+        "support"
+      ],
+      "compatibility": [
+        "support"
+      ],
+      "max_connections": 1
+    }
+  ]
+}

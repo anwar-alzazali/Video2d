@@ -1,0 +1,30 @@
+{
+  "asset_id": "kepala",
+  "geometry": {
+    "width": 64,
+    "height": 72,
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "pivot": {
+      "x": 32,
+      "y": 70
+    }
+  },
+  "anchors": [
+    {
+      "id": "pangkal-leher",
+      "position": {
+        "x": 32,
+        "y": 70
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    }
+  ]
+}

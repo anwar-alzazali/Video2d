@@ -1,0 +1,4 @@
+Aset uji Video2d (karakter sederhana + bangku).
+Dibuat khusus untuk pengujian baseline Video2d. Bukan aset produksi.
+Dilepas ke domain publik: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/

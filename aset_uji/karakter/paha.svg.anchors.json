@@ -1,0 +1,43 @@
+{
+  "asset_id": "paha",
+  "geometry": {
+    "width": 28,
+    "height": 90,
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "pivot": {
+      "x": 14,
+      "y": 14
+    }
+  },
+  "anchors": [
+    {
+      "id": "pinggul",
+      "position": {
+        "x": 14,
+        "y": 14
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    },
+    {
+      "id": "lutut",
+      "position": {
+        "x": 14,
+        "y": 76
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    }
+  ]
+}
