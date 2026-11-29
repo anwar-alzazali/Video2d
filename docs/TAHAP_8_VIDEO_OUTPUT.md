@@ -79,6 +79,12 @@ Run CI PR #26 (`46224159575`): 260 pengujian lulus dalam 1,81 detik. Job benchma
 - Kegagalan render/encode tidak merusak output sebelumnya.
 - CI menguji integrasi FFmpeg/FFprobe dan mengukur throughput encoder pada fixture 60 frame.
 
+## Perluasan Tahap 10 — audio opsional
+
+Sejak Tahap 10, `FFmpegEncoder.encode` menerima argumen opsional `audio: AudioMix | None`. Bila `audio` tidak diberikan, perilaku Tahap 8 tetap sama: FFmpeg memakai `-an` dan menghasilkan MP4 tanpa stream audio. Bila `AudioMix` diberikan, encoder menambahkan input PCM stereo dan memetakan stream audio sebagai AAC-LC; encoder tidak mendekode sumber atau melakukan mixing.
+
+CLI `video2d-export` membaca properti audio proyek 1.2.0, meminta `AudioSystem` menyiapkan mix, lalu meneruskannya ke encoder. Detail model sumber, validasi, pemetaan sampel, dan mixing adalah milik [Kontrak Tahap 10](TAHAP_10_AUDIO.md).
+
 ## Di luar Tahap 8
 
-Audio dan sinkronisasi audio, mixing, efek transisi visual, editor visual, dan ekspor multi-track ditunda. Audio memerlukan kontrak dan tahap tersendiri.
+Audio, sinkronisasi audio, dan mixing berada di Tahap 10. Efek transisi visual, editor visual, dan ekspor multi-track tetap ditunda.

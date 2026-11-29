@@ -145,6 +145,13 @@ def test_audio_system_menolak_peak_mix_di_atas_full_scale(tmp_path: Path):
         AudioSystem().mix(project["audio"], tmp_path, ProjectTimeline.from_project(project))
 
 
+
+@pytest.mark.parametrize("gain", [-0.5, float("nan"), float("inf")])
+def test_validator_menolak_gain_audio_invalid(tmp_path: Path, gain: float):
+    source = _source(gain=gain)
+    project = _project(tmp_path, audio_sources=[source])
+    assert validate_project(project)
+
 def test_audio_system_menolak_path_keluar_root(tmp_path: Path):
     _wav(tmp_path / "suara.wav")
     source = _source(path="../suara.wav")

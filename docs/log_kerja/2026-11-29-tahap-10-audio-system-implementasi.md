@@ -41,3 +41,9 @@ Run CI berikutnya pada commit koreksi: seluruh 274 tes lulus. Ditambahkan penguj
 Konversi detik-ke-sampel untuk batas potongan sumber dan marker kini memakai `ProjectTimeline.seconds_to_sample`, sehingga seluruh pemetaan waktu proyek/sumber melewati pemilik konversi yang sama.
 
 Uji mux diperketat: selain codec, kanal, sample rate, dan jumlah frame video, tes memeriksa `duration_ts × time_base` serta jumlah PCM hasil decode yang dibatasi pada durasi Timeline. AAC dapat memiliki sampel priming/padding saat didekode tanpa batas; sampel tersebut bukan durasi program dan tidak boleh dibandingkan mentah terhadap target.
+
+## Sinkronisasi dokumentasi dan validasi numerik
+
+Dokumen Tahap 8 kini menjelaskan bahwa perilaku tanpa audio tetap menjadi default, sementara Tahap 10 memperluas encoder dengan `AudioMix` opsional. Tes validator juga mencakup gain negatif, NaN, dan Infinity.
+
+Sinyal audio uji dibuat secara sintetis saat tes berjalan; tidak memakai rekaman pihak ketiga. Catatan fixture dan dedikasi CC0 1.0 disediakan pada `tests/fixtures/audio/`.
