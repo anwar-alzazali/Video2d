@@ -6,7 +6,7 @@ Implementasi inti berada di `video2d.motion` dan telah digabung ke `main` melalu
 
 Motion System mengevaluasi keadaan dari frame integer absolut; tidak menyimpan posisi frame sebelumnya dan tidak memakai waktu sistem. Renderer Skia hanya menerima keadaan hasil evaluasi.
 
-**Batas status penerimaan:** artefak demo CI awal/tengah/akhir telah dihasilkan dan diperiksa. Artefak tersebut membuktikan jalur gerak demo sampai render Skia, tetapi belum membuktikan penerimaan end-to-end dengan aset sumber independen beserta sidecar aktual melalui AssetRegistry. Karena itu, implementasi inti telah selesai dan terintegrasi, sedangkan validasi aset independen masih terbuka.
+**Status penerimaan:** penerimaan end-to-end dengan aset sumber independen telah dijalankan dan diperiksa melalui CI. Demo memakai tujuh SVG CC0 karakter/properti yang disimpan terpisah dari kode, masing-masing dengan sidecar anchor aktual. `render_scene()` membangun AssetRegistry, menyelesaikan aset dari SceneInstance, lalu merender melalui Skia pada frame 0, 15, dan 29. Ini memenuhi validasi teknis Motion System; aset demo tetap aset uji, bukan aset produksi atau tolok ukur kualitas seni.
 
 ## API utama
 
@@ -86,4 +86,4 @@ Bukti CI untuk PR #16 dan merge ke `main` mencakup:
 
 Hasil benchmark adalah pengukuran pada runner GitHub Actions, bukan jaminan latensi universal. Benchmark renderer tersebut mengukur jalur produksi Skia, bukan perbandingan Pillow dan Skia.
 
-**Belum terpenuhi:** uji penerimaan end-to-end menggunakan aset sumber independen beserta sidecar aktual, dimuat melalui AssetRegistry dan SceneInstance, kemudian dirender dengan `render_scene()` dan diperiksa hasil visualnya. Demo fixture tidak menggantikan bukti ini. Status validasi ini harus tetap terbuka sampai bukti tersebut tersedia.
+**Penerimaan end-to-end terpenuhi:** aset CC0 independen beserta sidecar anchor aktual dimuat melalui AssetRegistry dan SceneInstance, kemudian dirender dengan `render_scene()` pada Skia. Artefak frame awal/tengah/akhir dan `evaluations.json` dari CI run `46217065044` telah diperiksa. Transformasi karakter bergerak dari x=90 ke 125 ke 165; anchor panggul mengikuti x=130 ke 165 ke 205; bangku bergerak dari x=360 ke 330 ke 300 dan anchor permukaan duduk mengikutinya. Bukti ini memverifikasi jalur gerak dan anchor pada aset uji independen. Ini tidak menyatakan kualitas aset produksi telah tervalidasi.
