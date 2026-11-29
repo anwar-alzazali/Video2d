@@ -1,0 +1,43 @@
+{
+  "asset_id": "lengan-bawah",
+  "geometry": {
+    "width": 22,
+    "height": 70,
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "pivot": {
+      "x": 11,
+      "y": 11
+    }
+  },
+  "anchors": [
+    {
+      "id": "siku",
+      "position": {
+        "x": 11,
+        "y": 11
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    },
+    {
+      "id": "tangan",
+      "position": {
+        "x": 11,
+        "y": 60
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    }
+  ]
+}
