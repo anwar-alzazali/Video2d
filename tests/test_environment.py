@@ -7,6 +7,7 @@ from video2d.environment import (
     EnvironmentError,
     EnvironmentInstance,
     environment_scene_instances,
+    environment_world_surfaces,
 )
 from video2d.rendering import render_scene
 
@@ -140,4 +141,63 @@ def test_environment_rejects_invalid_depth_factor():
         EnvironmentDefinition.from_dict({
             "id": "rusak",
             "planes": [{"id": "jauh", "asset": "a", "layer": 0, "depth_factor": 1.5}],
+        })
+
+
+def test_environment_surfaces_follow_the_exact_plane_instance_transform(tmp_path):
+    registry = _registry(tmp_path)
+    definition = EnvironmentDefinition.from_dict({
+        "id": "panggung",
+        "planes": [{
+            "id": "tanah",
+            "asset": "latar",
+            "layer": 0,
+            "transform": {
+                "x": 10, "y": 20, "scale_x": 2, "scale_y": 1,
+                "rotation_deg": 0,
+            },
+            "surfaces": [{
+                "id": "pijakan",
+                "start": {"x": 0, "y": 7},
+                "end": {"x": 8, "y": 7},
+            }],
+        }],
+    })
+    instance = EnvironmentInstance.from_dict({
+        "id": "panggung-a", "environment": "panggung", "x": 5, "y": 3,
+    })
+
+    surfaces = environment_world_surfaces(definition, instance, registry)
+
+    assert len(surfaces) == 1
+    assert surfaces[0].id == "panggung-a.tanah.pijakan"
+    assert surfaces[0].start == pytest.approx((15, 30))
+    assert surfaces[0].end == pytest.approx((31, 30))
+    assert surfaces[0].height_at(23) == pytest.approx(30)
+
+
+def test_environment_rejects_invalid_or_duplicate_surface_definitions():
+    with pytest.raises(EnvironmentError, match="tidak valid"):
+        EnvironmentDefinition.from_dict({
+            "id": "rusak",
+            "planes": [{
+                "id": "tanah", "asset": "latar", "layer": 0,
+                "surfaces": [{
+                    "id": "nol",
+                    "start": {"x": 1, "y": 1},
+                    "end": {"x": 1, "y": 1},
+                }],
+            }],
+        })
+
+    with pytest.raises(EnvironmentError, match="duplikat"):
+        EnvironmentDefinition.from_dict({
+            "id": "duplikat",
+            "planes": [{
+                "id": "tanah", "asset": "latar", "layer": 0,
+                "surfaces": [
+                    {"id": "lantai", "start": {"x": 0, "y": 1}, "end": {"x": 8, "y": 1}},
+                    {"id": "lantai", "start": {"x": 0, "y": 2}, "end": {"x": 8, "y": 2}},
+                ],
+            }],
         })
