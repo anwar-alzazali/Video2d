@@ -205,8 +205,7 @@ class ProjectTimeline:
         _integer(project_frame, "Frame proyek")
         if project_frame >= self.total_frames:
             raise TimelineError(f"Frame proyek {project_frame} di luar rentang [0, {self.total_frames}).")
-        starts = [scene.start_frame for scene in self.scenes]
-        index = bisect_right(starts, project_frame) - 1
+        index = bisect_right(self.scenes, project_frame, key=lambda scene: scene.start_frame) - 1
         span = self.scenes[index]
         return ScenePosition(
             scene_id=span.scene_id,
