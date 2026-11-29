@@ -1,0 +1,57 @@
+{
+  "asset_id": "betis",
+  "geometry": {
+    "width": 44,
+    "height": 96,
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "pivot": {
+      "x": 22,
+      "y": 13
+    }
+  },
+  "anchors": [
+    {
+      "id": "lutut",
+      "position": {
+        "x": 22,
+        "y": 13
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    },
+    {
+      "id": "pergelangan",
+      "position": {
+        "x": 22,
+        "y": 82
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    },
+    {
+      "id": "telapak-bawah",
+      "position": {
+        "x": 22,
+        "y": 94
+      },
+      "tags": [
+        "contact",
+        "support"
+      ],
+      "compatibility": [
+        "support"
+      ]
+    }
+  ]
+}
