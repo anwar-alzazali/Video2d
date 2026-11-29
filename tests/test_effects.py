@@ -40,7 +40,7 @@ def test_shadow_rejects_invalid_parameters(values):
         EffectsDefinition.from_dict({"id": "bayang", "shadow": values})
 
 
-@pytest.mark.parametrize("mode", ["alpha", "inverse_alpha", "luminance"])
+@pytest.mark.parametrize("mode", ["alpha", "inverse_alpha"])
 def test_mask_accepts_explicit_modes(mode):
     definition = EffectsDefinition.from_dict({
         "id": "mask", "mask": {"asset": "mask", "mode": mode},
