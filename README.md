@@ -26,7 +26,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 
 ## Status pembangunan
 
-**Baseline Character System, Motion System, dan Tahap 6 (Environment/Effects): TERIMPLEMENTASI DAN TERVERIFIKASI DI MAIN.** Character System PR #1–#10, Motion System PR #16, serta komponen Tahap 6 (PR #18–#22) telah digabung. Merge Tahap 6B berada pada commit `c149612caabca3395e70a831c1da55b6b3c7c3ff`; CI main run `46220658841` lulus untuk `test` dan `benchmark`. Tahap 6 mencakup Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D. Validasi aset produksi serta kualitas visual lintas aset tetap menjadi pekerjaan lanjutan. Tahap 7 (Timeline System) telah digabung melalui PR #24 pada commit `c7b2677550dd56ff73cf7b723a9cd654c363e507`; CI PR run `46223388743` lulus untuk job `test` dan `benchmark`. Tahap 8 (Video Output) sedang dibangun: FrameSequence mengalirkan frame Skia ke encoder FFmpeg/MP4 tanpa audio. Audio tetap di luar kontrak proyek saat ini.
+**Baseline Character System, Motion System, dan Tahap 6 (Environment/Effects): TERIMPLEMENTASI DAN TERVERIFIKASI DI MAIN.** Character System PR #1–#10, Motion System PR #16, serta komponen Tahap 6 (PR #18–#22) telah digabung. Merge Tahap 6B berada pada commit `c149612caabca3395e70a831c1da55b6b3c7c3ff`; CI main run `46220658841` lulus untuk `test` dan `benchmark`. Tahap 6 mencakup Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D. Validasi aset produksi serta kualitas visual lintas aset tetap menjadi pekerjaan lanjutan. Tahap 7 (Timeline System) telah digabung melalui PR #24 pada commit `c7b2677550dd56ff73cf7b723a9cd654c363e507`; CI PR run `46223388743` lulus untuk job `test` dan `benchmark`. Tahap 8 (Video Output) telah digabung melalui PR #26 pada commit `70eea72cac82e95b6cdc4cd57d77fb8b7598c2d5`; CI PR run `46224159575` lulus dengan 260 pengujian serta benchmark. Prototipe 60 frame 320x180 menghasilkan MP4 H.264 30 FPS berdurasi 2 detik, throughput 249,74 frame/detik pada runner CI. Audio tetap di luar kontrak proyek saat ini.
 
 ## Dokumen
 
@@ -41,7 +41,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 - [Tahap 7 — Timeline System](docs/TAHAP_7_TIMELINE.md)
 - [Tahap 8 — Video Output](docs/TAHAP_8_VIDEO_OUTPUT.md)
 
-## Batas lingkup
+## Ekspor video\n\nSetelah memasang FFmpeg pada sistem, ekspor proyek tervalidasi dengan:\n\n```bash\nvideo2d-export proyek.json hasil.mp4\n```\n\nGunakan `video2d-export --help` untuk opsi preset, CRF, executable FFmpeg, dan overwrite. Ekspor Tahap 8 menghasilkan video tanpa audio.\n\n## Batas lingkup
 
 Video2d berfokus pada mesin animasi 2D. Pengarah cerita berbasis AI, bot, manajemen antrean produksi, paket genre, dan layanan distribusi video merupakan sistem eksternal yang dapat dibangun di atas engine setelah kontrak stabil.
 
