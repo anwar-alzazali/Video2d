@@ -154,16 +154,18 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 **Gerbang:** engine terbukti dapat digunakan ulang, bukan hanya menjalankan satu demo; seluruh tes dan benchmark Tahap 9 harus lulus di CI.
 
-## Tahap 10 — Audio System (terpisah)
+## Tahap 10 — Audio System
 
-- Kontrak sumber audio, offset, gain, dan rentang waktu.
-- Sinkronisasi audio terhadap Timeline proyek.
-- Mixing dan encoding audio pada output video.
-- Uji sinkronisasi durasi, sample rate, dan frame rate.
+**Status: DESAIN DOKUMENTASI TERSEDIA; IMPLEMENTASI BELUM DIMULAI.** Kontrak normatif dan rencana verifikasi: [TAHAP_10_AUDIO.md](TAHAP_10_AUDIO.md).
 
-**Gerbang:** audio dapat dipadukan ke MP4 tanpa mengubah sumber waktu visual dan tanpa mengganggu determinisme frame.
+- [ ] Model sumber audio lokal, rentang sumber/proyek, offset frame, gain linear, dan marker generik.
+- [ ] Sinkronisasi ke Timeline melalui satu konversi terpusat frame-ke-sampel dengan pembulatan half-up dari batas absolut.
+- [ ] Aturan durasi: trim audio panjang, isi hening untuk audio pendek; jangan ubah sumber waktu visual.
+- [ ] Mixing dasar beberapa sumber dan encoding/mux audio ke MP4.
+- [ ] Kompatibilitas proyek 1.0.0/1.1.0; properti audio opsional direncanakan untuk 1.2.0 setelah persetujuan.
+- [ ] Verifikasi durasi, sample rate, FPS, jumlah frame, determinisme visual, metadata FFprobe, dan fixture audio CC0 terpisah dari kode produksi.
 
-
+**Gerbang:** audio dapat dipadukan ke MP4 tanpa mengubah sumber waktu visual dan tanpa mengganggu determinisme frame. Gerbang hanya terpenuhi setelah implementasi, tes, metadata, fixture berlisensi, dan CI lulus.
 ## Aturan perpindahan tahap
 
 - Setiap tahap harus memiliki bukti dan pengujian.
