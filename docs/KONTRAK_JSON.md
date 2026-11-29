@@ -184,3 +184,37 @@ API publik dari `video2d.characters`:
 
 Batas cakupan saat ini: solver menyelesaikan satu rantai dua ruas secara geometris. API ini tidak melakukan deteksi tabrakan, simulasi dinamika, penjadwalan keyframe, interpolasi, atau otomatisasi seluruh anggota tubuh. Tidak ada kontrak publik untuk `sudut_lokal` melalui paket `video2d.characters`; fungsi tersebut hanya berada di modul implementasi kinematika.
 
+
+
+## Aset uji regresi render — 2026-11-29
+
+Folder `aset_uji/` adalah **aset uji, bukan aset produksi**. Berkas SVG, catatan
+perancang, dan `LICENSE.txt` disalin dari arsip `aset_uji_video2d.zip`.
+Lisensi yang disertakan adalah CC0 1.0 Universal. SVG dibekukan dan tidak
+dimodifikasi; sidecar merupakan metadata terpisah untuk pengujian.
+
+### Pengukuran sidecar dan pembandingan
+
+Dimensi diukur dari atribut `width`, `height`, dan `viewBox` pada setiap
+SVG sumber. Ketujuh berkas memiliki ukuran kanvas yang sama dengan catatan
+perancang: badan 80x120, kepala 64x72, lengan-atas 24x70, lengan-bawah
+22x70, paha 28x90, betis 44x96, dan bangku 120x70.
+
+Titik sidecar diukur dari fitur geometri pada SVG, bukan disalin otomatis dari
+tabel catatan. Ada satu selisih yang perlu dipertahankan sebagai temuan:
+dasar/leher kepala pada SVG berakhir di y=70 (tepi bawah persegi panjang leher),
+sedangkan catatan perancang menyebut y=64. Selisih 6 piksel melebihi ambang
+2 piksel. Sidecar memakai hasil ukur SVG (32,70); SVG dan catatan tidak
+diratakan atau diubah. Titik lainnya yang dipakai untuk pengujian berada
+pada fitur visual yang sesuai dengan titik niat desain.
+
+### Pemakaian
+
+`tests/test_aset_uji_regresi.py` memuat sidecar melalui `AssetRegistry`,
+membuat `SceneInstance`, memeriksa kontak panggul badan dengan permukaan
+bangku dari dua instance independen, lalu memanggil `render_scene()`.
+Tes merender ulang input yang sama dan membandingkan byte frame serta sampel
+piksel untuk mendeteksi regresi deterministik.
+
+Aset ini hanya fixture integrasi/regresi. Aset tidak menyatakan kelulusan
+kualitas ilustrasi atau kelayakan produksi.
