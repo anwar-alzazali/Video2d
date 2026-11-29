@@ -1,0 +1,43 @@
+{
+  "asset_id": "lengan-atas",
+  "geometry": {
+    "width": 24,
+    "height": 70,
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "pivot": {
+      "x": 12,
+      "y": 12
+    }
+  },
+  "anchors": [
+    {
+      "id": "bahu",
+      "position": {
+        "x": 12,
+        "y": 12
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    },
+    {
+      "id": "siku",
+      "position": {
+        "x": 12,
+        "y": 58
+      },
+      "tags": [
+        "anatomi"
+      ],
+      "compatibility": [
+        "sambungan"
+      ]
+    }
+  ]
+}
