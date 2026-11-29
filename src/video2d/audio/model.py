@@ -118,13 +118,20 @@ class AudioSystem:
         if channels not in {1, 2}:
             raise AudioError(f"Sumber {path.name} memiliki {channels} kanal; hanya mono/stereo didukung.")
 
+        decode_command = [
+            self.ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(path),
+            "-map", "0:a:0", "-vn",
+        ]
+        if channels == 1:
+            # Duplikasi kanal mono dengan level yang sama; jangan memakai
+            # upmix bawaan FFmpeg yang dapat melemahkan amplitudo 3 dB.
+            decode_command.extend(["-af", "pan=stereo|c0=c0|c1=c0"])
+        decode_command.extend([
+            "-ar", str(OUTPUT_SAMPLE_RATE), "-ac", "2",
+            "-c:a", "pcm_f32le", "-f", "f32le", "pipe:1",
+        ])
         decoded = subprocess.run(
-            [
-                self.ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(path),
-                "-map", "0:a:0", "-vn", "-ar", str(OUTPUT_SAMPLE_RATE),
-                "-ac", "2", "-c:a", "pcm_f32le", "-f", "f32le", "pipe:1",
-            ],
-            capture_output=True, check=False,
+            decode_command, capture_output=True, check=False,
         )
         if decoded.returncode != 0:
             diagnostic = decoded.stderr.decode("utf-8", errors="replace").strip()

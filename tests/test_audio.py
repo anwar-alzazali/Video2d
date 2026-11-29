@@ -67,7 +67,7 @@ def _source(path: str = "suara.wav", *, start_frame: int = 0, gain: float = 1.0)
 
 def test_timeline_frame_ke_sampel_menghitung_batas_absolut():
     timeline = ProjectTimeline.from_scenes(
-        24, [{"id": "adegan", "duration_frames": 10}],
+        24, [{"id": "adegan", "duration_frames": 24}],
     )
     assert [timeline.frame_to_sample(frame, 44_100) for frame in (1, 2, 3)] == [
         1838, 3675, 5513,
