@@ -28,4 +28,4 @@ Tanggal: 2026-11-29
 
 ## Status validasi
 
-Tes dan benchmark Tahap 7 belum dinyatakan lulus sebelum workflow branch/PR selesai. Implementasi awal masih harus diaudit dan diuji melalui GitHub Actions.
+PR #24 telah digabung ke `main` pada commit `c7b2677550dd56ff73cf7b723a9cd654c363e507`. CI PR run `46223388743` lulus untuk job `test` dan `benchmark`. Benchmark 50.000 pencarian frame acak pada 1.000 adegan/120.000 frame menghasilkan rata-rata 2,46 mikrodetik per pencarian pada runner CI.
