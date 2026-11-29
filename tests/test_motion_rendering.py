@@ -13,7 +13,7 @@ def test_kontrak_1_0_menolak_motion_dan_1_1_menerimanya():
         "project": {"width": 64, "height": 64, "fps": 24},
         "assets": [{"id": "bola", "type": "raster", "source": "bola.png"}],
         "scenes": [{
-            "id": "adegan", "duration_frames": 12,
+            "id": "adegan", "duration_frames": 20,
             "instances": [{"id": "bola-1", "asset": "bola", "layer": 0}],
             "motions": [{
                 "id": "gerak", "duration_frames": 12,
