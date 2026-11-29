@@ -18,7 +18,7 @@ Tanggal: 2026-11-29
 - Menambahkan `FFmpegEncoder` yang mengalirkan raw RGBA ke stdin FFmpeg dan menghasilkan MP4 H.264 tanpa audio.
 - Output sementara berada di direktori tujuan dan hanya menggantikan output akhir setelah encoding sukses.
 - Menambahkan perintah `video2d-export` dengan opsi FFmpeg, preset, CRF, dan overwrite.
-- Menambahkan tes unit/integrasi FFmpeg dan FFprobe, termasuk metadata codec, dimensi, FPS, jumlah frame, durasi, dan ketiadaan audio.
+- Menambahkan tes unit/integrasi FFmpeg dan FFprobe, termasuk metadata codec, dimensi genap/ganjil, FPS, jumlah frame, durasi, dan ketiadaan audio.
 - Menambahkan benchmark 60 frame pada 320x180 dengan gerakan Motion; mengukur waktu encode, throughput, ukuran, dan hash output.
 - Menambahkan FFmpeg ke lingkungan CI test dan benchmark.
 
