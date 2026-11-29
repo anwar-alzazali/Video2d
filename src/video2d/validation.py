@@ -100,9 +100,9 @@ def validate_project(
 
     for scene_index, scene in enumerate(project["scenes"]):
         motions = scene.get("motions", [])
-        if motions and project.get("version") != "1.1.0":
+        if motions and project.get("version") not in {"1.1.0", "1.2.0"}:
             errors.append(
-                f"$.scenes[{scene_index}].motions: gerakan memerlukan kontrak 1.1.0"
+                f"$.scenes[{scene_index}].motions: gerakan memerlukan kontrak 1.1.0 atau lebih baru"
             )
         parsed_motions = []
         known_instances = {item["id"]: item for item in scene["instances"]}
