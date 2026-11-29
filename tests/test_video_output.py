@@ -194,3 +194,31 @@ def test_encoder_menolak_crf_invalid(crf):
 def test_encoder_menolak_timeout_invalid(timeout):
     with pytest.raises(VideoOutputError, match="Batas waktu"):
         FFmpegEncoder(timeout_seconds=timeout)
+
+
+@pytest.mark.skipif(
+    shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None,
+    reason="FFmpeg dan FFprobe diperlukan untuk uji ukuran ganjil",
+)
+def test_encoder_mempertahankan_ukuran_kanvas_ganjil(tmp_path: Path):
+    project = _project(tmp_path)
+    project["project"]["width"] = 15
+    project["project"]["height"] = 17
+    sequence = FrameSequence.from_project(project, tmp_path)
+    output = FFmpegEncoder(preset="ultrafast").encode(
+        sequence, tmp_path / "ukuran-ganjil.mp4",
+    )
+    probe = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-show_entries",
+            "stream=codec_name,width,height,pix_fmt",
+            "-of", "json", str(output),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    stream = json.loads(probe.stdout)["streams"][0]
+    assert (stream["width"], stream["height"]) == (15, 17)
+    assert stream["codec_name"] == "h264"
+    assert stream["pix_fmt"] == "yuv444p"
