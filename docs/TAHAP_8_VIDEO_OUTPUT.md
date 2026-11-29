@@ -39,7 +39,7 @@ Frame global tidak pernah dikirim sebagai frame Motion. Renderer menerima indeks
 - hanya menerima ekstensi `.mp4`;
 - menolak output yang sudah ada kecuali `overwrite=True`;
 - mengirim raw RGBA ke FFmpeg melalui stdin;
-- menghasilkan H.264 `yuv420p`, FPS dan dimensi dari FrameSequence;
+- menghasilkan H.264 dengan FPS dan dimensi asli dari FrameSequence; memakai `yuv420p` untuk kanvas berdimensi genap dan `yuv444p` untuk kanvas ganjil agar tidak melakukan padding/scaling;
 - menonaktifkan audio dengan `-an`;
 - menulis file sementara di direktori output, lalu `os.replace` setelah sukses;
 - menghapus file sementara dan menghentikan proses bila terjadi kegagalan.
