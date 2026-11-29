@@ -63,7 +63,7 @@ Menyediakan latar, bidang, properti lingkungan, dan susunan kedalaman. Tidak men
 
 ### 2.6 Motion System
 
-Kelak mengevaluasi gerakan berdasarkan waktu: transformasi, interpolasi, pose, dan interaksi. Menghasilkan keadaan objek yang siap dikomposisikan. Tidak menggambar piksel. Solver global dan pemeliharaan koneksi sepanjang waktu berada di lapisan ini, bukan di Universal Anchor Foundation Tahap 4.
+`video2d.motion` memiliki model gerakan, keyframe, interpolasi, komposisi track, dan evaluator frame absolut. `MotionEvaluator` menghasilkan `MotionFrame` tanpa menyimpan keadaan frame sebelumnya. Adapter `apply_motion_to_scene` menghasilkan Scene baru untuk transformasi instance; track node rig dikirim ke `CharacterRig.evaluate()` sebagai delta lokal. Renderer Skia hanya mengonsumsi hasil evaluasi melalui `render_scene(..., frame=...)` atau `motion_frame=...`; renderer tidak menghitung keyframe. Gerakan pada kontrak proyek memerlukan versi `1.1.0`, sedangkan proyek `1.0.0` tetap tanpa properti gerakan. Universal Anchor menerima transformasi instance/rig yang telah dievaluasi; solver global multi-constraint dan retensi koneksi sepanjang waktu belum didukung.
 
 ### 2.7 Camera System
 
@@ -88,7 +88,7 @@ Rendering mengubah keadaan adegan yang sudah dievaluasi menjadi frame. Renderer 
 - SceneInstance menyimpan transformasi pemakaian aset; definisi aset tetap terpisah.
 - Pengurutan instance Scene menggunakan layer menaik dan urutan deklarasi stabil untuk layer yang sama.
 - Pengurutan node karakter menggunakan render order global menaik, lalu urutan deklarasi node yang stabil untuk nilai setara. Kedalaman hierarki hanya menentukan transformasi parent-child, bukan urutan gambar.
-- Sistem gerakan menghasilkan transformasi; sistem rendering mengonsumsi transformasi tersebut.
+- Sistem gerakan menghasilkan transformasi; sistem rendering mengonsumsi transformasi tersebut. Evaluasi dilakukan dari frame absolut dan tidak mengakumulasi delta waktu.
 - Kamera mengonsumsi keadaan dunia dan menghasilkan tampilan.
 - Timeline memberikan waktu evaluasi yang eksplisit.
 - Encoder menerima frame yang sudah selesai, bukan objek adegan mentah.
