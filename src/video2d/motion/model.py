@@ -74,7 +74,11 @@ class MotionTrack:
         priority = data.get("priority", 0)
         if isinstance(priority, bool) or not isinstance(priority, int):
             raise MotionError("priority harus bilangan bulat.")
-        if prop in {"scale_x", "scale_y"} and any(item.value <= 0 for item in keyframes):
+        if blend == "add" and prop in {"scale_x", "scale_y", "opacity"}:
+            raise MotionError(
+                "blend add hanya didukung untuk x, y, dan rotation_deg."
+            )
+        if prop in {"scale_x", "scale_y"} and blend == "replace" and any(item.value <= 0 for item in keyframes):
             raise MotionError("Nilai skala keyframe harus lebih besar dari nol.")
         if prop == "opacity" and any(not 0 <= item.value <= 1 for item in keyframes):
             raise MotionError("Opacity keyframe harus berada pada rentang 0 sampai 1.")
