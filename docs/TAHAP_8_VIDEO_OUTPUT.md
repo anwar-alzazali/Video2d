@@ -66,7 +66,11 @@ Perintah tetap terpisah dari `video2d-validate` agar alur validasi lama tidak be
 - Tidak ada audio, subtitle, mixing, atau multi-track pada Tahap 8.
 - FFmpeg merupakan executable sistem; tidak ada binding Python tambahan.
 
-## Hasil benchmark penerimaan CI\n\nRun CI PR #26 (`46224159575`): 260 pengujian lulus dalam 1,81 detik. Job benchmark Video Output menghasilkan 60 frame 320x180 pada 30 FPS, durasi FFprobe 2,000 detik, H.264, tanpa audio; waktu encode 0,2402 detik (249,74 frame/detik), ukuran MP4 26.232 byte pada preset ultrafast/CRF 18. Angka adalah pengukuran fixture pada runner GitHub Actions, bukan jaminan latensi universal. Artefak MP4 diunduh dan diperiksa.\n\n## Validasi penerimaan
+## Hasil benchmark penerimaan CI
+
+Run CI PR #26 (`46224159575`): 260 pengujian lulus dalam 1,81 detik. Job benchmark Video Output menghasilkan 60 frame 320x180 pada 30 FPS, durasi FFprobe 2,000 detik, H.264, tanpa audio; waktu encode 0,2402 detik (249,74 frame/detik), ukuran MP4 26.232 byte pada preset ultrafast/CRF 18. Angka adalah pengukuran fixture pada runner GitHub Actions, bukan jaminan latensi universal. Artefak MP4 diunduh dan diperiksa.
+
+## Validasi penerimaan
 
 - FrameSequence mengikuti urutan Scene dalam JSON dan batas frame Timeline.
 - Jumlah frame MP4 sama dengan total frame proyek.
