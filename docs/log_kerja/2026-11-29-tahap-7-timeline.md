@@ -21,8 +21,10 @@ Tanggal: 2026-11-29
 ## Implementasi awal
 
 - Menambahkan `video2d.timeline` dengan ProjectTimeline, SceneSpan, ScenePosition, Transition, dan TimelineError.
+- Menambahkan `ProjectTimeline.from_project()` serta ID proyek runtime opsional; JSON Schema 1.0.0/1.1.0 tidak berubah.
 - Menambahkan pemetaan global/lokal, konversi detik-frame, pencarian rentang adegan, dan validasi metadata transisi.
-- Menambahkan tes batas adegan, frame pertama/terakhir, konversi, input invalid, determinisme urutan acak, dan transisi.
+- Menambahkan tes batas adegan, frame pertama/terakhir, konversi, input invalid, determinisme urutan acak, transisi, identitas proyek, dan integrasi frame lokal ke Motion/Particle.
+- Menambahkan benchmark 50.000 pencarian frame acak pada proyek 1.000 adegan dan mengaitkannya ke job benchmark CI.
 
 ## Status validasi
 
