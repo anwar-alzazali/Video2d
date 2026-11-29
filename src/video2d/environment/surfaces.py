@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from math import hypot, isfinite
 from typing import Any, Mapping
 
-from video2d.titik_kait import Affine2D, UniversalAnchorError
+from video2d.titik_kait import Affine2D
 
 
 class SurfaceError(ValueError):
@@ -131,63 +131,3 @@ def resolve_environment_surface(
             raise
         raise SurfaceError(f"Transformasi permukaan tidak valid: {error}") from error
 
-
-@dataclass(frozen=True, slots=True)
-class SupportTarget:
-    """Titik kontak kandidat pada satu permukaan lingkungan."""
-
-    surface_id: str
-    position: tuple[float, float]
-    normal: tuple[float, float]
-    distance: float
-
-
-def find_support_target(
-    foot_position: tuple[float, float],
-    surfaces: tuple[ResolvedEnvironmentSurface, ...] | list[ResolvedEnvironmentSurface],
-    *,
-    max_distance: float,
-    required_tags: tuple[str, ...] = ("support",),
-    compatibility: tuple[str, ...] = ("support",),
-) -> SupportTarget | None:
-    """Cari pijakan terdekat secara vertikal di bawah anchor kaki.
-
-    Hanya segmen yang meliputi X anchor kaki dan memenuhi tag serta kategori
-    kompatibilitas yang dipertimbangkan. Jarak dibatasi agar lantai jauh atau
-    segmen di luar area kaki tidak menjadi target. Fungsi ini tidak mengubah
-    pose rig dan tidak menjalankan IK.
-    """
-    if not isinstance(foot_position, (tuple, list)) or len(foot_position) != 2:
-        raise SurfaceError("Posisi anchor kaki harus memiliki dua koordinat.")
-    try:
-        x, y = float(foot_position[0]), float(foot_position[1])
-        limit = float(max_distance)
-    except (TypeError, ValueError) as error:
-        raise SurfaceError("Posisi kaki dan batas jarak harus berupa angka.") from error
-    if not all(isfinite(value) for value in (x, y, limit)) or limit < 0:
-        raise SurfaceError("Posisi kaki harus finite dan batas jarak non-negatif.")
-    if any(not isinstance(tag, str) or not tag.strip() for tag in (*required_tags, *compatibility)):
-        raise SurfaceError("Tag pencarian pijakan tidak boleh kosong.")
-
-    candidates: list[SupportTarget] = []
-    for surface in surfaces:
-        if not set(required_tags).issubset(surface.tags):
-            continue
-        if not set(compatibility).intersection(surface.compatibility):
-            continue
-        surface_y = surface.height_at(x)
-        if surface_y is None:
-            continue
-        # Koordinat layar: pijakan di bawah kaki memiliki Y lebih besar.
-        delta = surface_y - y
-        if delta < -1e-9 or delta > limit:
-            continue
-        candidates.append(SupportTarget(
-            surface_id=surface.id,
-            position=(x, surface_y),
-            normal=surface.normal,
-            distance=delta,
-        ))
-    if not candidates:
-        return None
-    return min(candidates, key=lambda item: (item.distance, item.surface_id))
