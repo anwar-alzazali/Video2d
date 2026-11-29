@@ -98,3 +98,23 @@ def test_motion_node_rig_mengubah_transformasi_anggota_tubuh(tmp_path: Path):
     frame_awal = render_scene(project, scene, tmp_path, frame=0)
     frame_akhir = render_scene(project, scene, tmp_path, frame=10)
     assert frame_awal.tobytes() != frame_akhir.tobytes()
+
+
+def test_validator_menolak_target_instance_hilang_dan_durasi_berlebih():
+    project = {
+        "version": "1.1.0",
+        "project": {"width": 64, "height": 64, "fps": 24},
+        "assets": [{"id": "bola", "type": "raster", "source": "bola.png"}],
+        "scenes": [{
+            "id": "adegan", "duration_frames": 5,
+            "instances": [{"id": "bola-1", "asset": "bola", "layer": 0}],
+            "motions": [{
+                "id": "gerak", "duration_frames": 6,
+                "tracks": [{"target_instance": "tidak-ada", "property": "x",
+                            "keyframes": [{"frame": 0, "value": 0}]}],
+            }],
+        }],
+    }
+    errors = validate_project(project)
+    assert any("melebihi durasi adegan" in item for item in errors)
+    assert any("tidak ditemukan" in item for item in errors)
