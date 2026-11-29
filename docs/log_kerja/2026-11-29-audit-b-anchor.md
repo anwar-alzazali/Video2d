@@ -20,3 +20,15 @@ Keputusan: **pembungkus sah, didokumentasikan**. Duplikasi evaluasi anchor karak
 ## Bukti
 
 Pengujian yang relevan harus mencakup `tests/test_universal_anchors.py`, `tests/test_characters.py`, dan seluruh suite CI. Hasil CI dicatat setelah workflow cabang ini selesai.
+
+## Butir C — Kontrak publik Rig, Anchor, dan IK
+
+Status: dokumentasi kontrak ditambahkan pada `docs/KONTRAK_JSON.md` bagian 12.
+
+- Mendokumentasikan model `CharacterDefinition/CharacterNode/CharacterPose/PoseTransform`, validasi dan evaluasi `CharacterRig`, serta struktur `EvaluatedNode`.
+- Mencatat matriks affine, koordinat, aturan bounds/pivot, pose delta, dan validasi aset sesuai implementasi.
+- Mendokumentasikan API Universal Anchor, constraint, interaksi, kapasitas, konversi rig, dan error boundary.
+- Mendokumentasikan solver IK dua ruas, satuan sudut, perilaku target di luar jangkauan, batasan rantai, dan error.
+- Menegaskan bahwa dokumentasi API Python tidak mengubah JSON Schema proyek 1.0.0 atau mengklaim format rig eksternal sudah didukung.
+
+Perubahan hanya dokumentasi; belum ada perubahan implementasi atau fitur. Bukti tes/CI dicatat setelah workflow cabang ini selesai.
