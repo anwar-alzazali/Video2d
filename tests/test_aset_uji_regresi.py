@@ -97,7 +97,8 @@ def test_render_scene_regresi_aset_sumber_dan_kontak_karakter_bangku():
     assert frame.size == (280, 280)
     assert frame.tobytes() == frame_ulang.tobytes()
     assert frame.getpixel((130, 100)) == (47, 111, 179, 255)
-    assert frame.getpixel((90, 165)) == (169, 118, 63, 255)
+    assert frame.getpixel((76, 165)) == (169, 118, 63, 255)
+    assert frame.getpixel((184, 165)) == (169, 118, 63, 255)
     assert hashlib.sha256(frame.tobytes()).hexdigest() == hashlib.sha256(
         frame_ulang.tobytes()
     ).hexdigest()
