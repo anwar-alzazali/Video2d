@@ -62,7 +62,7 @@ Gunakan tipe data dan model yang eksplisit. Hindari dictionary bebas yang menyeb
 - Jangan membuat Scene Orchestrator menggantikan fungsi semua modul.
 - Jangan menyimpan logika encoding di renderer.
 
-## 6. Perubahan kontrak
+## 6. Kontrak Timeline\n\n- `video2d.timeline` adalah satu-satunya pemilik waktu proyek dan pemetaan frame global/lokal.\n- Rentang adegan memakai interval setengah terbuka; frame akhir suatu adegan adalah frame awal adegan berikutnya.\n- Konversi detik-frame harus terpusat, deterministik, dan tidak memakai penambahan delta berulang.\n- Timeline mengembalikan frame lokal; Motion, Camera, Environment, Effects, Particles, dan Renderer tetap memiliki evaluator/model masing-masing.\n- Evaluasi frame mana pun harus dapat dilakukan langsung tanpa memproses frame sebelumnya.\n- Transisi Tahap 7 hanya metadata dan validasi rentang; tidak menambahkan renderer transisi.\n\n## 7. Perubahan kontrak
 
 Perubahan yang memengaruhi lebih dari satu modul harus:
 - memperbarui dokumentasi kontrak;
@@ -70,6 +70,6 @@ Perubahan yang memengaruhi lebih dari satu modul harus:
 - menyediakan migrasi atau perubahan versi bila format eksternal terdampak;
 - menjelaskan dampak kompatibilitas.
 
-## 7. Kapan modul boleh dipecah
+## 8. Kapan modul boleh dipecah
 
 Pecah modul jika tanggung jawabnya sudah berbeda secara konseptual, memiliki kontrak mandiri, dan pemisahan mengurangi ketergantungan. Jangan memecah hanya karena satu berkas menjadi panjang; evaluasi kohesi dan dependensinya terlebih dahulu.
