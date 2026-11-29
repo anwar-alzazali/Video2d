@@ -2,17 +2,51 @@
   "version": "1.1.0",
   "project": {
     "width": 360,
-    "height": 360,
+    "height": 420,
     "fps": 30,
     "background": "#f4f1e9"
   },
   "assets": [
-    {"id": "badan", "type": "vector", "source": "aset_uji/karakter/badan.svg"},
-    {"id": "kepala", "type": "vector", "source": "aset_uji/karakter/kepala.svg"},
-    {"id": "lengan-atas", "type": "vector", "source": "aset_uji/karakter/lengan-atas.svg"},
-    {"id": "lengan-bawah", "type": "vector", "source": "aset_uji/karakter/lengan-bawah.svg"},
-    {"id": "bangku", "type": "vector", "source": "aset_uji/properti/bangku.svg"},
-    {"id": "karakter-demo", "type": "rig", "source": "examples/motion_demo/character.json"}
+    {
+      "id": "badan",
+      "type": "vector",
+      "source": "aset_uji/karakter/badan.svg"
+    },
+    {
+      "id": "kepala",
+      "type": "vector",
+      "source": "aset_uji/karakter/kepala.svg"
+    },
+    {
+      "id": "lengan-atas",
+      "type": "vector",
+      "source": "aset_uji/karakter/lengan-atas.svg"
+    },
+    {
+      "id": "lengan-bawah",
+      "type": "vector",
+      "source": "aset_uji/karakter/lengan-bawah.svg"
+    },
+    {
+      "id": "paha",
+      "type": "vector",
+      "source": "aset_uji/karakter/paha.svg"
+    },
+    {
+      "id": "betis",
+      "type": "vector",
+      "source": "aset_uji/karakter/betis.svg"
+    },
+    {
+      "id": "bangku",
+      "type": "vector",
+      "source": "aset_uji/properti/bangku.svg"
+    },
+    {
+      "id": "karakter-demo",
+      "type": "rig",
+      "source": "examples/motion_demo/character.json"
+    }
   ],
   "scenes": [
     {
@@ -23,13 +57,19 @@
           "id": "karakter-utama",
           "asset": "karakter-demo",
           "layer": 2,
-          "transform": {"x": 90, "y": 130}
+          "transform": {
+            "x": 90,
+            "y": 130
+          }
         },
         {
           "id": "bangku-bergerak",
           "asset": "bangku",
           "layer": 1,
-          "transform": {"x": 250, "y": 250}
+          "transform": {
+            "x": 250,
+            "y": 250
+          }
         }
       ],
       "motions": [
@@ -41,17 +81,34 @@
               "target_instance": "karakter-utama",
               "property": "x",
               "keyframes": [
-                {"frame": 0, "value": 90, "interpolation": "ease_in_out"},
-                {"frame": 15, "value": 125, "interpolation": "ease_in_out"},
-                {"frame": 29, "value": 165}
+                {
+                  "frame": 0,
+                  "value": 90,
+                  "interpolation": "ease_in_out"
+                },
+                {
+                  "frame": 15,
+                  "value": 125,
+                  "interpolation": "ease_in_out"
+                },
+                {
+                  "frame": 29,
+                  "value": 165
+                }
               ]
             },
             {
               "target_instance": "karakter-utama",
               "property": "y",
               "keyframes": [
-                {"frame": 0, "value": 130},
-                {"frame": 29, "value": 130}
+                {
+                  "frame": 0,
+                  "value": 130
+                },
+                {
+                  "frame": 29,
+                  "value": 130
+                }
               ]
             },
             {
@@ -59,9 +116,20 @@
               "target_node": "lengan-atas-kiri",
               "property": "rotation_deg",
               "keyframes": [
-                {"frame": 0, "value": 0, "interpolation": "ease_in_out"},
-                {"frame": 15, "value": -40, "interpolation": "ease_out"},
-                {"frame": 29, "value": -10}
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "interpolation": "ease_in_out"
+                },
+                {
+                  "frame": 15,
+                  "value": -40,
+                  "interpolation": "ease_out"
+                },
+                {
+                  "frame": 29,
+                  "value": -10
+                }
               ]
             },
             {
@@ -69,26 +137,54 @@
               "target_node": "lengan-bawah-kiri",
               "property": "rotation_deg",
               "keyframes": [
-                {"frame": 0, "value": 0, "interpolation": "ease_in_out"},
-                {"frame": 15, "value": -35, "interpolation": "ease_in_out"},
-                {"frame": 29, "value": -5}
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "interpolation": "ease_in_out"
+                },
+                {
+                  "frame": 15,
+                  "value": -35,
+                  "interpolation": "ease_in_out"
+                },
+                {
+                  "frame": 29,
+                  "value": -5
+                }
               ]
             },
             {
               "target_instance": "bangku-bergerak",
               "property": "x",
               "keyframes": [
-                {"frame": 0, "value": 250, "interpolation": "linear"},
-                {"frame": 15, "value": 225, "interpolation": "ease_in_out"},
-                {"frame": 29, "value": 200}
+                {
+                  "frame": 0,
+                  "value": 250,
+                  "interpolation": "linear"
+                },
+                {
+                  "frame": 15,
+                  "value": 225,
+                  "interpolation": "ease_in_out"
+                },
+                {
+                  "frame": 29,
+                  "value": 200
+                }
               ]
             },
             {
               "target_instance": "bangku-bergerak",
               "property": "rotation_deg",
               "keyframes": [
-                {"frame": 0, "value": 0},
-                {"frame": 29, "value": 4}
+                {
+                  "frame": 0,
+                  "value": 0
+                },
+                {
+                  "frame": 29,
+                  "value": 4
+                }
               ]
             }
           ]
