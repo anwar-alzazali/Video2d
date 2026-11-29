@@ -79,7 +79,13 @@ Modul `video2d.timeline` memiliki model rentang proyek/adegan dan pemetaan waktu
 
 ### 2.10 Rendering dan Encoding
 
-Rendering mengubah keadaan adegan yang sudah dievaluasi menjadi frame. Renderer mengonsumsi model Scene dan meminta sumber melalui AssetRegistry; ia tidak memiliki registri atau resolver path sendiri. Skia menjadi backend rasterisasi dan komposisi produksi. Pillow hanya dipakai sebagai format pertukaran RGBA dan alat bantu lembar diagnostik. Encoding menggabungkan frame dan, bila diperlukan, audio menjadi berkas video. Keduanya merupakan tanggung jawab berbeda.
+Rendering mengubah keadaan adegan yang sudah dievaluasi menjadi frame. Renderer mengonsumsi model Scene dan meminta sumber melalui AssetRegistry; ia tidak memiliki registri atau resolver path sendiri. Skia menjadi backend rasterisasi dan komposisi produksi. Pillow menjadi format pertukaran RGBA.
+
+Modul `video2d.encoding` memiliki dua tanggung jawab yang berdekatan tetapi terpisah:
+- `FrameSequence` memvalidasi spesifikasi proyek, membangun `ProjectTimeline`, memetakan setiap frame proyek ke adegan/frame lokal, lalu meminta hasil dari `render_scene()` secara lazy. Ia tidak mengimplementasikan rasterisasi atau encoder.
+- `FFmpegEncoder` menerima frame RGBA berurutan melalui stdin FFmpeg dan mengemasnya menjadi MP4 H.264 tanpa audio. Encoder tidak mengetahui Scene, aset, rig, Motion, atau struktur JSON.
+
+Output sementara ditempatkan di direktori tujuan dan menggantikan output akhir hanya setelah proses encoding sukses. Audio/mixing merupakan tahap terpisah; Tahap 8 tidak menambah properti audio ke JSON.
 
 ## 3. Aturan aliran data
 
