@@ -34,7 +34,7 @@ class MotionFrame:
         for (instance_id, node_id, prop), items in sorted(
             buckets.items(), key=lambda entry: (entry[0][0], entry[0][1] or "", entry[0][2])
         ):
-            items.sort(key=lambda item: (item.priority, item.blend, item.value))
+            items.sort(key=lambda item: (item.priority, 0 if item.blend == "replace" else 1, item.value))
             current: float | None = None
             for item in items:
                 if item.blend == "replace":
