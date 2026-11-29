@@ -57,3 +57,7 @@ Tes pemetaan frame-ke-sampel diperluas untuk seluruh FPS kontrak: 24, 25, 30, 48
 ## Status roadmap final
 
 PR #33 memperluas uji pemetaan sampel ke seluruh FPS kontrak. CI pasca-merge dokumentasi/tes pada main run #1085 (`46230685302`) sukses dengan 285 tes dan benchmark. Status Tahap 10 pada roadmap kini menandai seluruh kriteria penerimaan sebagai terpenuhi.
+
+## Audit kompatibilitas lanjutan setelah merge
+
+Audit pasca-merge menemukan bahwa skema JSON 1.2.0 mempertahankan properti `motions`, tetapi pemeriksaan versi di validator runtime masih hanya mengizinkan gerakan pada 1.1.0. Ini membuat kombinasi audio + motion pada 1.2.0 ditolak meskipun skema menerimanya. Koreksi mengizinkan `motions` pada 1.1.0 dan 1.2.0, menambahkan tes gabungan, serta menyelaraskan paragraf kompatibilitas dokumen. Koreksi dikirim sebagai PR terpisah agar bug kompatibilitas tidak tertutup oleh status CI Tahap 10 sebelumnya.

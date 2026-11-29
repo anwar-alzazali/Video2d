@@ -95,6 +95,24 @@ def test_validator_menerima_audio_hanya_di_proyek_1_2(tmp_path: Path):
     assert any("audio" in error for error in validate_project(project))
 
 
+def test_validator_menerima_motions_bersama_audio_di_proyek_1_2(tmp_path: Path):
+    project = _project(tmp_path, audio_sources=[_source()])
+    project["scenes"][0]["motions"] = [{
+        "id": "gerak",
+        "duration_frames": 30,
+        "tracks": [{
+            "target_instance": "objek-1",
+            "property": "x",
+            "keyframes": [
+                {"frame": 0, "value": 0},
+                {"frame": 29, "value": 10},
+            ],
+        }],
+    }]
+
+    assert validate_project(project) == []
+
+
 def test_validator_menolak_rentang_audio_terbalik(tmp_path: Path):
     source = _source()
     source["source_out_seconds"] = 0.0
