@@ -410,3 +410,20 @@ def test_external_pivot_reason_must_be_text():
             "external_pivot_reason": 123,
             "geometry": {"width": 20, "height": 20, "anchors": {}},
         }])
+
+
+def test_node_motion_delta_diterapkan_tanpa_memutasi_definisi_rig():
+    from video2d.characters import PoseTransform
+
+    definition = _definition([
+        {"id": "badan"},
+        {"id": "lengan", "parent": "badan", "x": 10, "y": 0},
+    ], {"netral": {"lengan": {"rotation_deg": 5}}})
+    rig = CharacterRig(definition)
+    base = {item.id: item for item in rig.evaluate("netral")}
+    moved = {item.id: item for item in rig.evaluate(
+        "netral", {"lengan": PoseTransform(x=2, rotation_deg=20)}
+    )}
+    assert base["lengan"].world_matrix != moved["lengan"].world_matrix
+    assert definition.poses[0].transforms[0][1].rotation_deg == 5
+    assert rig.evaluate("netral") == rig.evaluate("netral")
