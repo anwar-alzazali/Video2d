@@ -242,6 +242,8 @@ def render_scene(
                 raise RenderError(
                     f"Target efek tidak ditemukan di Scene: {instance.target_instance_id}"
                 )
+            if registry.get(ids_scene[instance.target_instance_id].asset_id).type == "rig":
+                raise RenderError("Efek bayangan dan mask belum mendukung target rig karakter.")
             if instance.target_instance_id in efek_target:
                 raise RenderError(
                     f"Lebih dari satu definisi efek diterapkan ke instance: {instance.target_instance_id}"
