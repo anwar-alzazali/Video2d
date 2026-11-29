@@ -27,18 +27,22 @@ class MotionFrame:
     def by_target(self) -> dict[tuple[str, str | None], dict[str, float]]:
         """Kumpulkan properti; konflik diselesaikan secara eksplisit dan stabil."""
         grouped: dict[tuple[str, str | None], dict[str, float]] = {}
-        ownership: dict[tuple[str, str | None, str], tuple[int, str]] = {}
+        buckets: dict[tuple[str, str | None, str], list[EvaluatedTrack]] = {}
         for item in self.tracks:
-            key = (item.target_instance, item.target_node)
-            owner = (*key, item.property)
-            previous = ownership.get(owner)
-            if previous is None or item.priority > previous[0]:
-                grouped.setdefault(key, {})[item.property] = item.value
-                ownership[owner] = (item.priority, item.blend)
-            elif item.priority == previous[0]:
-                raise MotionError(
-                    f"Konflik kepemilikan properti {owner} pada prioritas {item.priority}."
-                )
+            key = (item.target_instance, item.target_node, item.property)
+            buckets.setdefault(key, []).append(item)
+        for (instance_id, node_id, prop), items in sorted(
+            buckets.items(), key=lambda entry: (entry[0][0], entry[0][1] or "", entry[0][2])
+        ):
+            items.sort(key=lambda item: (item.priority, item.blend, item.value))
+            current: float | None = None
+            for item in items:
+                if item.blend == "replace":
+                    current = item.value
+                else:
+                    current = (0.0 if current is None else current) + item.value
+            if current is not None:
+                grouped.setdefault((instance_id, node_id), {})[prop] = current
         return grouped
 
 
