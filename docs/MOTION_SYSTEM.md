@@ -2,7 +2,11 @@
 
 ## Status
 
-Implementasi awal berada di `video2d.motion`. Motion System mengevaluasi keadaan dari frame integer absolut; tidak menyimpan posisi frame sebelumnya dan tidak memakai waktu sistem. Renderer Skia hanya menerima keadaan hasil evaluasi.
+Implementasi inti berada di `video2d.motion` dan telah digabung ke `main` melalui PR #16. CI pada commit merge `59987f39563dca4ff02c2ec0717ed6c09ef257c1` lulus untuk job `test` dan `benchmark` (run `46216422667`).
+
+Motion System mengevaluasi keadaan dari frame integer absolut; tidak menyimpan posisi frame sebelumnya dan tidak memakai waktu sistem. Renderer Skia hanya menerima keadaan hasil evaluasi.
+
+**Batas status penerimaan:** artefak demo CI awal/tengah/akhir telah dihasilkan dan diperiksa. Artefak tersebut membuktikan jalur gerak demo sampai render Skia, tetapi belum membuktikan penerimaan end-to-end dengan aset sumber independen beserta sidecar aktual melalui AssetRegistry. Karena itu, implementasi inti telah selesai dan terintegrasi, sedangkan validasi aset independen masih terbuka.
 
 ## API utama
 
@@ -73,6 +77,13 @@ Anchor benda mengikuti transformasi instance yang dihasilkan `apply_motion_to_sc
 - Properti tak dikenal ditolak oleh JSON Schema.
 - Migrasi dari 1.0.0 ke 1.1.0 harus eksplisit; tidak ada perubahan versi otomatis.
 
-## Bukti dan batas status
+## Bukti dan batas penerimaan
 
-Tes integrasi memakai fixture citra untuk memeriksa transformasi dan jalur Skia. Fixture tersebut bukan bukti kualitas aset produksi. Bukti visual penerimaan wajib memakai aset sumber independen melalui AssetRegistry, lalu dirender oleh `render_scene()`. Sampai artefak itu dihasilkan dan diperiksa dari CI, tahap ini belum boleh dinyatakan selesai.
+Bukti CI untuk PR #16 dan merge ke `main` mencakup:
+- Frame demo awal, tengah, dan akhir yang dirender melalui jalur Skia; artefak visual dan evaluasi transformasinya telah diperiksa.
+- Benchmark Motion untuk track tunggal, komposisi 200 track, rig 200 node, 100 instance, dan evaluasi frame berulang.
+- Benchmark jalur produksi `video2d.rendering.render_scene()` pada backend Skia.
+
+Hasil benchmark adalah pengukuran pada runner GitHub Actions, bukan jaminan latensi universal. Benchmark renderer tersebut mengukur jalur produksi Skia, bukan perbandingan Pillow dan Skia.
+
+**Belum terpenuhi:** uji penerimaan end-to-end menggunakan aset sumber independen beserta sidecar aktual, dimuat melalui AssetRegistry dan SceneInstance, kemudian dirender dengan `render_scene()` dan diperiksa hasil visualnya. Demo fixture tidak menggantikan bukti ini. Status validasi ini harus tetap terbuka sampai bukti tersebut tersedia.
