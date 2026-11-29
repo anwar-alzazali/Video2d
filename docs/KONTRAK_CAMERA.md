@@ -62,13 +62,17 @@ Zoom 1 dan pusat kamera `(w/2, h/2)` harus identik dengan render tanpa Camera. P
 - Render tanpa Camera tetap kompatibel dan identik dengan baseline.
 - Render dengan Camera mengubah posisi visual tanpa memutasi Scene atau Motion.
 
+## Kontrak parallax lingkungan
+
+Setiap `EnvironmentPlane` memiliki `depth_factor` finite pada rentang 0 sampai 1. Nilai 0 membuat bidang tidak bergeser akibat translasi pusat kamera; nilai 1 mengikuti translasi kamera sepenuhnya. Nilai di antaranya menghasilkan gerak proporsional. Zoom kamera diterapkan seragam pada semua bidang; faktor kedalaman hanya mengatur translasi, bukan skala. Bidang Scene biasa dan rig memakai faktor 1. Evaluasi dilakukan langsung dari Camera dan faktor bidang pada setiap render, tanpa akumulasi atau mutasi Transform dunia.
+
 ## Di luar kontrak awal
 
 - Rotasi kamera.
 - Kamera perspektif atau proyeksi non-ortografis.
 - Kamera bertarget/timeline tersendiri.
 - Frustum culling dan optimasi viewport.
-- Parallax (ditangani 6B setelah kontrak Camera diterima).
+- Rotasi kamera dan kamera perspektif.
 - Properti Camera di JSON proyek.
 
 ## Gerbang
