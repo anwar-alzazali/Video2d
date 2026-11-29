@@ -21,6 +21,7 @@ from video2d.environment import (
 from video2d.effects import (
     EffectsDefinition, EffectsInstance, EffectsError, validate_effects,
 )
+from video2d.particles import ParticleEmitter, ParticleError
 from video2d.motion import Motion, MotionEvaluator, apply_motion_to_scene, node_motion_for_instance
 
 
@@ -188,6 +189,8 @@ def render_scene(
     frame: int | None = None,
     environments: tuple[tuple[EnvironmentDefinition, EnvironmentInstance], ...] = (),
     effects: tuple[tuple[EffectsDefinition, EffectsInstance], ...] = (),
+    particle_emitters: tuple[ParticleEmitter, ...] = (),
+    particle_frame: int | None = None,
 ) -> Image.Image:
     """Render satu adegan dengan Skia, lalu kembalikan frame RGBA Pillow.
 
@@ -310,6 +313,23 @@ def render_scene(
             canvas.restore()
         else:
             _gambar(canvas, visual, matrix, transform.opacity)
+
+    if particle_emitters and particle_frame is None:
+        raise RenderError("particle_frame wajib ditentukan saat emitter partikel digunakan.")
+    if particle_emitters:
+        ids_emitter = [emitter.id for emitter in particle_emitters]
+        if len(ids_emitter) != len(set(ids_emitter)):
+            raise RenderError("ID emitter partikel harus unik pada satu pemanggilan render.")
+        for emitter in particle_emitters:
+            try:
+                states = emitter.evaluate(particle_frame)
+            except ParticleError as error:
+                raise RenderError(str(error)) from error
+            for state in states:
+                paint = skia.Paint(AntiAlias=True)
+                paint.setColor(_warna(state.color))
+                paint.setAlphaf(state.opacity)
+                canvas.drawCircle(state.x, state.y, state.radius, paint)
 
     snapshot = surface.makeImageSnapshot()
     png = snapshot.encodeToData()
