@@ -81,3 +81,17 @@ def test_effects_reject_missing_mask_asset(tmp_path):
     })
     with pytest.raises(EffectsError, match="tidak terdaftar"):
         validate_effects(definition, instance, registry)
+
+
+def test_shadow_rejects_invalid_color():
+    with pytest.raises(EffectsError, match="HEX"):
+        EffectsDefinition.from_dict({
+            "id": "bayang", "shadow": {"color": "not-a-color"},
+        })
+
+
+def test_mask_rejects_non_text_mode():
+    with pytest.raises(EffectsError, match="Mode mask"):
+        EffectsDefinition.from_dict({
+            "id": "mask", "mask": {"asset": "mask", "mode": []},
+        })
