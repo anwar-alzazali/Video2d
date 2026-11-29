@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from video2d.assets import AssetRegistry, anchor_asset_for_instance
@@ -93,6 +94,25 @@ def test_render_scene_regresi_aset_sumber_dan_kontak_karakter_bangku():
 
     frame = render_scene(project, scene_data, project_root)
     frame_ulang = render_scene(project, scene_data, project_root)
+
+    # Simpan frame Skia bila CI meminta bukti visual; pengujian lokal tetap
+    # tidak membuat artefak di luar direktori sementara.
+    lokasi_bukti = os.environ.get("VIDEO2D_FIXTURE_OUTPUT")
+    if lokasi_bukti:
+        path_bukti = Path(lokasi_bukti)
+        path_bukti.parent.mkdir(parents=True, exist_ok=True)
+        frame.save(path_bukti, format="PNG")
+        path_bukti.with_suffix(".json").write_text(
+            json.dumps({
+                "backend": "video2d.rendering.render_scene (Skia)",
+                "scene": scene_data["id"],
+                "fixture": "aset_uji_video2d.zip",
+                "frame_size": list(frame.size),
+                "sha256_rgba": hashlib.sha256(frame.tobytes()).hexdigest(),
+                "deterministic": frame.tobytes() == frame_ulang.tobytes(),
+            }, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
 
     assert frame.size == (280, 280)
     assert frame.tobytes() == frame_ulang.tobytes()
