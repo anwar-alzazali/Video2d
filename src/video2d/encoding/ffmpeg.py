@@ -1,0 +1,164 @@
+"""Encoder MP4 berbasis FFmpeg dengan input frame RGBA streaming."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from video2d.encoding.frame_sequence import FrameSequence
+
+
+class VideoOutputError(RuntimeError):
+    """Kesalahan saat menyiapkan, mengirim frame, atau mengodekan video."""
+
+
+class FFmpegEncoder:
+    """Mengemas FrameSequence menjadi MP4 tanpa audio.
+
+    Setiap frame ditulis ke stdin FFmpeg sebagai RGBA. Berkas sementara berada
+    pada direktori tujuan dan baru menggantikan output setelah encoding sukses.
+    """
+
+    def __init__(
+        self,
+        executable: str = "ffmpeg",
+        *,
+        preset: str = "medium",
+        crf: int = 18,
+        timeout_seconds: float | None = 600,
+    ) -> None:
+        if not isinstance(executable, str) or not executable.strip():
+            raise VideoOutputError("Nama executable FFmpeg wajib diisi.")
+        if preset not in {"ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"}:
+            raise VideoOutputError("Preset x264 tidak didukung.")
+        if isinstance(crf, bool) or not isinstance(crf, int) or not 0 <= crf <= 51:
+            raise VideoOutputError("CRF harus berupa integer pada rentang 0 sampai 51.")
+        if timeout_seconds is not None and timeout_seconds <= 0:
+            raise VideoOutputError("Batas waktu encoding harus lebih besar dari nol.")
+        self.executable = executable
+        self.preset = preset
+        self.crf = crf
+        self.timeout_seconds = timeout_seconds
+
+    def encode(
+        self,
+        sequence: FrameSequence,
+        output_path: str | Path,
+        *,
+        overwrite: bool = False,
+    ) -> Path:
+        if not isinstance(sequence, FrameSequence):
+            raise VideoOutputError("Encoder hanya menerima FrameSequence.")
+        output = Path(output_path).expanduser().resolve()
+        if output.suffix.lower() != ".mp4":
+            raise VideoOutputError("Berkas keluaran harus menggunakan ekstensi .mp4.")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        if output.exists() and not overwrite:
+            raise VideoOutputError(f"Berkas keluaran sudah ada: {output}")
+
+        executable = shutil.which(self.executable)
+        if executable is None:
+            raise VideoOutputError(
+                f"FFmpeg tidak ditemukan: {self.executable}. Pasang FFmpeg atau berikan path executable."
+            )
+        if sequence.total_frames < 1:
+            raise VideoOutputError("FrameSequence tidak boleh kosong.")
+
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=f".{output.stem}.", suffix=".mp4", dir=output.parent,
+        )
+        os.close(descriptor)
+        temporary = Path(temporary_name)
+        temporary.unlink(missing_ok=True)
+
+        command = [
+            executable,
+            "-hide_banner",
+            "-loglevel", "error",
+            "-y",
+            "-f", "rawvideo",
+            "-pixel_format", "rgba",
+            "-video_size", f"{sequence.width}x{sequence.height}",
+            "-framerate", str(sequence.fps),
+            "-i", "pipe:0",
+            "-an",
+            "-frames:v", str(sequence.total_frames),
+            "-c:v", "libx264",
+            "-preset", self.preset,
+            "-crf", str(self.crf),
+            "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart",
+            "-f", "mp4",
+            str(temporary),
+        ]
+
+        process: subprocess.Popen[bytes] | None = None
+        try:
+            with tempfile.TemporaryFile() as error_log:
+                process = subprocess.Popen(
+                    command,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.DEVNULL,
+                    stderr=error_log,
+                )
+                if process.stdin is None:
+                    raise VideoOutputError("Pipe input FFmpeg gagal dibuat.")
+                sent = 0
+                try:
+                    for expected_frame, rendered in enumerate(sequence.iter_frames()):
+                        if rendered.project_frame != expected_frame:
+                            raise VideoOutputError(
+                                "FrameSequence menghasilkan indeks tidak berurutan: "
+                                f"{rendered.project_frame}, diharapkan {expected_frame}."
+                            )
+                        image = rendered.image
+                        if image.size != (sequence.width, sequence.height):
+                            raise VideoOutputError(
+                                f"Ukuran frame {expected_frame} tidak konsisten."
+                            )
+                        rgba = image.convert("RGBA")
+                        process.stdin.write(rgba.tobytes())
+                        sent += 1
+                    process.stdin.close()
+                except Exception:
+                    process.stdin.close()
+                    raise
+
+                try:
+                    return_code = process.wait(timeout=self.timeout_seconds)
+                except subprocess.TimeoutExpired as error:
+                    process.kill()
+                    process.wait()
+                    raise VideoOutputError("Encoding FFmpeg melewati batas waktu.") from error
+
+                error_log.seek(0)
+                diagnostic = error_log.read().decode("utf-8", errors="replace").strip()
+                if return_code != 0:
+                    raise VideoOutputError(
+                        f"FFmpeg gagal dengan kode {return_code}: {diagnostic or 'tanpa diagnostik'}"
+                    )
+                if sent != sequence.total_frames:
+                    raise VideoOutputError(
+                        f"Jumlah frame tidak sesuai: terkirim {sent}, "
+                        f"diharapkan {sequence.total_frames}."
+                    )
+                if not temporary.is_file() or temporary.stat().st_size == 0:
+                    raise VideoOutputError("FFmpeg tidak menghasilkan berkas MP4.")
+            os.replace(temporary, output)
+            return output
+        except VideoOutputError:
+            if process is not None and process.poll() is None:
+                process.kill()
+                process.wait()
+            raise
+        except (BrokenPipeError, OSError, ValueError) as error:
+            if process is not None and process.poll() is None:
+                process.kill()
+                process.wait()
+            raise VideoOutputError(f"Pipeline encoding gagal: {error}") from error
+        finally:
+            temporary.unlink(missing_ok=True)
