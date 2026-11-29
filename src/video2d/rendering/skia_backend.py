@@ -15,6 +15,7 @@ from PIL import Image, ImageColor
 from video2d.assets import AssetError, AssetRecord, AssetRegistry, instance_world_matrix
 from video2d.characters import CharacterDefinition, CharacterRig
 from video2d.scene import Scene, scene_transform_matrix
+from video2d.motion import Motion, MotionEvaluator, apply_motion_to_scene, node_motion_for_instance
 
 
 class RenderError(ValueError):
@@ -175,6 +176,7 @@ def render_scene(
     *,
     character_poses: dict[str, str] | None = None,
     motion_frame=None,
+    frame: int | None = None,
 ) -> Image.Image:
     """Render satu adegan dengan Skia, lalu kembalikan frame RGBA Pillow.
 
@@ -193,29 +195,27 @@ def render_scene(
     except AssetError as error:
         raise RenderError(str(error)) from error
 
-    scene_data = dict(scene)
-    instance_data = [dict(item) for item in scene.get("instances", [])]
-    scene_data["instances"] = instance_data
-    motion_values = motion_frame.by_target() if motion_frame is not None else {}
-    node_motion: dict[str, dict[str, float]] = {}
-    for item in instance_data:
-        instance_id = item["id"]
-        values = motion_values.get((instance_id, None), {})
-        if values:
-            transform = dict(item.get("transform") or {})
-            transform.update(values)
-            item["transform"] = transform
-        for (target_id, node_id), properties in motion_values.items():
-            if target_id == instance_id and node_id is not None:
-                node_motion.setdefault(instance_id, {})[node_id] = properties
-    scene_model = Scene.from_dict(scene_data)
+    if motion_frame is not None and frame is not None:
+        raise RenderError("Gunakan motion_frame atau frame, bukan keduanya.")
+    if frame is not None and scene.get("motions"):
+        try:
+            motions = tuple(Motion.from_dict(item) for item in scene["motions"])
+            motion_frame = MotionEvaluator(motions).evaluate(frame)
+        except ValueError as error:
+            raise RenderError(f"Spesifikasi gerakan adegan tidak valid: {error}") from error
+    scene_model = Scene.from_dict(scene)
+    if motion_frame is not None:
+        try:
+            scene_model = apply_motion_to_scene(scene_model, motion_frame)
+        except ValueError as error:
+            raise RenderError(f"Hasil gerakan tidak dapat diterapkan ke Scene: {error}") from error
     poses = character_poses or {}
     for instance in scene_model.ordered_instances():
         asset = registry.get(instance.asset_id)
         if asset.type == "rig":
             _render_character(
                 canvas, registry, asset, instance.transform, poses.get(instance.id),
-                _pose_deltas(node_motion.get(instance.id, {})),
+                _pose_deltas(node_motion_for_instance(motion_frame, instance.id) if motion_frame else {}),
             )
             continue
 
