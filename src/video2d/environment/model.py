@@ -8,7 +8,12 @@ from typing import Any
 
 from video2d.scene import SceneInstance, Transform
 from video2d.assets import AssetError, AssetRegistry
-from video2d.environment.surfaces import (EnvironmentSurface, ResolvedEnvironmentSurface, SurfaceError, resolve_environment_surface)
+from video2d.environment.surfaces import (
+    EnvironmentSurface,
+    ResolvedEnvironmentSurface,
+    SurfaceError,
+    resolve_environment_surface,
+)
 from video2d.scene import scene_transform_matrix
 
 
