@@ -110,14 +110,17 @@ JSON Schema memeriksa bentuk dan rentang nilai. Validator Python juga memeriksa 
 
 Validator JSON tidak membuka file aset. Setelah spesifikasi lolos validasi, AssetRegistry memeriksa keberadaan file dan memastikan path hasil resolusi tetap berada di dalam root proyek. Pemeriksaan isi SVG, dimensi raster, metadata warna, dan struktur rig belum termasuk kemampuan registry tahap ini.
 
-## 10. Gerakan pada kontrak 1.1.0\n\nSetiap adegan versi `1.1.0` dapat memiliki `motions`, yaitu daftar objek dengan `id`, `duration_frames`, dan `tracks`. Track menentukan `target_instance`, `target_node` opsional, `property`, `priority`, `blend`, dan daftar `keyframes`. Properti yang didukung adalah `x`, `y`, `rotation_deg`, `scale_x`, `scale_y`, dan `opacity`. Interpolasi: `step`, `linear`, `ease_in`, `ease_out`, dan `ease_in_out`. `replace` memilih nilai berdasarkan prioritas; `add` menambahkan offset secara deterministik. Konflik `replace` pada target/properti/prioritas sama ditolak.\n\nWaktu keyframe adalah indeks frame integer lokal adegan. Nilai sebelum keyframe pertama dan setelah keyframe terakhir ditahan pada nilai batas. Track instance mengubah transformasi Scene; track node rig adalah delta transformasi lokal yang dikomposisikan dengan pose dasar. Gerakan node hanya didukung pada instance rig.\n\n## 11. Hal yang ditunda
+## 10. Gerakan pada kontrak 1.1.0
 
-- skema internal rig dan hierarki tulang;
-- track keyframe dan kurva interpolasi;
-- parent-child transform dan urutan matriks;
-- kamera dan koordinat dunia;
+Setiap adegan versi `1.1.0` dapat memiliki `motions`, yaitu daftar objek dengan `id`, `duration_frames`, dan `tracks`. Track menentukan `target_instance`, `target_node` opsional, `property`, `priority`, `blend`, dan daftar `keyframes`. Properti yang didukung adalah `x`, `y`, `rotation_deg`, `scale_x`, `scale_y`, dan `opacity`. Interpolasi: `step`, `linear`, `ease_in`, `ease_out`, dan `ease_in_out`. `replace` menetapkan nilai sesuai prioritas; `add` menambahkan offset setelah nilai replace pada prioritas yang sama. Konflik `replace` pada target/properti/prioritas sama ditolak.
+
+Waktu keyframe adalah indeks frame integer lokal adegan. Nilai sebelum keyframe pertama dan setelah keyframe terakhir ditahan pada nilai batas. Track instance mengubah transformasi Scene; track node rig adalah delta transformasi lokal yang dikomposisikan dengan pose dasar. Gerakan node hanya didukung pada instance rig.
+
+## 11. Hal yang ditunda
+
+- timeline global multiadegan dan sinkronisasi audio;
+- kamera dan koordinat tampilan;
 - transisi adegan;
-- audio dan subtitle;
 - ekstensi aset serta kebijakan sanitasi SVG.
 
 Hal-hal tersebut tidak boleh disisipkan sebagai properti bebas sebelum kontraknya dirancang dan diuji.
