@@ -24,4 +24,4 @@ Tanggal: 2026-11-29
 
 ## Status validasi
 
-CI Tahap 8 belum selesai pada saat log ini dibuat. Hasil test, benchmark, dan artefak video harus diperiksa sebelum PR dianggap stabil atau digabung.
+PR #26 telah digabung ke `main` pada commit `70eea72cac82e95b6cdc4cd57d77fb8b7598c2d5`. GitHub Actions run `46224159575`: job `test` sukses dengan 260 passed dalam 1,81 detik; job `benchmark` sukses. FFprobe memverifikasi satu stream video H.264, 320x180, 30/1 FPS, 60 frame, durasi 2,000 detik, tanpa audio. Benchmark 60 frame 320x180 pada preset ultrafast/CRF 18 mencatat 0,2402 detik, 249,74 frame/detik, dan output 26.232 byte. Artefak MP4 diunduh, metadata diperiksa, dan frame hasil ekstraksi diperiksa secara visual.
