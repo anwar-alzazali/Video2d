@@ -121,3 +121,57 @@ def test_konflik_replace_prioritas_sama_ditolak():
     })
     with pytest.raises(MotionError, match="Konflik track"):
         MotionEvaluator([pertama, kedua])
+
+
+def test_keyframe_tunggal_dan_frame_negatif():
+    motion = Motion.from_dict({
+        "id": "diam", "duration_frames": 5,
+        "tracks": [{"target_instance": "a", "property": "x",
+                    "keyframes": [{"frame": 2, "value": -7}]}],
+    })
+    evaluator = MotionEvaluator([motion])
+    assert evaluator.evaluate(0).tracks[0].value == -7
+    assert evaluator.evaluate(4).tracks[0].value == -7
+    with pytest.raises(MotionError, match="non-negatif"):
+        evaluator.evaluate(-1)
+
+
+def test_keyframe_non_finite_ditolak():
+    for value in (float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(MotionError, match="finite"):
+            Motion.from_dict({
+                "id": "rusak", "duration_frames": 5,
+                "tracks": [{"target_instance": "a", "property": "x",
+                            "keyframes": [{"frame": 0, "value": value}]}],
+            })
+
+
+def test_track_add_dijumlahkan_setelah_replace():
+    motion = Motion.from_dict({
+        "id": "komposisi", "duration_frames": 5,
+        "tracks": [
+            {"target_instance": "a", "property": "x", "priority": 1,
+             "blend": "replace", "keyframes": [{"frame": 0, "value": 10}]},
+            {"target_instance": "a", "property": "x", "priority": 1,
+             "blend": "add", "keyframes": [{"frame": 0, "value": 3}]},
+            {"target_instance": "a", "property": "x", "priority": 2,
+             "blend": "add", "keyframes": [{"frame": 0, "value": 2}]},
+        ],
+    })
+    result = MotionEvaluator([motion]).evaluate(0).by_target()
+    assert result[("a", None)]["x"] == 15
+
+
+def test_beberapa_instance_dapat_digerakkan_serentak():
+    motion = Motion.from_dict({
+        "id": "dua-objek", "duration_frames": 5,
+        "tracks": [
+            {"target_instance": "bola", "property": "x",
+             "keyframes": [{"frame": 0, "value": 1}]},
+            {"target_instance": "pedang", "property": "rotation_deg",
+             "keyframes": [{"frame": 0, "value": 45}]},
+        ],
+    })
+    result = MotionEvaluator([motion]).evaluate(0).by_target()
+    assert result[("bola", None)]["x"] == 1
+    assert result[("pedang", None)]["rotation_deg"] == 45
