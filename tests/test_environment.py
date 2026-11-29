@@ -102,4 +102,4 @@ def test_environment_planes_render_through_scene_and_skia(tmp_path):
     }
     frame = render_scene(project, scene, tmp_path)
     assert frame.getpixel((3, 3)) == (200, 100, 50, 255)
-    assert frame.getpixel((10, 10)) == (10, 20, 30, 255)
+    assert frame.getpixel((6, 6)) == (10, 20, 30, 255)
