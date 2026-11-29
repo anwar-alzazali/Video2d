@@ -142,17 +142,23 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 ## Tahap 9 — Validasi produksi
 
-**Status: BERJALAN.** Matriks pengujian dan benchmark beban 300 frame ditambahkan pada PR tahap ini. Lihat [TAHAP_9_VALIDASI_PRODUKSI.md](TAHAP_9_VALIDASI_PRODUKSI.md).
+**Status: SELESAI DAN TERVERIFIKASI DI MAIN.** PR #28 digabung melalui commit `cad9cb5d777690614c563d9f1ec2e20486eb4d58`. CI `main` run `46227125945` (run #1058) sukses pada 29 November 2026; job `test` dan `benchmark` keduanya sukses. PR #29 kemudian menambahkan cache dekode aset dan digabung melalui commit `de9fec7905e7c52858fe8d4b3d292e24bbe631f1`; CI `main` run `46227016647` juga sukses.
 
 - [x] Uji proyek 1.0.0 dan 1.1.0 dengan FPS serta ukuran kanvas berbeda.
 - [x] Uji penggunaan satu ID aset pada instance dan adegan berbeda.
 - [x] Uji determinisme iterasi frame dan hasil decode dua MP4.
-- [x] Tambahkan benchmark streaming 300 frame / 10 detik dan catatan alokasi Python.
-- [ ] Verifikasi hasil tes, metadata MP4, performa, dan artefak CI.
-- [ ] Audit kegagalan, pembersihan file sementara, dan batas memori native.
-- [ ] Dokumentasikan batas kemampuan setelah bukti CI diperiksa.
+- [x] Tambahkan dan jalankan benchmark streaming 300 frame / 10 detik.
+- [x] Verifikasi hasil tes, metadata MP4, performa, dan laporan CI.
+- [x] Audit jalur kegagalan encoder, perlindungan output lama, dan penghapusan berkas sementara.
+- [x] Dokumentasikan batas pengukuran memori Python dan memori native yang belum diukur.
 
-**Gerbang:** engine terbukti dapat digunakan ulang, bukan hanya menjalankan satu demo; seluruh tes dan benchmark Tahap 9 harus lulus di CI.
+**Bukti benchmark produksi 300 frame (CI main run #1058):** dua adegan, satu ID aset bersama, 320x180, 30 FPS, 300 frame, durasi FFprobe 10,0 detik, H.264. Waktu encoding 1,0833 detik; throughput 276,92 frame/detik; peak alokasi Python menurut `tracemalloc` 7.077.576 byte; ukuran MP4 6.693 byte. Angka performa berlaku untuk runner CI yang tercatat, bukan jaminan perangkat lain.
+
+**Audit kegagalan dan memori:** pengujian encoder memastikan output lama tidak berubah saat render gagal. Implementasi encoder menghapus berkas sementara dalam blok `finally`. `tracemalloc` hanya mengukur alokasi Python; laporan benchmark tidak mengukur seluruh RSS/memori native Skia, Pillow, atau proses FFmpeg. Karena itu belum ada klaim anggaran memori native atau batas RSS produksi.
+
+**Batas kemampuan:** validasi ini membuktikan kompatibilitas proyek 1.0.0/1.1.0 pada matriks uji, penggunaan ulang ID aset lintas adegan, determinisme frame dan ekspor, serta ekspor beban 300 frame. Ini bukan sertifikasi kualitas artistik aset produksi, bukan pengukuran memori native menyeluruh, dan bukan validasi audio. Cache dekode aset per iterasi frame didokumentasikan terpisah di [CACHE_DEKODE_ASET.md](CACHE_DEKODE_ASET.md).
+
+**Gerbang: TERPENUHI untuk ruang lingkup Tahap 9.** Tes dan benchmark 300 frame lulus di CI `main`; metadata MP4 diperiksa melalui FFprobe; laporan memori dibaca dengan batas pengukuran dinyatakan; jalur kegagalan dan cleanup ditinjau. Pengukuran RSS/native memory menyeluruh tetap menjadi keterbatasan terdokumentasi, bukan klaim yang sudah dipenuhi.
 
 ## Tahap 10 — Audio System (terpisah)
 
@@ -163,14 +169,12 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 **Gerbang:** audio dapat dipadukan ke MP4 tanpa mengubah sumber waktu visual dan tanpa mengganggu determinisme frame.
 
-
 ## Aturan perpindahan tahap
 
 - Setiap tahap harus memiliki bukti dan pengujian.
 - Jangan mengerjakan fitur tahap lanjut dengan mengorbankan kontrak tahap sebelumnya.
 - Jangan menambahkan sistem genre atau aplikasi produksi ke engine inti.
 - Perubahan urutan harus disertai alasan teknis dan pembaruan roadmap.
-
 
 ## Catatan audit main — 2026-11-29
 
@@ -179,3 +183,7 @@ Baseline teknis Character System stabil dan PR #1–#10 telah digabung. Validasi
 Benchmark CI mengukur jalur produksi `video2d.rendering.render_scene()` dengan backend Skia. Benchmark ini bukan perbandingan Pillow dan Skia. Pillow hanya menjadi format keluaran RGBA. Klaim perbandingan backend memerlukan dua implementasi independen dan workload setara.
 
 PR #16 Tahap 5 telah digabung ke `main`. CI main run `46216422667` pada commit merge `59987f39563dca4ff02c2ec0717ed6c09ef257c1` lulus untuk job `test` dan `benchmark`. Artefak demo motion awal/tengah/akhir serta laporan benchmark dari run tersebut telah diperiksa. Validasi Motion System juga dijalankan pada aset uji CC0 yang dipisahkan dari kode: tujuh SVG karakter/properti dengan sidecar anchor aktual, dimuat melalui AssetRegistry dan dirender oleh Skia pada frame 0, 15, dan 29. Artefak CI run `46217065044` diperiksa. Aset ini merupakan aset uji independen, bukan klaim kualitas aset produksi.
+
+PR #28 Tahap 9 telah digabung ke `main` pada commit `cad9cb5d777690614c563d9f1ec2e20486eb4d58`. CI main run `46227125945` (run #1058) lulus untuk job `test` dan `benchmark`. Log job benchmark mencatat ekspor 300 frame, 320x180, 30 FPS, H.264, 10,0 detik, throughput 276,92 frame/detik, dan peak alokasi Python 7.077.576 byte. Log job dan artefak benchmark renderer telah diperiksa.
+
+PR #29 cache dekode aset telah digabung pada commit `de9fec7905e7c52858fe8d4b3d292e24bbe631f1`; CI main run `46227016647` sukses. Cache hanya berlaku selama satu iterasi FrameSequence dan mengasumsikan file aset tidak berubah selama ekspor. Pengukuran RSS/native memory menyeluruh tetap belum dilakukan.
