@@ -12,6 +12,7 @@ from video2d.environment.model import (
     EnvironmentInstance,
     EnvironmentPlane,
     environment_scene_instances,
+    environment_world_surfaces,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "EnvironmentInstance",
     "EnvironmentPlane",
     "environment_scene_instances",
+    "environment_world_surfaces",
 ]
