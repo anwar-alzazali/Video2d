@@ -111,7 +111,7 @@ def test_frame_sequence_menolak_root_tidak_ada(tmp_path: Path):
 
 def test_encoder_menolak_ekstensi_bukan_mp4(tmp_path: Path):
     sequence = FrameSequence.from_project(_project(tmp_path), tmp_path)
-    with pytest.raises(VideoOutputError, match="\.mp4"):
+    with pytest.raises(VideoOutputError, match=r"\.mp4"):
         FFmpegEncoder().encode(sequence, tmp_path / "hasil.mov")
 
 
@@ -146,17 +146,22 @@ def test_ekspor_mp4_terintegrasi_memiliki_fps_durasi_dan_dimensi_benar(tmp_path:
     probe = subprocess.run(
         [
             "ffprobe", "-v", "error", "-select_streams", "v:0",
-            "-show_entries", "stream=width,height,r_frame_rate,nb_frames",
+            "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames:format=duration",
             "-of", "json", str(output),
         ],
         check=True,
         capture_output=True,
         text=True,
     )
-    stream = json.loads(probe.stdout)["streams"][0]
+    hasil_probe = json.loads(probe.stdout)
+    assert len(hasil_probe["streams"]) == 1
+    stream = hasil_probe["streams"][0]
+    assert stream["codec_type"] == "video"
+    assert stream["codec_name"] == "h264"
     assert (stream["width"], stream["height"]) == (16, 16)
     assert stream["r_frame_rate"] == "30/1"
     assert int(stream["nb_frames"]) == 5
+    assert float(hasil_probe["format"]["duration"]) == pytest.approx(5 / 30, abs=0.01)
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="FFmpeg diperlukan")
@@ -176,3 +181,16 @@ def test_kegagalan_render_tidak_merusak_output_sebelumnya(tmp_path: Path, monkey
     with pytest.raises(VideoOutputError, match="simulasi kegagalan render"):
         FFmpegEncoder(preset="ultrafast").encode(sequence, output, overwrite=True)
     assert output.read_bytes() == b"output-lama"
+
+
+
+@pytest.mark.parametrize("crf", [-1, 52, True, 18.0])
+def test_encoder_menolak_crf_invalid(crf):
+    with pytest.raises(VideoOutputError, match="CRF"):
+        FFmpegEncoder(crf=crf)
+
+
+@pytest.mark.parametrize("timeout", [0, -1, float("nan"), float("inf"), True])
+def test_encoder_menolak_timeout_invalid(timeout):
+    with pytest.raises(VideoOutputError, match="Batas waktu"):
+        FFmpegEncoder(timeout_seconds=timeout)
