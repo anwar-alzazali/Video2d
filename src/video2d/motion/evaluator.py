@@ -24,6 +24,18 @@ class MotionFrame:
     frame: int
     tracks: tuple[EvaluatedTrack, ...]
 
+    def has_replace(
+        self, target_instance: str, target_node: str | None, property: str
+    ) -> bool:
+        """Nyatakan apakah nilai properti memiliki pemilik replace."""
+        return any(
+            item.target_instance == target_instance
+            and item.target_node == target_node
+            and item.property == property
+            and item.blend == "replace"
+            for item in self.tracks
+        )
+
     def by_target(self) -> dict[tuple[str, str | None], dict[str, float]]:
         """Kumpulkan properti; konflik diselesaikan secara eksplisit dan stabil."""
         grouped: dict[tuple[str, str | None], dict[str, float]] = {}
