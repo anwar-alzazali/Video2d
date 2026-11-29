@@ -212,12 +212,21 @@ def render_scene(
     poses = character_poses or {}
     for instance in scene_model.ordered_instances():
         asset = registry.get(instance.asset_id)
+        node_values = (
+            node_motion_for_instance(motion_frame, instance.id)
+            if motion_frame is not None else {}
+        )
         if asset.type == "rig":
             _render_character(
                 canvas, registry, asset, instance.transform, poses.get(instance.id),
-                _pose_deltas(node_motion_for_instance(motion_frame, instance.id) if motion_frame else {}),
+                _pose_deltas(node_values),
             )
             continue
+        if node_values:
+            raise RenderError(
+                f"Target node gerakan hanya dapat digunakan pada instance rig: "
+                f"'{instance.id}'."
+            )
 
         visual = _load_asset(asset)
         transform = instance.transform
