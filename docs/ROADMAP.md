@@ -142,14 +142,17 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 ## Tahap 9 — Validasi produksi
 
-- Uji beberapa proyek dengan spesifikasi berbeda.
-- Uji penggunaan ulang aset.
-- Uji determinisme.
-- Uji performa dan memori.
-- Uji kegagalan dan pemulihan.
-- Dokumentasi batas kemampuan engine.
+**Status: BERJALAN.** Matriks pengujian dan benchmark beban 300 frame ditambahkan pada PR tahap ini. Lihat [TAHAP_9_VALIDASI_PRODUKSI.md](TAHAP_9_VALIDASI_PRODUKSI.md).
 
-**Gerbang:** engine terbukti dapat digunakan ulang, bukan hanya menjalankan satu demo.
+- [x] Uji proyek 1.0.0 dan 1.1.0 dengan FPS serta ukuran kanvas berbeda.
+- [x] Uji penggunaan satu ID aset pada instance dan adegan berbeda.
+- [x] Uji determinisme iterasi frame dan hasil decode dua MP4.
+- [x] Tambahkan benchmark streaming 300 frame / 10 detik dan catatan alokasi Python.
+- [ ] Verifikasi hasil tes, metadata MP4, performa, dan artefak CI.
+- [ ] Audit kegagalan, pembersihan file sementara, dan batas memori native.
+- [ ] Dokumentasikan batas kemampuan setelah bukti CI diperiksa.
+
+**Gerbang:** engine terbukti dapat digunakan ulang, bukan hanya menjalankan satu demo; seluruh tes dan benchmark Tahap 9 harus lulus di CI.
 
 ## Tahap 10 — Audio System (terpisah)
 
@@ -160,16 +163,6 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 **Gerbang:** audio dapat dipadukan ke MP4 tanpa mengubah sumber waktu visual dan tanpa mengganggu determinisme frame.
 
-## Tahap 9 — Validasi produksi
-
-- Uji beberapa proyek dengan spesifikasi berbeda.
-- Uji penggunaan ulang aset.
-- Uji determinisme.
-- Uji performa dan memori.
-- Uji kegagalan dan pemulihan.
-- Dokumentasi batas kemampuan engine.
-
-**Gerbang:** engine terbukti dapat digunakan ulang, bukan hanya menjalankan satu demo.
 
 ## Aturan perpindahan tahap
 
