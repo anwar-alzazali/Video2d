@@ -176,10 +176,11 @@ class AudioSystem:
                 raise AudioError(f"{location}.start_frame harus integer non-negatif.")
 
             decoded = self._decode(path)
+            decoded_duration = Decimal(len(decoded)) / Decimal(OUTPUT_SAMPLE_RATE)
+            if source_out > decoded_duration:
+                raise AudioError(f"{location}.source_out_seconds melewati durasi sumber.")
             trim_start = _seconds_to_samples(source_in, OUTPUT_SAMPLE_RATE)
             trim_end = _seconds_to_samples(source_out, OUTPUT_SAMPLE_RATE)
-            if trim_end > len(decoded):
-                raise AudioError(f"{location}.source_out_seconds melewati durasi sumber.")
             if trim_end <= trim_start:
                 raise AudioError(f"{location}: rentang sumber terlalu pendek setelah kuantisasi sampel.")
             start_sample = timeline.frame_to_sample(start_frame, OUTPUT_SAMPLE_RATE)
@@ -205,7 +206,7 @@ class AudioSystem:
                     raise AudioError(f"{marker_location}.kind wajib diisi.")
                 marker_ids.add(marker_id)
                 marker_time = _decimal(marker.get("source_time_seconds"), f"{marker_location}.source_time_seconds")
-                if marker_time < 0 or _seconds_to_samples(marker_time, OUTPUT_SAMPLE_RATE) > len(decoded):
+                if marker_time < 0 or marker_time > decoded_duration:
                     raise AudioError(f"{marker_location}.source_time_seconds di luar durasi sumber.")
                 if source_in <= marker_time < source_out:
                     relative = marker_time - source_in
