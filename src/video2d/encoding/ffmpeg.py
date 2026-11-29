@@ -131,7 +131,10 @@ class FFmpegEncoder:
                         sent += 1
                     process.stdin.close()
                 except Exception:
-                    process.stdin.close()
+                    try:
+                        process.stdin.close()
+                    except OSError:
+                        pass
                     raise
 
                 try:
