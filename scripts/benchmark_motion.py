@@ -75,10 +75,10 @@ def main():
 
     results = [
         ukur("satu-track", lambda: evaluator_one.evaluate(45)),
-        ukur("200-track", lambda: evaluator_many.evaluate(45)),
+        ukur("200-track-plus-komposisi", lambda: evaluator_many.evaluate(45).by_target()),
         ukur("200-node-rig", lambda: rig.evaluate(node_transforms=node_overrides)),
-        ukur("100-instance-track", lambda: evaluator_hundred.evaluate(75), 250),
-        ukur("frame-sama-berulang", lambda: evaluator_one.evaluate(45), 1000),
+        ukur("100-instance-plus-komposisi", lambda: evaluator_hundred.evaluate(75).by_target(), 250),
+        ukur("frame-sama-berulang", lambda: evaluator_one.evaluate(45).by_target(), 1000),
     ]
     output = Path("benchmark-output")
     output.mkdir(parents=True, exist_ok=True)
