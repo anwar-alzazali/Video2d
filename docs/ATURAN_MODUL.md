@@ -17,7 +17,7 @@ Setiap kemampuan memiliki satu modul pemilik. Modul lain menggunakan antarmuka p
 | effects | Evaluasi parameter efek visual | Sinkronisasi seluruh proyek |
 | timeline | Waktu global/lokal dan urutan adegan | Menggambar objek |
 | rendering | Mengubah keadaan adegan menjadi frame | Keputusan cerita |
-| encoding | Mengemas frame menjadi video | Mengatur pose atau kamera |
+| encoding | Mengurutkan frame proyek dan mengemas frame jadi video | Menggambar adegan, mengatur pose, atau mengevaluasi gerakan |
 
 ## 2. Aturan penambahan fitur
 
@@ -31,7 +31,7 @@ Sebelum menambahkan fitur:
 
 Jangan membuat modul baru hanya untuk membungkus satu fungsi tanpa alasan arsitektural.
 
-## 3. Pemisahan data dan instance
+## 3. Kontrak Video Output\n\n- `video2d.encoding.FrameSequence` adalah pemilik urutan frame proyek; ia memakai `video2d.timeline` dan `video2d.rendering.render_scene`, bukan menyalin evaluator Motion.\n- `video2d.encoding.FFmpegEncoder` hanya menerima frame RGBA beserta metadata FPS/dimensi; ia tidak boleh mengimpor Scene, AssetRegistry, Character, Motion, atau modul renderer.\n- Encoder mengalirkan frame satu per satu, memeriksa jumlah/urutan/dimensi, dan menulis output sementara sebelum mengganti berkas tujuan.\n- Audio/mixing tidak termasuk kontrak Video Output Tahap 8.\n\n## 4. Pemisahan data dan instance
 
 - Definisi aset disimpan terpisah dari instance aset di adegan.
 - Definisi rig karakter terpisah dari instance karakter.
@@ -39,7 +39,7 @@ Jangan membuat modul baru hanya untuk membungkus satu fungsi tanpa alasan arsite
 - Keadaan hasil evaluasi tidak boleh merusak definisi sumber.
 - Cache tidak boleh menjadi sumber kebenaran.
 
-## 4. Kontrak antarmodul
+## 5. Kontrak antarmodul
 
 Setiap antarmuka harus menjelaskan:
 - data masuk;
@@ -52,7 +52,7 @@ Setiap antarmuka harus menjelaskan:
 
 Gunakan tipe data dan model yang eksplisit. Hindari dictionary bebas yang menyebarkan asumsi antarbagian.
 
-## 5. Larangan tumpang tindih
+## 6. Larangan tumpang tindih
 
 - Jangan menghitung gerakan di renderer.
 - Jangan menghitung ulang gerakan yang sudah menjadi tanggung jawab Motion System.
