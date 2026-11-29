@@ -81,6 +81,13 @@ def validate_project(
     if finite_errors:
         return sorted(finite_errors)
 
+    if isinstance(project, dict) and project.get("version") == "1.0.0":
+        for scene_index, scene in enumerate(project.get("scenes", [])):
+            if isinstance(scene, dict) and "motions" in scene:
+                return [
+                    f"$.scenes[{scene_index}].motions: gerakan memerlukan kontrak 1.1.0"
+                ]
+
     validator = Draft202012Validator(load_schema(schema_path))
     errors = [
         f"{_format_path(error.absolute_path)}: {error.message}"
