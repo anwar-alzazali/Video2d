@@ -51,7 +51,7 @@ def test_fixture_tokoh_laki_memuat_rig_dan_render_skia(tmp_path):
         "duration_frames": 1,
         "instances": [
             {"id": "latar-01", "asset": "latar", "layer": 0,
-             "transform": {"x": 0, "y": 0}},
+             "transform": {"x": 270, "y": 480}},
             {"id": "tokoh-utama", "asset": "tokoh-laki", "layer": 1,
              "transform": {"x": 270, "y": 240}},
         ],
@@ -72,11 +72,14 @@ def test_fixture_tokoh_laki_memuat_rig_dan_render_skia(tmp_path):
         {"project": project["project"], "assets": [project["assets"][0]]},
         {"id": "latar-saja", "duration_frames": 1, "instances": [
             {"id": "latar-01", "asset": "latar", "layer": 0,
-             "transform": {"x": 0, "y": 0}},
+             "transform": {"x": 270, "y": 480}},
         ]},
         root,
     )
     assert frame.tobytes() != latar.tobytes()
+    # Keempat sudut harus memakai latar penuh, bukan setengah kanvas yang terpotong.
+    for titik in ((10, 10), (530, 10), (10, 950), (530, 950)):
+        assert frame.getpixel(titik) == latar.getpixel(titik)
 
     lokasi = os.environ.get("VIDEO2D_TOKOH_FIXTURE_OUTPUT")
     if lokasi:
