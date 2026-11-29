@@ -105,18 +105,33 @@ Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi p
 
 **Gerbang:** terpenuhi untuk ruang lingkup Tahap 6: Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D telah digabung ke `main`; CI `test` dan `benchmark` pada head Tahap 6B lulus. Pemeriksaan kualitas seni dan validasi aset produksi tetap menjadi pekerjaan Tahap 8.
 
-## Tahap 7 — Timeline dan Video Output
+## Tahap 7 — Timeline System
 
-- Timeline multiadegan.
-- Penentuan durasi dan frame.
-- Transisi.
+**Status: IMPLEMENTASI AWAL DI CABANG `tahap-7-timeline`; belum dinyatakan selesai sampai gerbang CI dan integrasi terpenuhi.**
+
+Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi sumber waktu global/lokal, tanpa mengambil alih evaluator Motion, Camera, Environment, Effects, Particles, atau renderer.
+
+- [x] Model rentang proyek dan adegan dari urutan Scene yang sudah ada, tanpa mengubah JSON Schema 1.0.0/1.1.0.
+- [x] Konversi frame/detik eksak dengan aturan pembulatan tunggal.
+- [x] Pemetaan frame absolut proyek ke frame lokal adegan dan sebaliknya.
+- [x] Rentang adegan setengah terbuka serta validasi batas.
+- [x] Metadata transisi dasar dengan validasi adegan bertetangga dan rentang frame.
+- [ ] Integrasi kontrak frame Timeline dengan Motion dan Particle pada jalur render.
+- [ ] Uji determinisme frame acak, kompatibilitas proyek lama, dan benchmark pencarian frame.
+- [ ] Audit kode, CI, dan sinkronisasi dokumentasi pada hasil final.
+
+**Gerbang:** setiap frame proyek dapat dipetakan langsung ke satu adegan dan frame lokal yang benar; evaluasi frame tidak bergantung pada urutan permintaan; tidak ada mutasi Scene atau state lintas frame; seluruh tes dan benchmark lulus.
+
+## Tahap 8 — Video Output (terpisah dari Timeline)
+
 - Pipeline frame sequence.
-- Integrasi encoder video.
-- Sinkronisasi audio sebagai kemampuan terpisah.
+- Integrasi encoder video dan pemilihan teknologi melalui uji nyata.
+- Audio dan sinkronisasi audio sebagai kemampuan terpisah.
+- Penanganan kegagalan, resource, dan output berkas.
 
-**Gerbang:** proyek multiadegan menghasilkan video dengan durasi dan frame rate yang sesuai spesifikasi.
+**Gerbang:** proyek yang telah memiliki Timeline dapat diekspor menjadi video dengan durasi dan frame rate yang sesuai spesifikasi. Tahap ini tidak menjadi prasyarat untuk menyelesaikan kontrak Timeline.
 
-## Tahap 8 — Validasi produksi
+## Tahap 9 — Validasi produksi
 
 - Uji beberapa proyek dengan spesifikasi berbeda.
 - Uji penggunaan ulang aset.
