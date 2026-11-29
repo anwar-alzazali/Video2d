@@ -1,4 +1,4 @@
-"""Model lingkungan statis yang terpisah dari definisi aset dan Scene."""
+"""Model lingkungan statis dan parameter kedalaman tampilan."""
 
 from __future__ import annotations
 
@@ -32,12 +32,13 @@ def _finite(value: Any, label: str) -> float:
 
 @dataclass(frozen=True, slots=True)
 class EnvironmentPlane:
-    """Satu bidang lingkungan yang menunjuk aset melalui ID AssetRegistry."""
+    """Bidang lingkungan; depth_factor 0 diam terhadap translasi kamera, 1 ikut penuh."""
 
     id: str
     asset_id: str
     layer: int
     transform: Transform
+    depth_factor: float = 1.0
 
     @classmethod
     def from_dict(cls, values: dict[str, Any]) -> "EnvironmentPlane":
@@ -47,11 +48,13 @@ class EnvironmentPlane:
             layer = values["layer"]
             if isinstance(layer, bool) or not isinstance(layer, int):
                 raise EnvironmentError("Layer bidang lingkungan harus berupa integer.")
+            depth_factor = _finite(values.get("depth_factor", 1.0), "Faktor kedalaman bidang")
+            if not 0 <= depth_factor <= 1:
+                raise EnvironmentError("Faktor kedalaman bidang harus berada pada rentang 0 sampai 1.")
             return cls(
-                id=plane_id,
-                asset_id=asset_id,
-                layer=layer,
+                id=plane_id, asset_id=asset_id, layer=layer,
                 transform=Transform.from_dict(values.get("transform")),
+                depth_factor=depth_factor,
             )
         except KeyError as error:
             raise EnvironmentError(f"Properti bidang lingkungan tidak ditemukan: {error}") from error
@@ -136,18 +139,13 @@ def environment_scene_instances(
             )
         transform = plane.transform
         result.append(SceneInstance(
-            id=f"{instance.id}.{plane.id}",
-            asset_id=plane.asset_id,
-            layer=plane.layer,
+            id=f"{instance.id}.{plane.id}", asset_id=plane.asset_id, layer=plane.layer,
             transform=Transform(
-                x=transform.x + instance.x,
-                y=transform.y + instance.y,
-                scale_x=transform.scale_x,
-                scale_y=transform.scale_y,
+                x=transform.x + instance.x, y=transform.y + instance.y,
+                scale_x=transform.scale_x, scale_y=transform.scale_y,
                 rotation_deg=transform.rotation_deg,
                 opacity=transform.opacity * instance.opacity,
-                anchor_x=transform.anchor_x,
-                anchor_y=transform.anchor_y,
+                anchor_x=transform.anchor_x, anchor_y=transform.anchor_y,
             ),
         ))
     return tuple(result)
