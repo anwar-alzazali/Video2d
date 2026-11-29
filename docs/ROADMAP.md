@@ -96,14 +96,14 @@ Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi p
 
 ## Tahap 6 — Environment dan Effects
 
-**Status: 6A SELESAI DAN TERVERIFIKASI DI MAIN.** PR #18 digabung pada commit `8895ba429960107b38006a23e984c409c3961254`; CI PR run `46217959663` dan CI main run `46218174859` lulus untuk `test` dan `benchmark`. 6C selesai dan terverifikasi di main melalui PR #19 (commit merge `9a3d5f964d5c2abb644d46c3094ce840a1f8a9f5`; CI PR run `46218550735` dan CI main run `46218664825` lulus untuk `test` dan `benchmark`; artefak bayangan/mask diperiksa). 6D selesai dan terverifikasi di `main` melalui PR #20 (commit merge `0bd638cbb0a0950c1d6f6322ef3a3eb34e946ff7`; CI PR run `46218873837` dan CI main run `46218975230` lulus untuk `test` dan `benchmark`; artefak partikel frame 0, 15, 30, 45, dan 59 telah diperiksa). 6B masih menunggu kontrak Camera System; pekerjaan kontrak dimulai pada cabang `tahap-6b-camera-contract`. Lihat `docs/TAHAP_6_ENVIRONMENT_EFFECTS.md` untuk batas lingkup, dependensi, kontrak, dan gerbang penerimaan tiap bagian.
+**Status: SELESAI DAN TERVERIFIKASI DI MAIN.** 6A melalui PR #18 (merge `8895ba429960107b38006a23e984c409c3961254`; CI PR `46217959663`, CI main `46218174859` sukses). 6C melalui PR #19 (merge `9a3d5f964d5c2abb644d46c3094ce840a1f8a9f5`; CI PR `46218550735`, CI main `46218664825` sukses; artefak bayangan/mask diperiksa). 6D melalui PR #20 (merge `0bd638cbb0a0950c1d6f6322ef3a3eb34e946ff7`; CI PR `46218873837`, CI main `46218975230` sukses; artefak partikel frame 0, 15, 30, 45, dan 59 diperiksa). 6B melalui PR #22 (merge `c149612caabca3395e70a831c1da55b6b3c7c3ff`; CI PR `46220093714` dan CI main `46220658841` sukses untuk `test` dan `benchmark`). Uji 6B memverifikasi faktor kedalaman, translasi kamera, batas nilai, dan tidak adanya mutasi Transform dunia. Belum ada klaim inspeksi artefak visual khusus parallax. Lihat `docs/TAHAP_6_ENVIRONMENT_EFFECTS.md` untuk kontrak dan batas kemampuan.
 
 - [x] 6A — Environment System: bidang dan kedalaman statis.
-- [ ] 6B — Kedalaman tampilan dan parallax (menunggu kontrak Camera System).
+- [x] 6B — Kedalaman tampilan dan parallax berbasis Camera.
 - [x] 6C — Effects System: bayangan dan mask.
 - [x] 6D — Effects System: partikel deterministik.
 
-**Gerbang:** beberapa lingkungan dapat dirakit dari aset dan parameter tanpa mengubah core; efek dievaluasi deterministik dan dirender melalui Skia.
+**Gerbang:** terpenuhi untuk ruang lingkup Tahap 6: Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D telah digabung ke `main`; CI `test` dan `benchmark` pada head Tahap 6B lulus. Pemeriksaan kualitas seni dan validasi aset produksi tetap menjadi pekerjaan Tahap 8.
 
 ## Tahap 7 — Timeline dan Video Output
 
