@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import isfinite
+import re
 from typing import Any
 
 
@@ -50,6 +51,8 @@ class ShadowEffect:
         )
         if result.opacity > 1:
             raise EffectsError("Opacity bayangan harus berada pada rentang 0 sampai 1.")
+        if re.fullmatch(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?", result.color) is None:
+            raise EffectsError("Warna bayangan harus berupa HEX #RRGGBB atau #RRGGBBAA.")
         return result
 
 
@@ -64,7 +67,7 @@ class MaskEffect:
     def from_dict(cls, values: dict[str, Any]) -> "MaskEffect":
         asset_id = _teks(values.get("asset"), "ID aset mask")
         mode = values.get("mode", "alpha")
-        if mode not in {"alpha", "inverse_alpha"}:
+        if not isinstance(mode, str) or mode not in {"alpha", "inverse_alpha"}:
             raise EffectsError(
                 "Mode mask harus alpha atau inverse_alpha."
             )
