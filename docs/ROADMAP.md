@@ -103,7 +103,7 @@ Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi p
 - [x] 6C — Effects System: bayangan dan mask.
 - [x] 6D — Effects System: partikel deterministik.
 
-**Gerbang:** terpenuhi untuk ruang lingkup Tahap 6: Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D telah digabung ke `main`; CI `test` dan `benchmark` pada head Tahap 6B lulus. Pemeriksaan kualitas seni dan validasi aset produksi tetap menjadi pekerjaan Tahap 8.
+**Gerbang:** terpenuhi untuk ruang lingkup Tahap 6: Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D telah digabung ke `main`; CI `test` dan `benchmark` pada head Tahap 6B lulus. Pemeriksaan kualitas seni dan validasi aset produksi tetap menjadi pekerjaan Tahap 9.
 
 ## Tahap 7 — Timeline System
 
@@ -111,7 +111,7 @@ Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi p
 
 Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi sumber waktu global/lokal, tanpa mengambil alih evaluator Motion, Camera, Environment, Effects, Particles, atau renderer.
 
-- [x] Model rentang proyek dan adegan dari urutan Scene yang sudah ada, tanpa mengubah JSON Schema 1.0.0/1.1.0.
+- [x] Model identitas runtime proyek, rentang proyek, dan rentang adegan dari urutan Scene yang sudah ada, tanpa mengubah JSON Schema 1.0.0/1.1.0.
 - [x] Konversi frame/detik eksak dengan aturan pembulatan tunggal.
 - [x] Pemetaan frame absolut proyek ke frame lokal adegan dan sebaliknya.
 - [x] Rentang adegan setengah terbuka serta validasi batas.
