@@ -139,11 +139,11 @@ Aturan pemakaian:
 
 Dengan demikian, dua kelas error memiliki cakupan berbeda dan bukan duplikasi semantik. Pemanggil baru sebaiknya menggunakan API universal; API adapter karakter dipertahankan untuk kompatibilitas.
 
-## 12. Kontrak Python publik Rig, Anchor, dan IK
+## 13. Kontrak Python publik Rig, Anchor, dan IK
 
 Bagian ini mendokumentasikan API Python yang tersedia untuk membangun dan mengevaluasi rig karakter, menghubungkan titik kontak, serta menghitung solusi inverse kinematics. Bagian ini **bukan perluasan JSON Schema proyek versi 1.0.0**. Format rig eksternal sebagai jenis aset `rig` tetap ditunda sebagaimana bagian 6 dan 10; `CharacterDefinition.from_dict` adalah parser model Python yang digunakan langsung oleh implementasi saat ini, bukan janji bahwa berkas rig sudah menjadi bagian skema proyek.
 
-### 12.1 Model dan evaluasi rig
+### 13.1 Model dan evaluasi rig
 
 API publik dari `video2d.characters`:
 
@@ -157,7 +157,7 @@ Root wajib ada dan tidak memiliki parent; setiap node lain harus terhubung ke ro
 
 Matriks affine memakai tuple `(a, b, c, d, tx, ty)`, dengan pemetaan titik `x' = a*x + c*y + tx`, `y' = b*x + d*y + ty`. Transformasi lokal memetakan pivot node ke posisi `x/y` dalam ruang parent. Evaluasi mengomposisikan matriks parent dengan matriks lokal; rotasi node dan pose dinyatakan dalam derajat. Urutan hasil evaluasi ditentukan oleh kedalaman, `draw_order`, lalu urutan deklarasi.
 
-### 12.2 Universal Anchor
+### 13.2 Universal Anchor
 
 Pemilik tunggal API inti adalah `video2d.titik_kait`; nama-nama berikut juga diekspor melalui `video2d.characters`:
 
@@ -174,7 +174,7 @@ Pemilik tunggal API inti adalah `video2d.titik_kait`; nama-nama berikut juga die
 
 Definisi anchor harus memiliki ID tidak kosong, angka finite, radius non-negatif, kapasitas minimal satu bila dibatasi, serta tags/compatibility tidak kosong dan tidak duplikat. Kegagalan kontrak inti menghasilkan `UniversalAnchorError`. Adapter kompatibilitas karakter dan batas error-nya dijelaskan pada bagian 11.
 
-### 12.3 Inverse kinematics dua ruas
+### 13.3 Inverse kinematics dua ruas
 
 API publik dari `video2d.characters`:
 
