@@ -9,7 +9,7 @@ Koordinat piksel lokal, (0,0) kiri-atas.
 | Aset | Ukuran | Titik niat desain |
 |---|---|---|
 | badan | 80x120 | leher (40,14); bahu (40,14)*; pinggul (40,104) |
-| kepala | 64x72 | leher/dasar (32,64) |
+| kepala | 64x72 | dasar leher y=70; tengah leher y=64 |
 | lengan-atas | 24x70 | bahu (12,12); siku (12,58) |
 | lengan-bawah | 22x70 | siku (11,11); tangan (11,60) |
 | paha | 28x90 | pinggul (14,14); lutut (14,76) |
