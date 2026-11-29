@@ -29,16 +29,3 @@ Tanggal: 2026-11-29
 ## Status validasi
 
 PR #24 telah digabung ke `main` pada commit `c7b2677550dd56ff73cf7b723a9cd654c363e507`. CI PR run `46223388743` lulus untuk job `test` dan `benchmark`. Benchmark 50.000 pencarian frame acak pada 1.000 adegan/120.000 frame menghasilkan rata-rata 2,46 mikrodetik per pencarian pada runner CI.
-
-
-## Awal Tahap 8 — Video Output
-
-- Audit main: belum ada modul encoding atau perintah ekspor MP4.
-- Renderer produksi `render_scene` menghasilkan frame RGBA Pillow melalui Skia.
-- Timeline proyek sudah menyediakan pemetaan frame absolut ke frame lokal.
-- Kontrak JSON 1.0.0/1.1.0 tidak memiliki properti audio; tidak diubah pada tahap ini.
-- Dibuat modul `video2d.encoding`: FrameSequence lazy dan FFmpegEncoder streaming.
-- FFmpeg dipilih sebagai kandidat encoder eksternal karena sudah ditetapkan sebagai kandidat di arsitektur; keputusan harus didukung benchmark CI.
-- Encoder menggunakan stdin raw RGBA, libx264, MP4, tanpa audio, dan output sementara atomik.
-- Ditambahkan CLI `video2d-export`, tes frame sequence, tes FFmpeg/FFprobe, dan benchmark 60 frame.
-- Status tes/benchmark Tahap 8: menunggu hasil GitHub Actions; belum dinyatakan lulus.
