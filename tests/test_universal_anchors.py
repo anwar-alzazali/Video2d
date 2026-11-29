@@ -549,3 +549,23 @@ def test_multi_node_rig_anchors_use_each_nodes_own_evaluated_world_matrix():
     # Arm inherits torso translation plus its own local offset and anchor (6,2).
     assert (palm.x, palm.y) == pytest.approx((192, 131))
     assert assets["hero:torso"].world_matrix != assets["hero:arm"].world_matrix
+
+def test_legacy_character_anchor_adapter_uses_its_own_error_boundary():
+    from video2d.characters.anchors import AnchorError, resolve_body_anchors
+
+    definition = CharacterDefinition.from_dict({
+        "id": "tokoh-error-adapter",
+        "root_node": "badan",
+        "nodes": [{
+            "id": "badan",
+            "geometry": {
+                "width": 20,
+                "height": 20,
+                "anchors": {"telapak": {"x": 8, "y": 12}},
+            },
+        }],
+    })
+    rig = CharacterRig(definition)
+
+    with pytest.raises(AnchorError, match="tidak ditemukan"):
+        resolve_body_anchors(rig, {"tangan": ("badan", "hilang")})
