@@ -9,7 +9,7 @@
     },
     "pivot": {
       "x": 32,
-      "y": 64
+      "y": 70
     }
   },
   "anchors": [
@@ -17,7 +17,7 @@
       "id": "pangkal-leher",
       "position": {
         "x": 32,
-        "y": 64
+        "y": 70
       },
       "tags": [
         "anatomi"
