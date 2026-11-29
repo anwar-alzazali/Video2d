@@ -96,18 +96,39 @@ def validate_project(
                 f"$.scenes[{scene_index}].motions: gerakan memerlukan kontrak 1.1.0"
             )
         parsed_motions = []
-        known_instances = {item["id"] for item in scene["instances"]}
+        known_instances = {item["id"]: item for item in scene["instances"]}
+        asset_types = {item["id"]: item["type"] for item in project["assets"]}
         for motion_index, motion_data in enumerate(motions):
             try:
                 motion = Motion.from_dict(motion_data)
                 parsed_motions.append(motion)
+                if motion.duration_frames > scene["duration_frames"]:
+                    errors.append(
+                        f"$.scenes[{scene_index}].motions[{motion_index}].duration_frames: "
+                        "durasi gerakan melebihi durasi adegan"
+                    )
                 for track_index, track in enumerate(motion.tracks):
-                    if track.target_instance not in known_instances:
+                    instance = known_instances.get(track.target_instance)
+                    if instance is None:
                         errors.append(
                             f"$.scenes[{scene_index}].motions[{motion_index}]"
                             f".tracks[{track_index}].target_instance: "
                             f"instance '{track.target_instance}' tidak ditemukan"
                         )
+                        continue
+                    if track.target_node is not None:
+                        if asset_types.get(instance["asset"]) != "rig":
+                            errors.append(
+                                f"$.scenes[{scene_index}].motions[{motion_index}]"
+                                f".tracks[{track_index}].target_node: "
+                                "target_node hanya didukung pada instance aset rig"
+                            )
+                        if track.property == "opacity":
+                            errors.append(
+                                f"$.scenes[{scene_index}].motions[{motion_index}]"
+                                f".tracks[{track_index}].property: "
+                                "opacity node rig belum didukung"
+                            )
             except MotionError as error:
                 errors.append(
                     f"$.scenes[{scene_index}].motions[{motion_index}]: {error}"
