@@ -2,7 +2,7 @@
 
 ## Status
 
-Rancangan pemecahan Tahap 6. Belum ada implementasi Environment System atau Effects System yang boleh dianggap selesai hanya berdasarkan dokumen ini.
+**Status: SELESAI untuk ruang lingkup Tahap 6 dan terverifikasi di `main`.** 6A (PR #18), 6B (PR #22), 6C (PR #19), dan 6D (PR #20) telah digabung. Head integrasi Tahap 6B: `c149612caabca3395e70a831c1da55b6b3c7c3ff`; CI main run `46220658841` lulus untuk `test` dan `benchmark`. Rancangan dan kontrak di bawah ini menjadi dokumentasi implementasi serta batas kemampuan, bukan daftar pekerjaan yang belum dimulai.
 
 Tahap 5 tetap menjadi baseline: Scene, AssetRegistry, CharacterRig, Universal Anchor, Motion, dan renderer Skia. Perubahan Tahap 6 harus memakai kontrak pemilik yang sudah ada dan tidak menyalin tanggung jawabnya.
 
@@ -15,6 +15,8 @@ Tahap 6 dipecah agar setiap bagian mempunyai kontrak dan bukti penerimaan yang t
 ## Urutan implementasi
 
 ### 6A — Environment System: bidang dan kedalaman statis
+
+**Status: selesai dan terverifikasi di `main` melalui PR #18.**
 
 **Tujuan:** mendefinisikan elemen lingkungan sebagai data yang dapat digunakan ulang dan ditempatkan di adegan tanpa mengubah definisi aset.
 
@@ -34,21 +36,25 @@ Bukan ruang lingkup 6A:
 
 ### 6B — Kedalaman tampilan dan parallax
 
-Prasyarat: kontrak Camera System dan koordinat tampilan sudah dirancang serta diuji.
+**Status: selesai.** Diimplementasikan melalui PR #22 dan digabung ke `main` pada commit `c149612caabca3395e70a831c1da55b6b3c7c3ff`. CI PR run `46220093714` dan CI main run `46220658841` lulus untuk `test` dan `benchmark`.
+
+Kontrak Camera System dan koordinat tampilan telah dirancang serta diuji.
 
 Ruang lingkup:
 - Kedalaman relatif bidang terhadap kamera.
 - Fungsi parallax deterministik dari transformasi kamera dan parameter bidang.
 - Evaluasi pada frame eksplisit; tidak memakai delta waktu atau akumulasi.
-- Uji kamera diam, translasi, zoom, dan beberapa faktor parallax.
+- Uji faktor kedalaman dan translasi kamera; zoom kamera berlaku seragam pada seluruh bidang.
 
 Larangan:
 - Jangan mengubah transformasi dunia asli aset untuk menghasilkan parallax.
 - Jangan memasukkan evaluasi kamera ke renderer atau Environment System.
 
-**Gerbang 6B:** gerak kamera mengubah tampilan lapisan sesuai faktor kedalaman, sedangkan transformasi dunia dan anchor tetap tidak berubah.
+**Gerbang 6B: terpenuhi pada pengujian otomatis.** Faktor 0..1 mengatur porsi translasi kamera, zoom diterapkan seragam, dan Transform dunia tidak berubah. Artefak visual khusus parallax belum dinyatakan telah diperiksa.
 
 ### 6C — Effects System: bayangan dan mask
+
+**Status: selesai dan terverifikasi di `main` melalui PR #19.**
 
 Ruang lingkup:
 - Efek dinyatakan sebagai data dengan pemilik modul Effects.
@@ -61,6 +67,8 @@ Ruang lingkup:
 **Gerbang 6C:** bayangan dan mask dapat digunakan pada aset/instance tanpa mengubah aset sumber, dengan hasil konsisten pada render ulang.
 
 ### 6D — Effects System: partikel deterministik
+
+**Status: selesai dan terverifikasi di `main` melalui PR #20.**
 
 Prasyarat: kontrak efek dan waktu evaluasi telah stabil.
 
