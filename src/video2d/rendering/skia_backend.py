@@ -22,6 +22,7 @@ from video2d.effects import (
     EffectsDefinition, EffectsInstance, EffectsError, validate_effects,
 )
 from video2d.particles import ParticleEmitter, ParticleError
+from video2d.camera import Camera
 from video2d.motion import Motion, MotionEvaluator, apply_motion_to_scene, node_motion_for_instance
 
 
@@ -191,6 +192,7 @@ def render_scene(
     effects: tuple[tuple[EffectsDefinition, EffectsInstance], ...] = (),
     particle_emitters: tuple[ParticleEmitter, ...] = (),
     particle_frame: int | None = None,
+    camera: Camera | None = None,
 ) -> Image.Image:
     """Render satu adegan dengan Skia, lalu kembalikan frame RGBA Pillow.
 
@@ -203,6 +205,8 @@ def render_scene(
     canvas = surface.getCanvas()
     background = project["project"].get("background")
     canvas.clear(_warna(background) if background else skia.ColorSetARGB(0, 0, 0, 0))
+    if camera is not None:
+        canvas.concat(_matriks(camera.matrix(width, height)))
 
     try:
         registry = AssetRegistry.from_project(project, project_root)
