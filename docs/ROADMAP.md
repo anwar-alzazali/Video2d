@@ -124,7 +124,7 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 ## Tahap 8 — Video Output
 
-**Status: IMPLEMENTASI DI CABANG `tahap-8-video-output`; menunggu validasi CI dan audit integrasi.**
+**Status: SELESAI DAN TERGABUNG DI MAIN melalui PR #26 pada commit `70eea72cac82e95b6cdc4cd57d77fb8b7598c2d5`.** CI PR run `46224159575` lulus: 260 pengujian dan job benchmark.
 
 - [x] FrameSequence membaca spesifikasi tervalidasi, membangun Timeline, dan menghasilkan frame satu per satu.
 - [x] Setiap frame proyek dipetakan ke adegan/frame lokal; Motion menerima frame lokal.
@@ -133,12 +133,12 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 - [x] CLI ekspor `video2d-export` dengan opsi executable, preset, CRF, dan overwrite.
 - [x] Uji integrasi FFmpeg/FFprobe dan metadata dasar video.
 - [x] Benchmark prototipe encoding pada 60 frame dengan pengukuran durasi, throughput, ukuran, dan hash keluaran.
-- [ ] Audit hasil tes, benchmark, dan artefak video CI.
-- [ ] Sinkronisasi dokumentasi final, merge, dan verifikasi main.
+- [x] Audit hasil tes, benchmark, metadata FFprobe, dan artefak MP4 CI.
+- [x] Sinkronisasi dokumentasi final dan merge PR #26 ke `main`.
 
 **Batas:** audio, mixing, subtitle, efek transisi visual, dan ekspor multi-track tidak termasuk. Tidak ada properti JSON baru; proyek 1.0.0/1.1.0 tetap kompatibel.
 
-**Gerbang:** seluruh frame proyek di-render berurutan dengan frame lokal yang tepat; MP4 hasil FFmpeg memiliki dimensi, FPS, jumlah frame, dan durasi sesuai Timeline; kegagalan render/encode tidak merusak output lama; CI test dan benchmark lulus.
+**Gerbang: TERPENUHI.** 260 tes lulus; FFprobe memverifikasi H.264, 320x180, 30 FPS, 60 frame, durasi 2 detik, tanpa audio. Uji kegagalan menjaga output lama. Benchmark fixture 60 frame menghasilkan 249,74 frame/detik pada runner CI; artefak MP4 diunduh dan diperiksa.
 
 ## Tahap 9 — Validasi produksi
 
