@@ -167,8 +167,10 @@ def test_kegagalan_render_tidak_merusak_output_sebelumnya(tmp_path: Path, monkey
     iterasi_asli = FrameSequence.iter_frames
 
     def iterasi_gagal(self):
-        yield from iterasi_asli(self)
-        raise RuntimeError("simulasi kegagalan render")
+        for index, rendered in enumerate(iterasi_asli(self)):
+            yield rendered
+            if index == 0:
+                raise RuntimeError("simulasi kegagalan render")
 
     monkeypatch.setattr(FrameSequence, "iter_frames", iterasi_gagal)
     with pytest.raises(VideoOutputError, match="simulasi kegagalan render"):
