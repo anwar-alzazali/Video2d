@@ -9,6 +9,7 @@ from PIL import Image
 
 from video2d.assets import AssetRegistry, anchor_asset_for_instance
 from video2d.characters import CharacterDefinition, CharacterRig, PoseTransform
+from video2d.characters.anchors import anchor_assets_for_scene_instance
 from video2d.motion import (
     Motion, MotionEvaluator, apply_motion_to_scene, node_motion_for_instance,
 )
@@ -71,6 +72,15 @@ def main() -> None:
             registry.get("bangku"), bench_instance
         )
         bench_anchor = resolve_anchor(bench_anchor_asset, "permukaan-duduk")
+        character_anchor_assets = anchor_assets_for_scene_instance(
+            rig,
+            character_instance,
+            pose_id=pose,
+            node_transforms=node_transforms,
+        )
+        character_hip = resolve_anchor(
+            character_anchor_assets["karakter-utama:badan"], "panggul"
+        )
 
         image = render_scene(
             project,
@@ -103,6 +113,10 @@ def main() -> None:
                 "scale_x": bench_instance.transform.scale_x,
                 "scale_y": bench_instance.transform.scale_y,
                 "opacity": bench_instance.transform.opacity,
+            },
+            "character_hip_anchor_world": {
+                "x": character_hip.x, "y": character_hip.y,
+                "orientation_deg": character_hip.orientation_deg,
             },
             "bench_anchor_world": {
                 "x": bench_anchor.x, "y": bench_anchor.y,
