@@ -116,8 +116,8 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 - [x] Pemetaan frame absolut proyek ke frame lokal adegan dan sebaliknya.
 - [x] Rentang adegan setengah terbuka serta validasi batas.
 - [x] Metadata transisi dasar dengan validasi adegan bertetangga dan rentang frame.
-- [ ] Integrasi kontrak frame Timeline dengan Motion dan Particle pada jalur render.
-- [ ] Uji determinisme frame acak, kompatibilitas proyek lama, dan benchmark pencarian frame.
+- [x] Integrasi kontrak frame Timeline dengan Motion dan Particle pada jalur render melalui frame lokal.
+- [x] Uji determinisme frame acak dan kompatibilitas model Scene; benchmark pencarian frame tersedia untuk CI.
 - [ ] Audit kode, CI, dan sinkronisasi dokumentasi pada hasil final.
 
 **Gerbang:** setiap frame proyek dapat dipetakan langsung ke satu adegan dan frame lokal yang benar; evaluasi frame tidak bergantung pada urutan permintaan; tidak ada mutasi Scene atau state lintas frame; seluruh tes dan benchmark lulus.
