@@ -112,7 +112,7 @@ Validator JSON tidak membuka file aset. Setelah spesifikasi lolos validasi, Asse
 
 ## 10. Gerakan pada kontrak 1.1.0
 
-Setiap adegan versi `1.1.0` dapat memiliki `motions`, yaitu daftar objek dengan `id`, `duration_frames`, dan `tracks`. Track menentukan `target_instance`, `target_node` opsional, `property`, `priority`, `blend`, dan daftar `keyframes`. Properti yang didukung adalah `x`, `y`, `rotation_deg`, `scale_x`, `scale_y`, dan `opacity`. Interpolasi: `step`, `linear`, `ease_in`, `ease_out`, dan `ease_in_out`. `replace` menetapkan nilai sesuai prioritas; `add` menambahkan offset setelah nilai replace pada prioritas yang sama. Konflik `replace` pada target/properti/prioritas sama ditolak.
+Setiap adegan versi `1.1.0` dapat memiliki `motions`, yaitu daftar objek dengan `id`, `duration_frames`, dan `tracks`. Track menentukan `target_instance`, `target_node` opsional, `property`, `priority`, `blend`, dan daftar `keyframes`. Properti yang didukung adalah `x`, `y`, `rotation_deg`, `scale_x`, `scale_y`, dan `opacity`. Interpolasi: `step`, `linear`, `ease_in`, `ease_out`, dan `ease_in_out`. `replace` menetapkan nilai sesuai prioritas; `add` hanya tersedia untuk posisi dan rotasi, lalu menambahkan offset setelah nilai replace pada prioritas yang sama. Skala dan opacity hanya mendukung replace. Konflik `replace` pada target/properti/prioritas sama ditolak.
 
 Waktu keyframe adalah indeks frame integer lokal adegan. Nilai sebelum keyframe pertama dan setelah keyframe terakhir ditahan pada nilai batas. Track instance mengubah transformasi Scene; track node rig adalah delta transformasi lokal yang dikomposisikan dengan pose dasar. Gerakan node hanya didukung pada instance rig.
 
