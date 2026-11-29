@@ -53,6 +53,11 @@ class MotionFrame:
                     current = item.value
                 else:
                     current = (0.0 if current is None else current) + item.value
+                if current is not None and not isfinite(current):
+                    raise MotionError(
+                        f"Komposisi motion menghasilkan nilai non-finite untuk "
+                        f"{instance_id}.{node_id or 'instance'}.{prop}."
+                    )
             if current is not None:
                 grouped.setdefault((instance_id, node_id), {})[prop] = current
         return grouped
