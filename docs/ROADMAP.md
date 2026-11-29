@@ -122,14 +122,43 @@ Ruang lingkup tahap ini hanya model waktu dan pemetaan frame. Timeline menjadi s
 
 **Gerbang: TERPENUHI.** Frame proyek dipetakan langsung ke adegan dan frame lokal; evaluasi acak deterministik tanpa mutasi Scene; CI PR `test` dan `benchmark` lulus. Benchmark 50.000 pencarian pada 1.000 adegan mencatat rata-rata 2,46 mikrodetik per pencarian pada runner CI.
 
-## Tahap 8 — Video Output (terpisah dari Timeline)
+## Tahap 8 — Video Output
 
-- Pipeline frame sequence.
-- Integrasi encoder video dan pemilihan teknologi melalui uji nyata.
-- Audio dan sinkronisasi audio sebagai kemampuan terpisah.
-- Penanganan kegagalan, resource, dan output berkas.
+**Status: IMPLEMENTASI DI CABANG `tahap-8-video-output`; menunggu validasi CI dan audit integrasi.**
 
-**Gerbang:** proyek yang telah memiliki Timeline dapat diekspor menjadi video dengan durasi dan frame rate yang sesuai spesifikasi. Tahap ini tidak menjadi prasyarat untuk menyelesaikan kontrak Timeline.
+- [x] FrameSequence membaca spesifikasi tervalidasi, membangun Timeline, dan menghasilkan frame satu per satu.
+- [x] Setiap frame proyek dipetakan ke adegan/frame lokal; Motion menerima frame lokal.
+- [x] Encoder FFmpeg menerima RGBA melalui stdin, menggunakan libx264, dan menghasilkan MP4 tanpa audio.
+- [x] Output ditulis ke berkas sementara dan dipindahkan secara atomik hanya setelah encoding berhasil.
+- [x] CLI ekspor `video2d-export` dengan opsi executable, preset, CRF, dan overwrite.
+- [x] Uji integrasi FFmpeg/FFprobe dan metadata dasar video.
+- [x] Benchmark prototipe encoding pada 60 frame dengan pengukuran durasi, throughput, ukuran, dan hash keluaran.
+- [ ] Audit hasil tes, benchmark, dan artefak video CI.
+- [ ] Sinkronisasi dokumentasi final, merge, dan verifikasi main.
+
+**Batas:** audio, mixing, subtitle, efek transisi visual, dan ekspor multi-track tidak termasuk. Tidak ada properti JSON baru; proyek 1.0.0/1.1.0 tetap kompatibel.
+
+**Gerbang:** seluruh frame proyek di-render berurutan dengan frame lokal yang tepat; MP4 hasil FFmpeg memiliki dimensi, FPS, jumlah frame, dan durasi sesuai Timeline; kegagalan render/encode tidak merusak output lama; CI test dan benchmark lulus.
+
+## Tahap 9 — Validasi produksi
+
+- Uji beberapa proyek dengan spesifikasi berbeda.
+- Uji penggunaan ulang aset.
+- Uji determinisme.
+- Uji performa dan memori.
+- Uji kegagalan dan pemulihan.
+- Dokumentasi batas kemampuan engine.
+
+**Gerbang:** engine terbukti dapat digunakan ulang, bukan hanya menjalankan satu demo.
+
+## Tahap 10 — Audio System (terpisah)
+
+- Kontrak sumber audio, offset, gain, dan rentang waktu.
+- Sinkronisasi audio terhadap Timeline proyek.
+- Mixing dan encoding audio pada output video.
+- Uji sinkronisasi durasi, sample rate, dan frame rate.
+
+**Gerbang:** audio dapat dipadukan ke MP4 tanpa mengubah sumber waktu visual dan tanpa mengganggu determinisme frame.
 
 ## Tahap 9 — Validasi produksi
 
