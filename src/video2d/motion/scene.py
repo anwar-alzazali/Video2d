@@ -34,8 +34,13 @@ def apply_motion_to_scene(scene: Scene, motion_frame: MotionFrame) -> Scene:
             "rotation_deg": current.rotation_deg,
             "scale_x": current.scale_x, "scale_y": current.scale_y,
             "opacity": current.opacity,
+            "anchor_x": current.anchor_x, "anchor_y": current.anchor_y,
         }
-        transform_values.update(properties)
+        for prop, value in properties.items():
+            if motion_frame.has_replace(instance.id, None, prop):
+                transform_values[prop] = value
+            else:
+                transform_values[prop] += value
         instances.append(replace(instance, transform=Transform.from_dict(transform_values)))
     return replace(scene, instances=tuple(instances))
 
