@@ -27,3 +27,11 @@ Diterapkan rekomendasi kontrak: properti audio hanya untuk proyek 1.2.0; AAC-LC 
 ## Batas verifikasi
 
 Belum ada klaim tes lokal. Verifikasi implementasi menunggu GitHub Actions pada cabang ini. Tes penerimaan wajib mencakup jumlah sampel target, FFprobe, kompatibilitas proyek lama, dan byte RGBA yang sama antara ekspor dengan/tanpa audio.
+
+## Koreksi dan perluasan verifikasi
+
+Run CI pertama PR #32: benchmark lulus; 271 tes lulus dan 3 tes baru gagal. Pemeriksaan log menunjukkan:
+- Tes batas sampel meminta frame 24 dari Timeline yang hanya berdurasi 10 frame; durasi fixture tes diperbaiki menjadi 24 frame.
+- FFmpeg melakukan upmix mono dengan atenuasi bawaan sekitar 3 dB. Implementasi kini memakai filter pan eksplisit untuk menduplikasi kanal mono ke kiri/kanan pada level yang sama, sesuai kontrak. Ini juga membuat pengujian peak di atas full scale benar-benar menguji kondisi yang dimaksud.
+
+Run CI berikutnya pada commit koreksi: seluruh 274 tes lulus. Ditambahkan pengujian tambahan untuk input 44.100 Hz yang di-resample ke 48.000 Hz, padding sumber pendek, dan trimming sumber panjang. Hasil CI untuk commit yang memuat tes tambahan ini masih menunggu.

@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-Kontrak proyek versi `1.0.0` dan `1.1.0` tersedia sebagai JSON Schema Draft 2020-12 di `src/video2d/schema/project.schema.json`. Skema ini adalah sumber kebenaran untuk struktur data kedua versi. Dokumen ini menjelaskan aturan semantik dan batas dukungan.
+Kontrak proyek versi `1.0.0`, `1.1.0`, dan `1.2.0` tersedia sebagai JSON Schema Draft 2020-12 di `src/video2d/schema/project.schema.json`. Skema ini adalah sumber kebenaran untuk struktur data ketiga versi. Dokumen ini menjelaskan aturan semantik dan batas dukungan.
 
 Versi `1.0.0` tetap dipertahankan tanpa properti gerakan. Versi `1.1.0` menambahkan `motions` pada setiap adegan. Versi `1.2.0` mempertahankan `motions` dan mengizinkan properti tingkat atas `audio` yang opsional. Proyek yang memakai gerakan wajib menyatakan versi minimal `1.1.0`; proyek yang memakai audio wajib menyatakan versi `1.2.0`; tidak ada migrasi diam-diam.
 

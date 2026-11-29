@@ -17,8 +17,10 @@ from video2d.timeline import ProjectTimeline
 from video2d.validation import validate_project
 
 
-def _wav(path: Path, amplitude: float = 0.2, duration: float = 1.0) -> None:
-    sample_rate = 48_000
+def _wav(
+    path: Path, amplitude: float = 0.2, duration: float = 1.0,
+    sample_rate: int = 48_000,
+) -> None:
     count = int(sample_rate * duration)
     values = [
         int(amplitude * 32767 * np.sin(2 * np.pi * 440 * index / sample_rate))
@@ -103,6 +105,35 @@ def test_audio_system_mix_sinkron_gain_marker_dan_padding(tmp_path: Path):
     assert len(mixed.markers) == 1
     assert mixed.markers[0].sample_index == 36_000
 
+
+
+def test_audio_system_resample_44100_dan_padding_audio_pendek(tmp_path: Path):
+    _wav(tmp_path / "suara.wav", amplitude=0.2, duration=0.25, sample_rate=44_100)
+    source = _source()
+    source["source_out_seconds"] = 0.25
+    source["markers"] = []
+    project = _project(tmp_path, audio_sources=[source])
+    mixed = AudioSystem().mix(
+        project["audio"], tmp_path, ProjectTimeline.from_project(project),
+    )
+
+    assert mixed.samples.shape == (48_000, 2)
+    assert np.count_nonzero(mixed.samples[:12_000]) > 0
+    assert np.count_nonzero(mixed.samples[12_000:]) == 0
+
+
+def test_audio_system_memotong_sumber_yang_melewati_durasi_video(tmp_path: Path):
+    _wav(tmp_path / "suara.wav", amplitude=0.1, duration=2.0)
+    source = _source()
+    source["source_out_seconds"] = 2.0
+    source["markers"] = []
+    project = _project(tmp_path, audio_sources=[source])
+    mixed = AudioSystem().mix(
+        project["audio"], tmp_path, ProjectTimeline.from_project(project),
+    )
+
+    assert mixed.samples.shape == (48_000, 2)
+    assert np.count_nonzero(mixed.samples) > 0
 
 def test_audio_system_menolak_peak_mix_di_atas_full_scale(tmp_path: Path):
     _wav(tmp_path / "suara.wav", amplitude=0.7)

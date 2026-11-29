@@ -181,9 +181,9 @@ Dijamin: input, parameter, berkas sumber, dan versi toolchain yang sama menghasi
 
 Tidak dijamin: byte AAC atau seluruh MP4 bit-identik lintas versi/build FFmpeg, encoder AAC, platform, atau arsitektur; waveform decode identik lintas decoder berbeda; throughput sama pada perangkat berbeda. AAC lossy dan implementasi encoder dapat berubah, sehingga penerimaan lintas versi membandingkan metadata, batas waktu, jumlah sampel/frame, dan toleransi sinyal, bukan hash MP4.
 
-## 9. Keputusan terbuka untuk pemilik
+## 9. Keputusan implementasi iterasi pertama
 
-Rekomendasi berikut menjadi pilihan desain awal agar implementasi tidak menebak; persetujuan pemilik diperlukan sebelum kontrak eksternal dibakukan.
+Pilihan berikut diterapkan pada implementasi awal sebagai keputusan desain eksplisit; perubahan berikutnya harus melalui revisi kontrak dan pengujian kompatibilitas.
 
 | # | Keputusan | Rekomendasi | Alasan |
 |---:|---|---|---|
