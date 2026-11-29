@@ -102,3 +102,45 @@ def test_environment_planes_render_through_scene_and_skia(tmp_path):
     # agar bidang latar dan bidang depan sama-sama tampak pada kanvas.
     assert frame.getpixel((11, 11)) == (200, 100, 50, 255)
     assert frame.getpixel((5, 5)) == (10, 20, 30, 255)
+
+
+
+def test_environment_depth_factor_controls_camera_translation_only(tmp_path):
+    Image.new("RGBA", (8, 8), (20, 180, 80, 255)).save(tmp_path / "lapis.png")
+    project = {
+        "project": {"width": 64, "height": 64, "fps": 24, "background": "#ffffff"},
+        "assets": [{"id": "lapis", "type": "raster", "source": "lapis.png"}],
+    }
+    definition = EnvironmentDefinition.from_dict({
+        "id": "berlapis",
+        "planes": [{"id": "jauh", "asset": "lapis", "layer": 0, "depth_factor": 0.5}],
+    })
+    instance = EnvironmentInstance.from_dict({
+        "id": "latar", "environment": "berlapis", "x": 32, "y": 32,
+    })
+    scene = {"id": "uji", "duration_frames": 1, "instances": []}
+    before = environment_scene_instances(
+        definition, instance, _registry(tmp_path)
+    )[0].transform
+
+    from video2d.camera import Camera
+    from video2d.rendering import render_scene
+    frame = render_scene(
+        project, scene, tmp_path, environments=((definition, instance),),
+        camera=Camera(40, 32, 1),
+    )
+
+    after = environment_scene_instances(
+        definition, instance, _registry(tmp_path)
+    )[0].transform
+    assert before == after
+    assert frame.getpixel((28, 32)) == (20, 180, 80, 255)
+    assert frame.getpixel((24, 32)) == (255, 255, 255, 255)
+
+
+def test_environment_rejects_invalid_depth_factor():
+    with pytest.raises(EnvironmentError, match="Faktor kedalaman"):
+        EnvironmentDefinition.from_dict({
+            "id": "rusak",
+            "planes": [{"id": "jauh", "asset": "a", "layer": 0, "depth_factor": 1.5}],
+        })
