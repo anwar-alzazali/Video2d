@@ -34,3 +34,8 @@ Dokumentasi saja. Tidak ada perubahan kode produksi, skema JSON, tes, workflow C
 ## Tindak lanjut
 
 Tahap berikutnya dalam roadmap adalah Tahap 10 — Audio System. Pengukuran RSS/native memory menyeluruh dapat menjadi pekerjaan terpisah jika diperlukan sebelum menetapkan anggaran memori produksi; hal itu bukan klaim penyelesaian Tahap 9.
+
+
+## Catatan sinkronisasi setelah Tahap 10
+
+Setelah dokumen ini disusun, Tahap 10 Audio System telah diselesaikan dan digabung ke `main` melalui PR #32, #33, dan #34. README pada PR ini diselaraskan dengan status terbaru agar tidak lagi menyebut audio sebagai fitur di luar kontrak. Tahap 9 tetap dibatasi pada bukti produksi yang benar-benar diuji; pengukuran RSS/memori native menyeluruh dan kualitas artistik aset produksi tidak diklaim selesai.

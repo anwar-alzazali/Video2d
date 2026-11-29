@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/anwar-alzazali/Video2d/blob/main/src/video2d/schema/project.schema.json",
   "title": "Video2d Project Specification",
-  "description": "Kontrak proyek animasi 2D Video2d versi 1.0.0 dan 1.1.0.",
+  "description": "Kontrak proyek animasi 2D Video2d versi 1.0.0, 1.1.0, dan 1.2.0.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,9 +16,10 @@
       "type": "string",
       "enum": [
         "1.0.0",
-        "1.1.0"
+        "1.1.0",
+        "1.2.0"
       ],
-      "description": "Versi kontrak spesifikasi. Fitur motion memerlukan 1.1.0."
+      "description": "Versi 1.1.0 menambahkan gerakan; versi 1.2.0 mengizinkan properti audio opsional."
     },
     "project": {
       "$ref": "#/$defs/project"
@@ -35,6 +36,9 @@
       "items": {
         "$ref": "#/$defs/scene"
       }
+    },
+    "audio": {
+      "$ref": "#/$defs/audio"
     }
   },
   "$defs": {
@@ -308,6 +312,95 @@
           }
         }
       }
+    },
+    "audioMarker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source_time_seconds",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_time_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "audioSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "source_in_seconds",
+        "source_out_seconds",
+        "start_frame"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Path audio relatif lokal terhadap root proyek."
+        },
+        "source_in_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "source_out_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gain": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/audioMarker"
+          },
+          "default": []
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/audioSource"
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -333,6 +426,30 @@
               }
             }
           }
+        },
+        "not": {
+          "required": [
+            "audio"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": "1.1.0"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "audio"
+          ]
         }
       }
     }

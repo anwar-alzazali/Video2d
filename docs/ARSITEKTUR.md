@@ -24,6 +24,8 @@ Scene Orchestrator
       v
 Timeline Evaluation
       |
+      +---- Audio System (opsional, frame-ke-sampel)
+      |
       v
 Render Composition
       |
@@ -31,7 +33,7 @@ Render Composition
 Frame Sequence
       |
       v
-Video Encoder
+Video Encoder / Audio Mux
       |
       v
 Video Output
@@ -86,6 +88,10 @@ Modul `video2d.encoding` memiliki dua tanggung jawab yang berdekatan tetapi terp
 - `FFmpegEncoder` menerima frame RGBA berurutan melalui stdin FFmpeg dan mengemasnya menjadi MP4 H.264 tanpa audio. Encoder tidak mengetahui Scene, aset, rig, Motion, atau struktur JSON.
 
 Output sementara ditempatkan di direktori tujuan dan menggantikan output akhir hanya setelah proses encoding sukses. Audio/mixing merupakan tahap terpisah; Tahap 8 tidak menambah properti audio ke JSON.
+
+### 2.11 Audio System
+
+`video2d.audio` memvalidasi sumber audio lokal, mendekode dan me-resample sumber ke PCM stereo 48 kHz, memetakan penempatan frame melalui `ProjectTimeline`, lalu mencampur sumber menjadi satu buffer PCM. Audio System tidak merender frame, mengubah durasi Timeline, atau menjalankan layanan suara eksternal. `FFmpegEncoder` tetap menjadi pemilik encoding/mux MP4; ia menerima hasil audio opsional tanpa membuat FrameSequence bergantung pada audio.
 
 ## 3. Aturan aliran data
 

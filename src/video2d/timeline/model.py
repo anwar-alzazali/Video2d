@@ -207,6 +207,21 @@ class ProjectTimeline:
             raise TimelineError("Waktu berada setelah durasi proyek.")
         return frame
 
+    def frame_to_sample(self, frame: int, sample_rate: int) -> int:
+        """Peta batas frame absolut ke sampel dengan half-up tanpa akumulasi."""
+        _integer(frame, "Frame proyek")
+        _integer(sample_rate, "Sample rate", minimum=1)
+        if frame > self.total_frames:
+            raise TimelineError("Frame proyek berada setelah batas akhir Timeline.")
+        numerator = frame * sample_rate
+        return (2 * numerator + self.fps) // (2 * self.fps)
+
+    def seconds_to_sample(self, seconds: int | float | Decimal, sample_rate: int) -> int:
+        """Peta waktu absolut ke sampel dengan desimal eksak dan half-up."""
+        value = _seconds_decimal(seconds)
+        _integer(sample_rate, "Sample rate", minimum=1)
+        return int((value * sample_rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
     def scene_span(self, scene_id: str) -> SceneSpan:
         for scene in self.scenes:
             if scene.scene_id == scene_id:

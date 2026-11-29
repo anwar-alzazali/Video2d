@@ -3,6 +3,7 @@
 **Video2d** adalah proyek fondasi mesin animasi 2D modular dengan pendekatan visual **Hybrid 2D**. Mesin menerima spesifikasi proyek berbentuk JSON, menyusun adegan, mengevaluasi gerakan berdasarkan waktu, merender frame, lalu menghasilkan video.
 
 ## Tujuan
+
 Membangun engine animasi 2D yang dapat menggabungkan:
 - grafis vektor;
 - gambar raster dan ilustrasi berlapis;
@@ -25,9 +26,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 
 ## Status pembangunan
 
-**Baseline Character System, Motion System, Tahap 6 (Environment/Effects), Tahap 7 (Timeline), dan Tahap 8 (Video Output): TERIMPLEMENTASI DAN TERVERIFIKASI DI MAIN.** Character System PR #1–#10, Motion System PR #16, komponen Tahap 6 (PR #18–#22), Timeline PR #24, dan Video Output PR #26 telah digabung. CI untuk baseline dan tahap-tahap tersebut lulus sesuai catatan di [Roadmap](docs/ROADMAP.md). Tahap 6 mencakup Environment 6A, parallax 6B, bayangan/mask 6C, dan partikel deterministik 6D. Tahap 8 menghasilkan MP4 H.264 tanpa audio; audio tetap di luar kontrak proyek saat ini.
-
-**Tahap 9 — Validasi Produksi: SELESAI untuk ruang lingkup yang ditetapkan.** PR #28 telah digabung ke `main`; CI main run #1058 (`46227125945`) sukses untuk job `test` dan `benchmark`. Validasi ekspor 300 frame menghasilkan MP4 H.264 320x180, 30 FPS, berdurasi 10 detik; throughput terukur 276,92 frame/detik pada runner CI. Peak alokasi Python `tracemalloc` tercatat 7.077.576 byte. Nilai ini bukan total RSS/native memory; pengukuran memori native menyeluruh belum dilakukan. PR #29 menambahkan cache dekode aset yang hidup selama satu iterasi FrameSequence dan juga telah digabung ke `main`; CI main run `46227016647` sukses. Rincian bukti dan batas validasi tersedia di [Tahap 9 — Validasi Produksi](docs/TAHAP_9_VALIDASI_PRODUKSI.md) dan [Cache Dekode Aset](docs/CACHE_DEKODE_ASET.md).
+**Tahap 4–10 telah terimplementasi dan terverifikasi di `main` sesuai ruang lingkup masing-masing.** Character System, Motion System, Environment/Effects, Timeline, Video Output, Validasi Produksi, dan Audio System telah melewati gerbang teknis yang tercatat pada [Roadmap](docs/ROADMAP.md). Tahap 9 memverifikasi ekspor 300 frame dan determinisme; Tahap 10 menambahkan audio AAC-LC opsional pada proyek 1.2.0 tanpa mengubah waktu atau byte frame visual. Validasi kualitas artistik aset produksi dan pengukuran RSS/memori native menyeluruh tetap merupakan pekerjaan terpisah.
 
 ## Dokumen
 
@@ -43,6 +42,7 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 - [Tahap 8 — Video Output](docs/TAHAP_8_VIDEO_OUTPUT.md)
 - [Tahap 9 — Validasi Produksi](docs/TAHAP_9_VALIDASI_PRODUKSI.md)
 - [Cache Dekode Aset](docs/CACHE_DEKODE_ASET.md)
+- [Tahap 10 — Audio System](docs/TAHAP_10_AUDIO.md)
 
 ## Ekspor video
 
@@ -52,7 +52,7 @@ Setelah memasang FFmpeg pada sistem, ekspor proyek tervalidasi dengan:
 video2d-export proyek.json hasil.mp4
 ```
 
-Gunakan `video2d-export --help` untuk opsi preset, CRF, executable FFmpeg, dan overwrite. Ekspor Tahap 8 menghasilkan video tanpa audio.
+Gunakan `video2d-export --help` untuk opsi preset, CRF, executable FFmpeg, dan overwrite. Proyek 1.0.0/1.1.0 tanpa properti audio tetap menghasilkan video tanpa audio. Proyek 1.2.0 dapat menyertakan sumber audio lokal opsional yang di-mux sebagai AAC-LC.
 
 ## Batas lingkup
 
