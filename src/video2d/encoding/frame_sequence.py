@@ -90,27 +90,32 @@ class FrameSequence:
     def iter_frames(self) -> Iterator[RenderedFrame]:
         """Render frame satu per satu; tidak menyimpan seluruh urutan di memori."""
         scenes_by_id = {scene["id"]: scene for scene in self._scenes}
-        for project_frame in range(self.total_frames):
-            position = self.timeline.locate_frame(project_frame)
-            scene = scenes_by_id[position.scene_id]
-            image = render_scene(
-                self.project,
-                scene,
-                self.project_root,
-                frame=position.scene_frame,
-                particle_frame=position.scene_frame,
-            )
-            if image.size != (self.width, self.height):
-                raise FrameSequenceError(
-                    f"Ukuran frame {project_frame} tidak sesuai kanvas proyek: "
-                    f"{image.size}, diharapkan {(self.width, self.height)}."
+        asset_cache = {}
+        try:
+            for project_frame in range(self.total_frames):
+                position = self.timeline.locate_frame(project_frame)
+                scene = scenes_by_id[position.scene_id]
+                image = render_scene(
+                    self.project,
+                    scene,
+                    self.project_root,
+                    frame=position.scene_frame,
+                    particle_frame=position.scene_frame,
+                    asset_cache=asset_cache,
                 )
-            yield RenderedFrame(
-                project_frame=project_frame,
-                scene_id=position.scene_id,
-                scene_frame=position.scene_frame,
-                image=image,
-            )
+                if image.size != (self.width, self.height):
+                    raise FrameSequenceError(
+                        f"Ukuran frame {project_frame} tidak sesuai kanvas proyek: "
+                        f"{image.size}, diharapkan {(self.width, self.height)}."
+                    )
+                yield RenderedFrame(
+                    project_frame=project_frame,
+                    scene_id=position.scene_id,
+                    scene_frame=position.scene_frame,
+                    image=image,
+                )
+        finally:
+            asset_cache.clear()
 
     def __iter__(self) -> Iterator[RenderedFrame]:
         return self.iter_frames()
