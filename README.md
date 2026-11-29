@@ -41,7 +41,17 @@ Engine harus dapat menjalankan spesifikasi tanpa memerlukan LLM pada saat render
 - [Tahap 7 — Timeline System](docs/TAHAP_7_TIMELINE.md)
 - [Tahap 8 — Video Output](docs/TAHAP_8_VIDEO_OUTPUT.md)
 
-## Ekspor video\n\nSetelah memasang FFmpeg pada sistem, ekspor proyek tervalidasi dengan:\n\n```bash\nvideo2d-export proyek.json hasil.mp4\n```\n\nGunakan `video2d-export --help` untuk opsi preset, CRF, executable FFmpeg, dan overwrite. Ekspor Tahap 8 menghasilkan video tanpa audio.\n\n## Batas lingkup
+## Ekspor video
+
+Setelah memasang FFmpeg pada sistem, ekspor proyek tervalidasi dengan:
+
+```bash
+video2d-export proyek.json hasil.mp4
+```
+
+Gunakan `video2d-export --help` untuk opsi preset, CRF, executable FFmpeg, dan overwrite. Ekspor Tahap 8 menghasilkan video tanpa audio.
+
+## Batas lingkup
 
 Video2d berfokus pada mesin animasi 2D. Pengarah cerita berbasis AI, bot, manajemen antrean produksi, paket genre, dan layanan distribusi video merupakan sistem eksternal yang dapat dibangun di atas engine setelah kontrak stabil.
 
