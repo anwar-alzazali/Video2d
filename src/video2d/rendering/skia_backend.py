@@ -56,8 +56,14 @@ def _warna(nilai):
     return skia.ColorSetARGB(alfa, merah, hijau, biru)
 
 
-def _load_asset(asset: AssetRecord) -> skia.Image:
-    """Dekode aset ke citra Skia; SVG dirasterisasi pada ukuran intrinsiknya."""
+def _load_asset(
+    asset: AssetRecord,
+    asset_cache: dict[tuple[str, str], skia.Image] | None = None,
+) -> skia.Image:
+    """Dekode aset; hasil sukses dapat dipakai ulang selama umur cache."""
+    cache_key = (asset.type, str(asset.path))
+    if asset_cache is not None and cache_key in asset_cache:
+        return asset_cache[cache_key]
     try:
         if asset.type == "vector":
             data = cairosvg.svg2png(url=str(asset.path))
@@ -72,6 +78,8 @@ def _load_asset(asset: AssetRecord) -> skia.Image:
         image = skia.Image.MakeFromEncoded(encoded_data)
         if image is None:
             raise RenderError(f"Aset gagal didekode Skia: {asset.source}")
+        if asset_cache is not None:
+            asset_cache[cache_key] = image
         return image
     except RenderError:
         raise
@@ -128,6 +136,7 @@ def _render_character(
     scene_transform,
     pose_id: str | None,
     node_transforms: dict[str, PoseTransform] | None = None,
+    asset_cache: dict[tuple[str, str], skia.Image] | None = None,
 ) -> None:
     rig = _load_rig(rig_asset)
     try:
@@ -142,7 +151,7 @@ def _render_character(
     for node in evaluated:
         if node.asset_id is None:
             continue
-        visual = _load_asset(registry.get(node.asset_id))
+        visual = _load_asset(registry.get(node.asset_id), asset_cache)
         definition_node = next(
             item for item in rig.definition.nodes if item.id == node.id
         )
@@ -193,6 +202,7 @@ def render_scene(
     particle_emitters: tuple[ParticleEmitter, ...] = (),
     particle_frame: int | None = None,
     camera: Camera | None = None,
+    asset_cache: dict[tuple[str, str], skia.Image] | None = None,
 ) -> Image.Image:
     """Render satu adegan dengan Skia, lalu kembalikan frame RGBA Pillow.
 
@@ -286,7 +296,7 @@ def render_scene(
         if asset.type == "rig":
             _render_character(
                 canvas, registry, asset, instance.transform, poses.get(instance.id),
-                _pose_deltas(node_values),
+                _pose_deltas(node_values), asset_cache,
             )
             canvas.restore()
             continue
@@ -296,7 +306,7 @@ def render_scene(
                 f"'{instance.id}'."
             )
 
-        visual = _load_asset(asset)
+        visual = _load_asset(asset, asset_cache)
         transform = instance.transform
         effect = efek_target.get(instance.id)
         # Matriks ini juga dipakai adapter Universal Anchor; tidak ada
@@ -320,7 +330,7 @@ def render_scene(
 
         if effect is not None and effect.mask is not None:
             mask_asset = registry.get(effect.mask.asset_id)
-            mask_image = _load_asset(mask_asset)
+            mask_image = _load_asset(mask_asset, asset_cache)
             canvas.saveLayer(None, None)
             _gambar(canvas, visual, matrix, transform.opacity)
             mode = (
