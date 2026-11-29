@@ -59,3 +59,19 @@ def test_universal_anchor_mengonsumsi_transformasi_instance_dan_node_teranimasi(
     )
     point = resolve_anchor(anchors["pemeran:badan"], "pusat")
     assert (point.x, point.y) == (28, 17)
+
+
+def test_track_add_menjadi_offset_terhadap_transformasi_dasar_scene():
+    scene = Scene.from_dict({
+        "id": "adegan", "duration_frames": 5,
+        "instances": [{"id": "objek", "asset": "benda", "layer": 0,
+                       "transform": {"x": 10, "y": 20, "anchor_x": 0.2}}],
+    })
+    motion = Motion.from_dict({
+        "id": "offset", "duration_frames": 5,
+        "tracks": [{"target_instance": "objek", "property": "x", "blend": "add",
+                    "keyframes": [{"frame": 0, "value": 7}]}],
+    })
+    moved = apply_motion_to_scene(scene, MotionEvaluator([motion]).evaluate(0))
+    assert moved.instances[0].transform.x == 17
+    assert moved.instances[0].transform.anchor_x == 0.2
