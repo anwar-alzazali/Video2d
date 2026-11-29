@@ -17,7 +17,7 @@ Tahap ini tidak mengubah JSON Schema proyek 1.0.0 atau 1.1.0. Data Timeline diba
 
 ## API Python
 
-`ProjectTimeline.from_scenes(fps, scenes)` menerima urutan model `Scene` atau mapping yang memiliki `id` dan `duration_frames`.
+`ProjectTimeline.from_project(project, project_id=None)` membangun Timeline dari `project.project.fps` dan array `scenes`. `project_id` adalah identitas runtime opsional dari pemanggil karena kontrak JSON lama tidak memiliki ID proyek. Alternatif `ProjectTimeline.from_scenes(fps, scenes, project_id=None)` menerima urutan model `Scene` atau mapping yang memiliki `id` dan `duration_frames`.
 
 - `total_frames`: jumlah frame proyek.
 - `duration_seconds`: durasi sebagai `fractions.Fraction`.
