@@ -91,15 +91,12 @@ def test_environment_planes_render_through_scene_and_skia(tmp_path):
             {"id": "depan", "type": "raster", "source": "depan.png"},
         ],
     }
-    scene = {
-        "id": "uji", "duration_frames": 1,
-        "instances": [
-            {"id": item.id, "asset": item.asset_id, "layer": item.layer,
-             "transform": {"x": item.transform.x, "y": item.transform.y,
-                           "opacity": item.transform.opacity}}
-            for item in instances
-        ],
-    }
-    frame = render_scene(project, scene, tmp_path)
+    scene = {"id": "uji", "duration_frames": 1, "instances": []}
+    frame = render_scene(
+        project, scene, tmp_path,
+        environments=((definition, EnvironmentInstance.from_dict({
+            "id": "lingkungan", "environment": "lapisan"
+        })),),
+    )
     assert frame.getpixel((3, 3)) == (200, 100, 50, 255)
     assert frame.getpixel((6, 6)) == (10, 20, 30, 255)
