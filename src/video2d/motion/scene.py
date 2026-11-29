@@ -46,11 +46,15 @@ def apply_motion_to_scene(scene: Scene, motion_frame: MotionFrame) -> Scene:
 
 
 def node_motion_for_instance(
-    motion_frame: MotionFrame, instance_id: str
+    motion_frame: MotionFrame,
+    instance_id: str,
+    values: dict[tuple[str, str | None], dict[str, float]] | None = None,
 ) -> dict[str, dict[str, float]]:
-    """Ambil delta transformasi node rig untuk satu instance karakter."""
+    """Ambil delta node; peta hasil komposisi dapat dipakai ulang antar-instance."""
     result = {}
-    for (target_id, node_id), properties in motion_frame.by_target().items():
+    for (target_id, node_id), properties in (
+        values if values is not None else motion_frame.by_target()
+    ).items():
         if target_id == instance_id and node_id is not None:
             result[node_id] = properties
     return result
