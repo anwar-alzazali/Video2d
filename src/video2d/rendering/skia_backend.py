@@ -273,9 +273,11 @@ def render_scene(
         canvas.save()
         if camera is not None:
             faktor = faktor_parallax.get(instance.id, 1.0)
+            # Faktor kedalaman mengurangi perpindahan pusat kamera relatif
+            # terhadap pusat viewport, bukan relatif terhadap titik dunia nol.
             canvas.translate(
-                (1.0 - faktor) * camera.center_x,
-                (1.0 - faktor) * camera.center_y,
+                (1.0 - faktor) * (camera.center_x - width / 2),
+                (1.0 - faktor) * (camera.center_y - height / 2),
             )
         node_values = (
             node_motion_for_instance(motion_frame, instance.id, composed_motion)
