@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/anwar-alzazali/Video2d/blob/main/src/video2d/schema/project.schema.json",
   "title": "Video2d Project Specification",
-  "description": "Kontrak proyek animasi 2D Video2d versi 1.0.0.",
+  "description": "Kontrak proyek animasi 2D Video2d versi 1.0.0 dan 1.1.0.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,8 +13,12 @@
   ],
   "properties": {
     "version": {
-      "const": "1.0.0",
-      "description": "Versi kontrak spesifikasi, bukan versi aplikasi."
+      "type": "string",
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ],
+      "description": "Versi kontrak spesifikasi. Fitur motion memerlukan 1.1.0."
     },
     "project": {
       "$ref": "#/$defs/project"
@@ -196,8 +200,141 @@
           "items": {
             "$ref": "#/$defs/instance"
           }
+        },
+        "motions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/motion"
+          }
+        }
+      }
+    },
+    "keyframe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame",
+        "value"
+      ],
+      "properties": {
+        "frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "value": {
+          "type": "number"
+        },
+        "interpolation": {
+          "type": "string",
+          "enum": [
+            "step",
+            "linear",
+            "ease_in",
+            "ease_out",
+            "ease_in_out"
+          ],
+          "default": "linear"
+        }
+      }
+    },
+    "motionTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_instance",
+        "property",
+        "keyframes"
+      ],
+      "properties": {
+        "target_instance": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_node": {
+          "$ref": "#/$defs/identifier"
+        },
+        "property": {
+          "type": "string",
+          "enum": [
+            "x",
+            "y",
+            "rotation_deg",
+            "scale_x",
+            "scale_y",
+            "opacity"
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "default": 0
+        },
+        "blend": {
+          "type": "string",
+          "enum": [
+            "replace",
+            "add"
+          ],
+          "default": "replace"
+        },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/keyframe"
+          }
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "duration_frames",
+        "tracks"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "duration_frames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tracks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/motionTrack"
+          }
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": "1.0.0"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scenes": {
+            "items": {
+              "not": {
+                "required": [
+                  "motions"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

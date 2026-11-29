@@ -344,6 +344,7 @@ def anchor_asset_from_rig(
     node_id: str,
     *,
     pose_id: str | None = None,
+    node_transforms: Mapping[str, Any] | None = None,
     instance_matrix: Affine2D = IDENTITAS_AFFINE,
     metadata: Mapping[str, AnchorDefinition] | None = None,
 ) -> AnchorAsset:
@@ -356,7 +357,7 @@ def anchor_asset_from_rig(
     if node is None:
         raise UniversalAnchorError(f"Node karakter tidak ditemukan: {node_id}.")
     evaluated = next(
-        (item for item in rig.evaluate(pose_id) if item.id == node_id),
+        (item for item in rig.evaluate(pose_id, dict(node_transforms or {})) if item.id == node_id),
         None,
     )
     if evaluated is None:
@@ -377,6 +378,7 @@ def anchor_assets_from_rig(
     asset_id: str,
     *,
     pose_id: str | None = None,
+    node_transforms: Mapping[str, Any] | None = None,
     instance_matrix: Affine2D = IDENTITAS_AFFINE,
     metadata_by_node: Mapping[str, Mapping[str, AnchorDefinition]] | None = None,
 ) -> dict[str, AnchorAsset]:
@@ -387,7 +389,7 @@ def anchor_assets_from_rig(
     Kunci hasil memakai `asset_id:node_id` agar referensi link tetap unik.
     """
     _validate_matrix(instance_matrix)
-    evaluated_nodes = {item.id: item for item in rig.evaluate(pose_id)}
+    evaluated_nodes = {item.id: item for item in rig.evaluate(pose_id, dict(node_transforms or {}))}
     result: dict[str, AnchorAsset] = {}
     for node in rig.definition.nodes:
         evaluated = evaluated_nodes.get(node.id)

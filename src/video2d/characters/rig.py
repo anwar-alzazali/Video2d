@@ -298,14 +298,35 @@ class CharacterRig:
                 f"tidak cocok dengan citra aktual ({image_width}x{image_height})."
             )
 
-    def evaluate(self, pose_id: str | None = None) -> tuple[EvaluatedNode, ...]:
-        """Hitung transformasi dunia; hasil diurutkan menurut draw_order global."""
+    def evaluate(
+        self,
+        pose_id: str | None = None,
+        node_transforms: dict[str, PoseTransform] | None = None,
+    ) -> tuple[EvaluatedNode, ...]:
+        """Hitung transformasi dunia dari pose dan delta node tanpa mutasi rig."""
         if pose_id is None:
             pose: dict[str, PoseTransform] = {}
         elif pose_id in self._poses:
-            pose = self._poses[pose_id]
+            pose = dict(self._poses[pose_id])
         else:
             raise CharacterError(f"Pose tidak ditemukan: {pose_id}")
+
+        for node_id, delta in (node_transforms or {}).items():
+            if node_id not in self._nodes:
+                raise CharacterError(f"Gerakan merujuk node tidak dikenal: {node_id}")
+            values = (delta.x, delta.y, delta.rotation_deg, delta.scale_x, delta.scale_y)
+            if not all(isfinite(value) for value in values):
+                raise CharacterError(f"Gerakan node '{node_id}' harus finite.")
+            if delta.scale_x <= 0 or delta.scale_y <= 0:
+                raise CharacterError(f"Skala gerakan node '{node_id}' harus positif.")
+            base = pose.get(node_id, PoseTransform())
+            pose[node_id] = PoseTransform(
+                x=base.x + delta.x,
+                y=base.y + delta.y,
+                rotation_deg=base.rotation_deg + delta.rotation_deg,
+                scale_x=base.scale_x * delta.scale_x,
+                scale_y=base.scale_y * delta.scale_y,
+            )
 
         evaluated: list[tuple[int, int, int, EvaluatedNode]] = []
         declaration_order = {node.id: index for index, node in enumerate(self.definition.nodes)}

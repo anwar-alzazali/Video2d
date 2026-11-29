@@ -30,6 +30,15 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Jalankan pengujian
         run: python -m pytest
+      - name: Render demonstrasi Motion System dengan Skia
+        run: python scripts/render_motion_demo.py
+      - name: Simpan bukti visual Motion System
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-demo-${{ github.sha }}
+          path: motion-demo-output/
+          if-no-files-found: error
+          retention-days: 30
 
   benchmark:
     runs-on: ubuntu-latest
@@ -51,6 +60,8 @@ jobs:
           python -m pip install -e ".[benchmark]"
       - name: Jalankan benchmark jalur produksi Skia
         run: python scripts/benchmark_renderer.py
+      - name: Jalankan benchmark Motion System
+        run: python scripts/benchmark_motion.py
       - name: Simpan laporan benchmark
         uses: actions/upload-artifact@v4
         with:

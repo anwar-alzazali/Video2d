@@ -2,9 +2,9 @@
 
 ## 1. Status
 
-Kontrak proyek versi `1.0.0` tersedia sebagai JSON Schema Draft 2020-12 di `src/video2d/schema/project.schema.json`. Skema ini adalah sumber kebenaran untuk struktur data versi tersebut. Dokumen ini menjelaskan aturan semantik dan batas dukungan.
+Kontrak proyek versi `1.0.0` dan `1.1.0` tersedia sebagai JSON Schema Draft 2020-12 di `src/video2d/schema/project.schema.json`. Skema ini adalah sumber kebenaran untuk struktur data kedua versi. Dokumen ini menjelaskan aturan semantik dan batas dukungan.
 
-Versi `1.0.0` adalah kontrak awal fondasi, bukan janji bahwa seluruh fitur animasi sudah diimplementasikan.
+Versi `1.0.0` tetap dipertahankan tanpa properti gerakan. Versi `1.1.0` menambahkan `motions` pada setiap adegan. Proyek yang memakai gerakan wajib menyatakan versi `1.1.0`; tidak ada migrasi diam-diam.
 
 ## 2. Prinsip
 
@@ -19,12 +19,12 @@ Versi `1.0.0` adalah kontrak awal fondasi, bukan janji bahwa seluruh fitur anima
 ## 3. Struktur tingkat atas
 
 Dokumen berisi:
-- `version`: harus `1.0.0`;
+- `version`: `1.0.0` atau `1.1.0`;
 - `project`: ukuran kanvas, frame rate, dan warna latar opsional;
 - `assets`: daftar definisi aset;
 - `scenes`: daftar adegan yang dieksekusi berurutan sesuai urutan array.
 
-Versi awal belum memiliki properti `timeline` atau `audio` tingkat atas. Keduanya akan dirancang saat kebutuhan timeline multiadegan dan sinkronisasi audio masuk tahap implementasi terkait.
+Versi `1.0.0` belum memiliki properti `timeline`, `audio`, atau gerakan. Versi `1.1.0` menambahkan `motions` pada objek adegan; timeline global dan audio tetap belum didukung.
 
 ## 4. Waktu dan frame
 
@@ -110,19 +110,22 @@ JSON Schema memeriksa bentuk dan rentang nilai. Validator Python juga memeriksa 
 
 Validator JSON tidak membuka file aset. Setelah spesifikasi lolos validasi, AssetRegistry memeriksa keberadaan file dan memastikan path hasil resolusi tetap berada di dalam root proyek. Pemeriksaan isi SVG, dimensi raster, metadata warna, dan struktur rig belum termasuk kemampuan registry tahap ini.
 
-## 10. Hal yang ditunda
+## 10. Gerakan pada kontrak 1.1.0
 
-- skema internal rig dan hierarki tulang;
-- track keyframe dan kurva interpolasi;
-- parent-child transform dan urutan matriks;
-- kamera dan koordinat dunia;
+Setiap adegan versi `1.1.0` dapat memiliki `motions`, yaitu daftar objek dengan `id`, `duration_frames`, dan `tracks`. Track menentukan `target_instance`, `target_node` opsional, `property`, `priority`, `blend`, dan daftar `keyframes`. Properti yang didukung adalah `x`, `y`, `rotation_deg`, `scale_x`, `scale_y`, dan `opacity`. Interpolasi: `step`, `linear`, `ease_in`, `ease_out`, dan `ease_in_out`. `replace` menetapkan nilai sesuai prioritas; `add` hanya tersedia untuk posisi dan rotasi, lalu menambahkan offset setelah nilai replace pada prioritas yang sama. Skala dan opacity hanya mendukung replace. Konflik `replace` pada target/properti/prioritas sama ditolak.
+
+Waktu keyframe adalah indeks frame integer lokal adegan. Nilai sebelum keyframe pertama dan setelah keyframe terakhir ditahan pada nilai batas. Track instance mengubah transformasi Scene; track node rig adalah delta transformasi lokal yang dikomposisikan dengan pose dasar. Gerakan node hanya didukung pada instance rig.
+
+## 11. Hal yang ditunda
+
+- timeline global multiadegan dan sinkronisasi audio;
+- kamera dan koordinat tampilan;
 - transisi adegan;
-- audio dan subtitle;
 - ekstensi aset serta kebijakan sanitasi SVG.
 
 Hal-hal tersebut tidak boleh disisipkan sebagai properti bebas sebelum kontraknya dirancang dan diuji.
 
-## 11. Kepemilikan dan adapter Universal Anchor
+## 12. Kepemilikan dan adapter Universal Anchor
 
 Keputusan audit B: **pembungkus sah, didokumentasikan**. Implementasi kontrak anchor universal hanya dimiliki oleh `video2d.titik_kait`. Modul `video2d.characters.anchors` bukan pemilik implementasi kedua; modul itu adalah batas kompatibilitas untuk API karakter lama.
 
@@ -136,11 +139,11 @@ Aturan pemakaian:
 
 Dengan demikian, dua kelas error memiliki cakupan berbeda dan bukan duplikasi semantik. Pemanggil baru sebaiknya menggunakan API universal; API adapter karakter dipertahankan untuk kompatibilitas.
 
-## 12. Kontrak Python publik Rig, Anchor, dan IK
+## 13. Kontrak Python publik Rig, Anchor, dan IK
 
 Bagian ini mendokumentasikan API Python yang tersedia untuk membangun dan mengevaluasi rig karakter, menghubungkan titik kontak, serta menghitung solusi inverse kinematics. Bagian ini **bukan perluasan JSON Schema proyek versi 1.0.0**. Format rig eksternal sebagai jenis aset `rig` tetap ditunda sebagaimana bagian 6 dan 10; `CharacterDefinition.from_dict` adalah parser model Python yang digunakan langsung oleh implementasi saat ini, bukan janji bahwa berkas rig sudah menjadi bagian skema proyek.
 
-### 12.1 Model dan evaluasi rig
+### 13.1 Model dan evaluasi rig
 
 API publik dari `video2d.characters`:
 
@@ -154,7 +157,7 @@ Root wajib ada dan tidak memiliki parent; setiap node lain harus terhubung ke ro
 
 Matriks affine memakai tuple `(a, b, c, d, tx, ty)`, dengan pemetaan titik `x' = a*x + c*y + tx`, `y' = b*x + d*y + ty`. Transformasi lokal memetakan pivot node ke posisi `x/y` dalam ruang parent. Evaluasi mengomposisikan matriks parent dengan matriks lokal; rotasi node dan pose dinyatakan dalam derajat. Urutan hasil evaluasi ditentukan oleh kedalaman, `draw_order`, lalu urutan deklarasi.
 
-### 12.2 Universal Anchor
+### 13.2 Universal Anchor
 
 Pemilik tunggal API inti adalah `video2d.titik_kait`; nama-nama berikut juga diekspor melalui `video2d.characters`:
 
@@ -171,7 +174,7 @@ Pemilik tunggal API inti adalah `video2d.titik_kait`; nama-nama berikut juga die
 
 Definisi anchor harus memiliki ID tidak kosong, angka finite, radius non-negatif, kapasitas minimal satu bila dibatasi, serta tags/compatibility tidak kosong dan tidak duplikat. Kegagalan kontrak inti menghasilkan `UniversalAnchorError`. Adapter kompatibilitas karakter dan batas error-nya dijelaskan pada bagian 11.
 
-### 12.3 Inverse kinematics dua ruas
+### 13.3 Inverse kinematics dua ruas
 
 API publik dari `video2d.characters`:
 

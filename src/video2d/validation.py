@@ -10,6 +10,8 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
+from video2d.motion import Motion, MotionError, MotionEvaluator
+
 
 def load_schema(schema_path: Path | None = None) -> dict[str, Any]:
     """Memuat JSON Schema resmi dari paket atau path yang diberikan."""
@@ -79,11 +81,72 @@ def validate_project(
     if finite_errors:
         return sorted(finite_errors)
 
+    if isinstance(project, dict) and project.get("version") == "1.0.0":
+        scenes = project.get("scenes", [])
+        if isinstance(scenes, list):
+            for scene_index, scene in enumerate(scenes):
+                if isinstance(scene, dict) and "motions" in scene:
+                    return [
+                        f"$.scenes[{scene_index}].motions: gerakan memerlukan kontrak 1.1.0"
+                    ]
+
     validator = Draft202012Validator(load_schema(schema_path))
     errors = [
         f"{_format_path(error.absolute_path)}: {error.message}"
         for error in validator.iter_errors(project)
     ]
+    if errors:
+        return sorted(errors)
+
+    for scene_index, scene in enumerate(project["scenes"]):
+        motions = scene.get("motions", [])
+        if motions and project.get("version") != "1.1.0":
+            errors.append(
+                f"$.scenes[{scene_index}].motions: gerakan memerlukan kontrak 1.1.0"
+            )
+        parsed_motions = []
+        known_instances = {item["id"]: item for item in scene["instances"]}
+        asset_types = {item["id"]: item["type"] for item in project["assets"]}
+        for motion_index, motion_data in enumerate(motions):
+            try:
+                motion = Motion.from_dict(motion_data)
+                parsed_motions.append(motion)
+                if motion.duration_frames > scene["duration_frames"]:
+                    errors.append(
+                        f"$.scenes[{scene_index}].motions[{motion_index}].duration_frames: "
+                        "durasi gerakan melebihi durasi adegan"
+                    )
+                for track_index, track in enumerate(motion.tracks):
+                    instance = known_instances.get(track.target_instance)
+                    if instance is None:
+                        errors.append(
+                            f"$.scenes[{scene_index}].motions[{motion_index}]"
+                            f".tracks[{track_index}].target_instance: "
+                            f"instance '{track.target_instance}' tidak ditemukan"
+                        )
+                        continue
+                    if track.target_node is not None:
+                        if asset_types.get(instance["asset"]) != "rig":
+                            errors.append(
+                                f"$.scenes[{scene_index}].motions[{motion_index}]"
+                                f".tracks[{track_index}].target_node: "
+                                "target_node hanya didukung pada instance aset rig"
+                            )
+                        if track.property == "opacity":
+                            errors.append(
+                                f"$.scenes[{scene_index}].motions[{motion_index}]"
+                                f".tracks[{track_index}].property: "
+                                "opacity node rig belum didukung"
+                            )
+            except MotionError as error:
+                errors.append(
+                    f"$.scenes[{scene_index}].motions[{motion_index}]: {error}"
+                )
+        try:
+            MotionEvaluator(parsed_motions)
+        except MotionError as error:
+            errors.append(f"$.scenes[{scene_index}].motions: {error}")
+
     if errors:
         return sorted(errors)
 

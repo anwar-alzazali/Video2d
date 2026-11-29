@@ -45,6 +45,7 @@ def resolve_body_anchors(
     rig: CharacterRig,
     mapping: Mapping[str, tuple[str, str]],
     pose_id: str | None = None,
+    node_transforms: Mapping[str, object] | None = None,
 ) -> dict[str, tuple[float, float]]:
     """Evaluasi anchor node dengan ID bebas menjadi koordinat dunia.
 
@@ -71,6 +72,7 @@ def resolve_body_anchors(
                 assets_by_node[node_id] = _anchor_asset_from_rig(
                     rig, f"karakter:{rig.definition.id}:{node_id}", node_id,
                     pose_id=pose_id,
+                    node_transforms=node_transforms,
                 )
             except UniversalAnchorError as error:
                 raise AnchorError(str(error)) from error
@@ -90,6 +92,7 @@ def anchor_asset_from_rig(
     node_id: str,
     *,
     pose_id: str | None = None,
+    node_transforms: Mapping[str, object] | None = None,
     instance_matrix: tuple[float, float, float, float, float, float] = (
         1.0, 0.0, 0.0, 1.0, 0.0, 0.0
     ),
@@ -101,6 +104,7 @@ def anchor_asset_from_rig(
         asset_id,
         node_id,
         pose_id=pose_id,
+        node_transforms=node_transforms,
         instance_matrix=instance_matrix,
         metadata=metadata,
     )
@@ -111,11 +115,13 @@ def anchor_assets_for_scene_instance(
     instance: SceneInstance,
     *,
     pose_id: str | None = None,
+    node_transforms: Mapping[str, object] | None = None,
 ) -> dict[str, AnchorAsset]:
     """Adaptasi anchor rig dengan matriks SceneInstance yang dipakai renderer."""
     return _anchor_assets_from_rig(
         rig,
         instance.id,
         pose_id=pose_id,
+        node_transforms=node_transforms,
         instance_matrix=scene_transform_matrix(instance.transform),
     )

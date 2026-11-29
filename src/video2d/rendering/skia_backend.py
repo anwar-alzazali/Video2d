@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from io import BytesIO
+from video2d.characters.model import PoseTransform
 from math import cos, radians, sin
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from PIL import Image, ImageColor
 from video2d.assets import AssetError, AssetRecord, AssetRegistry, instance_world_matrix
 from video2d.characters import CharacterDefinition, CharacterRig
 from video2d.scene import Scene, scene_transform_matrix
+from video2d.motion import Motion, MotionEvaluator, apply_motion_to_scene, node_motion_for_instance
 
 
 class RenderError(ValueError):
@@ -114,11 +116,12 @@ def _render_character(
     rig_asset: AssetRecord,
     scene_transform,
     pose_id: str | None,
+    node_transforms: dict[str, PoseTransform] | None = None,
 ) -> None:
     rig = _load_rig(rig_asset)
     try:
         rig.validate_assets(registry)
-        evaluated = rig.evaluate(pose_id)
+        evaluated = rig.evaluate(pose_id, node_transforms)
     except (AssetError, ValueError) as error:
         raise RenderError(
             f"Rig karakter '{rig.definition.id}' tidak valid: {error}"
@@ -147,12 +150,33 @@ def _render_character(
         )
 
 
+
+def _pose_deltas(values: dict[str, dict[str, float]]) -> dict[str, PoseTransform]:
+    """Ubah track node menjadi delta pose lokal yang dikonsumsi CharacterRig."""
+    result = {}
+    for node_id, properties in values.items():
+        unsupported = set(properties) - {"x", "y", "rotation_deg", "scale_x", "scale_y"}
+        if unsupported:
+            raise RenderError(
+                f"Properti gerak node '{node_id}' belum didukung: {sorted(unsupported)}"
+            )
+        result[node_id] = PoseTransform(
+            x=properties.get("x", 0.0),
+            y=properties.get("y", 0.0),
+            rotation_deg=properties.get("rotation_deg", 0.0),
+            scale_x=properties.get("scale_x", 1.0),
+            scale_y=properties.get("scale_y", 1.0),
+        )
+    return result
+
 def render_scene(
     project: dict,
     scene: dict,
     project_root: Path,
     *,
     character_poses: dict[str, str] | None = None,
+    motion_frame=None,
+    frame: int | None = None,
 ) -> Image.Image:
     """Render satu adegan dengan Skia, lalu kembalikan frame RGBA Pillow.
 
@@ -171,15 +195,39 @@ def render_scene(
     except AssetError as error:
         raise RenderError(str(error)) from error
 
+    if motion_frame is not None and frame is not None:
+        raise RenderError("Gunakan motion_frame atau frame, bukan keduanya.")
+    if frame is not None and scene.get("motions"):
+        try:
+            motions = tuple(Motion.from_dict(item) for item in scene["motions"])
+            motion_frame = MotionEvaluator(motions).evaluate(frame)
+        except ValueError as error:
+            raise RenderError(f"Spesifikasi gerakan adegan tidak valid: {error}") from error
     scene_model = Scene.from_dict(scene)
+    if motion_frame is not None:
+        try:
+            scene_model = apply_motion_to_scene(scene_model, motion_frame)
+        except ValueError as error:
+            raise RenderError(f"Hasil gerakan tidak dapat diterapkan ke Scene: {error}") from error
     poses = character_poses or {}
+    composed_motion = motion_frame.by_target() if motion_frame is not None else {}
     for instance in scene_model.ordered_instances():
         asset = registry.get(instance.asset_id)
+        node_values = (
+            node_motion_for_instance(motion_frame, instance.id, composed_motion)
+            if motion_frame is not None else {}
+        )
         if asset.type == "rig":
             _render_character(
-                canvas, registry, asset, instance.transform, poses.get(instance.id)
+                canvas, registry, asset, instance.transform, poses.get(instance.id),
+                _pose_deltas(node_values),
             )
             continue
+        if node_values:
+            raise RenderError(
+                f"Target node gerakan hanya dapat digunakan pada instance rig: "
+                f"'{instance.id}'."
+            )
 
         visual = _load_asset(asset)
         transform = instance.transform
