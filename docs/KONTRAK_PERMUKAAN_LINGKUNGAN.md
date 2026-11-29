@@ -2,7 +2,7 @@
 
 ## Tujuan
 
-Environment System menyediakan geometri permukaan yang dapat menjadi kandidat kontak/pijakan. Kontrak ini tidak mengambil alih Universal Anchor, Motion, IK, Character Rig, atau renderer.
+Environment System mendeklarasikan geometri permukaan yang dapat dipakai modul pemilik perilaku kontak pada tahap integrasi berikutnya. Kontrak ini hanya menyediakan data geometri dan resolusinya; tidak mengambil alih Universal Anchor, Motion, IK, Character Rig, atau renderer.
 
 ## Model
 
@@ -24,12 +24,12 @@ Koordinat lokal permukaan memakai ruang piksel aset dari sudut kiri-atas, sama d
 
 Deklarasi `surfaces` bersifat opsional dan kompatibel dengan definisi lingkungan lama. Tidak ada perubahan versi skema proyek utama.
 
-## Batas integrasi saat ini
+## Batas tanggung jawab tahap ini
 
 - Permukaan adalah segmen garis lurus 2D, bukan mesh, polygon collider, atau sistem fisika.
-- Belum ada pencarian kandidat berdasarkan posisi kaki, tag, normal, jarak, maupun kompatibilitas karakter.
-- Belum ada pemilihan pijakan, retensi kontak, solver constraint, IK otomatis, atau Motion foot lock.
-- Belum ada perubahan pada pipeline render; renderer tetap hanya menggambar transformasi yang diberikan.
+- Modul Environment tidak mencari kandidat pijakan, menentukan target kontak, atau memilih permukaan berdasarkan posisi kaki.
+- Modul Environment tidak mengikat Universal Anchor karakter, menyimpan/meretensi kontak, menjalankan solver constraint, IK, atau Motion foot lock.
+- Tidak ada perubahan pada pipeline render; renderer tetap hanya menggambar transformasi yang diberikan.
 
 ## Gerbang penerimaan
 
@@ -37,7 +37,7 @@ Deklarasi `surfaces` bersifat opsional dan kompatibel dengan definisi lingkungan
 2. Transformasi affine menghasilkan titik dunia yang benar.
 3. Interpolasi tinggi konsisten untuk segmen dengan arah maju maupun terbalik.
 4. Segmen vertikal tidak menghasilkan nilai tinggi tunggal untuk X.
-5. Kasus di luar rentang segmen tidak dianggap sebagai kontak.
-6. Permukaan bidang mengikuti matriks transformasi yang sama dengan gambar bidang saat dirender.
+5. Permukaan bidang mengikuti matriks transformasi yang sama dengan gambar bidang saat dirender.
+6. Definisi lingkungan lama tanpa properti `surfaces` tetap dapat dibaca.
 
 Pengujian berada di `tests/test_environment_surfaces.py` dan `tests/test_environment.py`.
