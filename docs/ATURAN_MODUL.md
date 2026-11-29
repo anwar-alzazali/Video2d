@@ -31,7 +31,14 @@ Sebelum menambahkan fitur:
 
 Jangan membuat modul baru hanya untuk membungkus satu fungsi tanpa alasan arsitektural.
 
-## 3. Kontrak Video Output\n\n- `video2d.encoding.FrameSequence` adalah pemilik urutan frame proyek; ia memakai `video2d.timeline` dan `video2d.rendering.render_scene`, bukan menyalin evaluator Motion.\n- `video2d.encoding.FFmpegEncoder` hanya menerima frame RGBA beserta metadata FPS/dimensi; ia tidak boleh mengimpor Scene, AssetRegistry, Character, Motion, atau modul renderer.\n- Encoder mengalirkan frame satu per satu, memeriksa jumlah/urutan/dimensi, dan menulis output sementara sebelum mengganti berkas tujuan.\n- Audio/mixing tidak termasuk kontrak Video Output Tahap 8.\n\n## 4. Pemisahan data dan instance
+## 3. Kontrak Video Output
+
+- `video2d.encoding.FrameSequence` adalah pemilik urutan frame proyek; ia memakai `video2d.timeline` dan `video2d.rendering.render_scene`, bukan menyalin evaluator Motion.
+- `video2d.encoding.FFmpegEncoder` hanya menerima frame RGBA beserta metadata FPS/dimensi; ia tidak boleh mengimpor Scene, AssetRegistry, Character, Motion, atau modul renderer.
+- Encoder mengalirkan frame satu per satu, memeriksa jumlah/urutan/dimensi, dan menulis output sementara sebelum mengganti berkas tujuan.
+- Audio/mixing tidak termasuk kontrak Video Output Tahap 8.
+
+## 4. Pemisahan data dan instance
 
 - Definisi aset disimpan terpisah dari instance aset di adegan.
 - Definisi rig karakter terpisah dari instance karakter.
