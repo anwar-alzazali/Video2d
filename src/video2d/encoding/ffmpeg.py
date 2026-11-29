@@ -9,6 +9,9 @@ import tempfile
 from math import isfinite
 from pathlib import Path
 
+import numpy as np
+
+from video2d.audio import AudioMix
 from video2d.encoding.frame_sequence import FrameSequence
 
 
@@ -17,10 +20,10 @@ class VideoOutputError(RuntimeError):
 
 
 class FFmpegEncoder:
-    """Mengemas FrameSequence menjadi MP4 tanpa audio.
+    """Mengemas FrameSequence menjadi MP4, dengan audio PCM opsional.
 
-    Setiap frame ditulis ke stdin FFmpeg sebagai RGBA. Berkas sementara berada
-    pada direktori tujuan dan baru menggantikan output setelah encoding sukses.
+    Frame RGBA dialirkan melalui stdin; mix audio disediakan sebagai PCM
+    sementara. Output final hanya diganti setelah seluruh encoding sukses.
     """
 
     def __init__(
@@ -55,6 +58,7 @@ class FFmpegEncoder:
         output_path: str | Path,
         *,
         overwrite: bool = False,
+        audio: AudioMix | None = None,
     ) -> Path:
         if not isinstance(sequence, FrameSequence):
             raise VideoOutputError("Encoder hanya menerima FrameSequence.")
@@ -88,6 +92,29 @@ class FFmpegEncoder:
             if sequence.width % 2 == 0 and sequence.height % 2 == 0
             else "yuv444p"
         )
+        audio_temporary: Path | None = None
+        if audio is not None:
+            if not isinstance(audio, AudioMix):
+                raise VideoOutputError("Audio harus berupa AudioMix.")
+            expected_samples = sequence.timeline.frame_to_sample(
+                sequence.total_frames, audio.sample_rate,
+            )
+            if len(audio.samples) != expected_samples:
+                raise VideoOutputError(
+                    f"Jumlah sampel audio tidak sesuai Timeline: {len(audio.samples)}, "
+                    f"diharapkan {expected_samples}."
+                )
+            audio_descriptor, audio_name = tempfile.mkstemp(
+                prefix=f".{output.stem}.", suffix=".f32", dir=output.parent,
+            )
+            os.close(audio_descriptor)
+            audio_temporary = Path(audio_name)
+            try:
+                np.asarray(audio.samples, dtype="<f4").tofile(audio_temporary)
+            except Exception:
+                audio_temporary.unlink(missing_ok=True)
+                raise
+
         command = [
             executable,
             "-hide_banner",
@@ -98,11 +125,23 @@ class FFmpegEncoder:
             "-video_size", f"{sequence.width}x{sequence.height}",
             "-framerate", str(sequence.fps),
             "-i", "pipe:0",
-            "-an",
+            *(
+                [
+                    "-f", "f32le", "-ar", str(audio.sample_rate), "-ac", "2",
+                    "-i", str(audio_temporary), "-map", "0:v:0", "-map", "1:a:0",
+                ]
+                if audio is not None and audio_temporary is not None
+                else ["-an"]
+            ),
             "-frames:v", str(sequence.total_frames),
             "-c:v", "libx264",
             "-preset", self.preset,
             "-crf", str(self.crf),
+            *(
+                ["-c:a", "aac", "-b:a", "192k", "-ar", str(audio.sample_rate), "-ac", "2"]
+                if audio is not None
+                else []
+            ),
             "-pix_fmt", pixel_format,
             "-movflags", "+faststart",
             "-f", "mp4",
@@ -181,3 +220,5 @@ class FFmpegEncoder:
                 process.kill()
                 process.wait()
             temporary.unlink(missing_ok=True)
+            if audio_temporary is not None:
+                audio_temporary.unlink(missing_ok=True)

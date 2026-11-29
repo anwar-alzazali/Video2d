@@ -1,6 +1,6 @@
 # Kontrak dan Desain Tahap 10 — Audio System
 
-Status: rancangan normatif untuk implementasi; belum diimplementasikan.  
+Status: kontrak normatif; implementasi awal tersedia pada cabang `tahap-10-audio-system` dan menunggu audit/CI.  
 Versi dokumen: 1.0.0.
 
 ## 1. Tujuan dan batas
@@ -107,6 +107,42 @@ Properti audio merupakan properti opsional. Jika ada, ia hanya mendeskripsikan s
 Rekomendasi: properti audio diperkenalkan pada versi proyek minor berikutnya, 1.2.0. Validator 1.0.0/1.1.0 tidak diubah maknanya. Jangan menyisipkan properti baru ke kontrak versi lama tanpa aturan kompatibilitas eksplisit. Versi dokumen kontrak Audio System (1.0.0) berbeda dari versi proyek JSON. Perubahan semantik audio yang tidak kompatibel memerlukan versi kontrak/proyek baru; penambahan opsional kompatibel memakai versi minor berikutnya.
 
 Dokumen ini tidak mengubah JSON Schema. Properti, validator, migrasi, dan kode hanya boleh dibuat pada sesi implementasi terpisah setelah keputusan versi disetujui.
+
+### 7.1 Bentuk data proyek 1.2.0
+
+Bentuk eksternal yang dipakai implementasi awal:
+
+```json
+{
+  "version": "1.2.0",
+  "audio": {
+    "sources": [
+      {
+        "id": "narasi_utama",
+        "path": "audio/narasi.wav",
+        "source_in_seconds": 0,
+        "source_out_seconds": 12.5,
+        "start_frame": 30,
+        "gain": 0.8,
+        "markers": [
+          {
+            "id": "kata_001",
+            "source_time_seconds": 1.25,
+            "kind": "word_start",
+            "label": "kata pertama"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Properti `audio` berada pada tingkat atas proyek dan opsional pada versi 1.2.0. `audio.sources` adalah daftar sumber lokal. `path` relatif terhadap root proyek; `source_in_seconds` inklusif; `source_out_seconds` eksklusif; `start_frame` absolut pada Timeline; `gain` adalah pengali amplitudo linear; `markers` opsional. Properti audio ditolak pada versi 1.0.0 dan 1.1.0. Proyek lama tanpa audio tetap memakai jalur ekspor lama.
+
+### 7.2 Keputusan implementasi awal
+
+Untuk iterasi pertama, rekomendasi pada tabel keputusan diterapkan: AAC-LC 48 kHz stereo; sumber mono/stereo (mono diduplikasi); versi proyek 1.2.0; dan ekspor ditolak bila peak sampel mix melewati ±1,0. Keputusan ini tidak menambahkan normalisasi, limiter, atau pemrosesan dinamis.
 
 ## 8. Rencana verifikasi implementasi
 

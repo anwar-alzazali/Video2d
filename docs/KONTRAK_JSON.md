@@ -4,7 +4,7 @@
 
 Kontrak proyek versi `1.0.0` dan `1.1.0` tersedia sebagai JSON Schema Draft 2020-12 di `src/video2d/schema/project.schema.json`. Skema ini adalah sumber kebenaran untuk struktur data kedua versi. Dokumen ini menjelaskan aturan semantik dan batas dukungan.
 
-Versi `1.0.0` tetap dipertahankan tanpa properti gerakan. Versi `1.1.0` menambahkan `motions` pada setiap adegan. Proyek yang memakai gerakan wajib menyatakan versi `1.1.0`; tidak ada migrasi diam-diam.
+Versi `1.0.0` tetap dipertahankan tanpa properti gerakan. Versi `1.1.0` menambahkan `motions` pada setiap adegan. Versi `1.2.0` mempertahankan `motions` dan mengizinkan properti tingkat atas `audio` yang opsional. Proyek yang memakai gerakan wajib menyatakan versi minimal `1.1.0`; proyek yang memakai audio wajib menyatakan versi `1.2.0`; tidak ada migrasi diam-diam.
 
 ## 2. Prinsip
 
@@ -19,12 +19,12 @@ Versi `1.0.0` tetap dipertahankan tanpa properti gerakan. Versi `1.1.0` menambah
 ## 3. Struktur tingkat atas
 
 Dokumen berisi:
-- `version`: `1.0.0` atau `1.1.0`;
+- `version`: `1.0.0`, `1.1.0`, atau `1.2.0`;
 - `project`: ukuran kanvas, frame rate, dan warna latar opsional;
 - `assets`: daftar definisi aset;
 - `scenes`: daftar adegan yang dieksekusi berurutan sesuai urutan array.
 
-Versi `1.0.0` belum memiliki properti `timeline`, `audio`, atau gerakan. Versi `1.1.0` menambahkan `motions` pada objek adegan; timeline global dan audio tetap belum didukung.
+Versi `1.0.0` belum memiliki properti `timeline`, `audio`, atau gerakan. Versi `1.1.0` menambahkan `motions` pada objek adegan. Versi `1.2.0` mempertahankan `motions` dan menambahkan properti `audio` opsional; timeline global eksplisit tetap belum menjadi properti JSON.
 
 ## 4. Waktu dan frame
 
@@ -115,6 +115,19 @@ Validator JSON tidak membuka file aset. Setelah spesifikasi lolos validasi, Asse
 Setiap adegan versi `1.1.0` dapat memiliki `motions`, yaitu daftar objek dengan `id`, `duration_frames`, dan `tracks`. Track menentukan `target_instance`, `target_node` opsional, `property`, `priority`, `blend`, dan daftar `keyframes`. Properti yang didukung adalah `x`, `y`, `rotation_deg`, `scale_x`, `scale_y`, dan `opacity`. Interpolasi: `step`, `linear`, `ease_in`, `ease_out`, dan `ease_in_out`. `replace` menetapkan nilai sesuai prioritas; `add` hanya tersedia untuk posisi dan rotasi, lalu menambahkan offset setelah nilai replace pada prioritas yang sama. Skala dan opacity hanya mendukung replace. Konflik `replace` pada target/properti/prioritas sama ditolak.
 
 Waktu keyframe adalah indeks frame integer lokal adegan. Nilai sebelum keyframe pertama dan setelah keyframe terakhir ditahan pada nilai batas. Track instance mengubah transformasi Scene; track node rig adalah delta transformasi lokal yang dikomposisikan dengan pose dasar. Gerakan node hanya didukung pada instance rig.
+
+## 10.1 Audio pada kontrak 1.2.0
+
+Properti tingkat atas `audio` opsional dan hanya diterima pada versi proyek `1.2.0`. Bentuknya:
+
+- `audio.sources`: array minimal satu sumber bila objek `audio` dicantumkan.
+- Setiap sumber memuat `id`, `path`, `source_in_seconds`, `source_out_seconds`, dan `start_frame`; `gain` opsional (default 1.0), `markers` opsional.
+- `path` adalah path relatif lokal terhadap root proyek, tidak boleh URL, absolut, atau traversal.
+- Rentang sumber setengah terbuka `[source_in_seconds, source_out_seconds)`; akhir harus lebih besar dari awal.
+- `start_frame` adalah frame absolut Timeline. Gain adalah pengali linear non-negatif.
+- Marker memuat `id`, `source_time_seconds`, `kind`, dan `label` opsional. ID marker unik dalam sumber.
+
+Validator memeriksa bentuk, versi, ID, rentang, dan keamanan path. Audio System memeriksa keberadaan/isi berkas, metadata stream, batas durasi sumber, dan kemampuan dekode. Detail pemetaan sampel, mixing, serta encoding berada di [TAHAP_10_AUDIO.md](TAHAP_10_AUDIO.md).
 
 ## 11. Hal yang ditunda
 
