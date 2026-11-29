@@ -1,0 +1,49 @@
+{
+  "character_format_version": "1.0.0",
+  "id": "karakter-demo",
+  "root_node": "badan",
+  "nodes": [
+    {
+      "id": "badan",
+      "asset": "badan",
+      "x": 40,
+      "y": 14,
+      "pivot": {"x": 40, "y": 14},
+      "geometry": {"width": 80, "height": 120}
+    },
+    {
+      "id": "kepala",
+      "parent": "badan",
+      "asset": "kepala",
+      "x": 40,
+      "y": 14,
+      "pivot": {"x": 32, "y": 70},
+      "geometry": {"width": 64, "height": 72}
+    },
+    {
+      "id": "lengan-atas-kiri",
+      "parent": "badan",
+      "asset": "lengan-atas",
+      "x": 15,
+      "y": 14,
+      "pivot": {"x": 12, "y": 12},
+      "geometry": {"width": 24, "height": 70}
+    },
+    {
+      "id": "lengan-bawah-kiri",
+      "parent": "lengan-atas-kiri",
+      "asset": "lengan-bawah",
+      "x": 12,
+      "y": 58,
+      "pivot": {"x": 11, "y": 11},
+      "geometry": {"width": 22, "height": 70}
+    }
+  ],
+  "poses": {
+    "netral": {},
+    "salam": {
+      "lengan-atas-kiri": {"rotation_deg": -15},
+      "lengan-bawah-kiri": {"rotation_deg": -25}
+    }
+  }
+}
