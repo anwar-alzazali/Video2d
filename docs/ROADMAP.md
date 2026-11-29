@@ -96,12 +96,12 @@ Kamera tidak termasuk implementasi Motion System pada PR #16 dan tetap menjadi p
 
 ## Tahap 6 — Environment dan Effects
 
-**Status: 6A SELESAI DAN TERVERIFIKASI DI MAIN.** PR #18 digabung pada commit `8895ba429960107b38006a23e984c409c3961254`; CI PR run `46217959663` dan CI main run `46218174859` lulus untuk `test` dan `benchmark`. 6C selesai dan terverifikasi di main melalui PR #19 (commit merge `9a3d5f964d5c2abb644d46c3094ce840a1f8a9f5`; CI PR run `46218550735` dan CI main run `46218664825` lulus untuk `test` dan `benchmark`; artefak bayangan/mask diperiksa). 6D sedang diimplementasikan pada cabang `tahap-6d-particles-deterministik`; 6B tetap menunggu Camera System. Lihat `docs/TAHAP_6_ENVIRONMENT_EFFECTS.md` untuk batas lingkup, dependensi, kontrak, dan gerbang penerimaan tiap bagian.
+**Status: 6A SELESAI DAN TERVERIFIKASI DI MAIN.** PR #18 digabung pada commit `8895ba429960107b38006a23e984c409c3961254`; CI PR run `46217959663` dan CI main run `46218174859` lulus untuk `test` dan `benchmark`. 6C selesai dan terverifikasi di main melalui PR #19 (commit merge `9a3d5f964d5c2abb644d46c3094ce840a1f8a9f5`; CI PR run `46218550735` dan CI main run `46218664825` lulus untuk `test` dan `benchmark`; artefak bayangan/mask diperiksa). 6D selesai dan terverifikasi di `main` melalui PR #20 (commit merge `0bd638cbb0a0950c1d6f6322ef3a3eb34e946ff7`; CI PR run `46218873837` dan CI main run `46218975230` lulus untuk `test` dan `benchmark`; artefak partikel frame 0, 15, 30, 45, dan 59 telah diperiksa). 6B masih menunggu kontrak Camera System; pekerjaan kontrak dimulai pada cabang `tahap-6b-camera-contract`. Lihat `docs/TAHAP_6_ENVIRONMENT_EFFECTS.md` untuk batas lingkup, dependensi, kontrak, dan gerbang penerimaan tiap bagian.
 
 - [x] 6A — Environment System: bidang dan kedalaman statis.
 - [ ] 6B — Kedalaman tampilan dan parallax (menunggu kontrak Camera System).
 - [x] 6C — Effects System: bayangan dan mask.
-- [ ] 6D — Effects System: partikel deterministik (implementasi pada cabang `tahap-6d-particles-deterministik`; belum diterima).
+- [x] 6D — Effects System: partikel deterministik.
 
 **Gerbang:** beberapa lingkungan dapat dirakit dari aset dan parameter tanpa mengubah core; efek dievaluasi deterministik dan dirender melalui Skia.
 
