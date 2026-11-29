@@ -10,7 +10,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from video2d.motion import Motion, MotionError
+from video2d.motion import Motion, MotionError, MotionEvaluator
 
 
 def load_schema(schema_path: Path | None = None) -> dict[str, Any]:
@@ -95,13 +95,27 @@ def validate_project(
             errors.append(
                 f"$.scenes[{scene_index}].motions: gerakan memerlukan kontrak 1.1.0"
             )
+        parsed_motions = []
+        known_instances = {item["id"] for item in scene["instances"]}
         for motion_index, motion_data in enumerate(motions):
             try:
-                Motion.from_dict(motion_data)
+                motion = Motion.from_dict(motion_data)
+                parsed_motions.append(motion)
+                for track_index, track in enumerate(motion.tracks):
+                    if track.target_instance not in known_instances:
+                        errors.append(
+                            f"$.scenes[{scene_index}].motions[{motion_index}]"
+                            f".tracks[{track_index}].target_instance: "
+                            f"instance '{track.target_instance}' tidak ditemukan"
+                        )
             except MotionError as error:
                 errors.append(
                     f"$.scenes[{scene_index}].motions[{motion_index}]: {error}"
                 )
+        try:
+            MotionEvaluator(parsed_motions)
+        except MotionError as error:
+            errors.append(f"$.scenes[{scene_index}].motions: {error}")
 
     if errors:
         return sorted(errors)
