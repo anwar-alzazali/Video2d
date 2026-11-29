@@ -210,10 +210,11 @@ def render_scene(
         except ValueError as error:
             raise RenderError(f"Hasil gerakan tidak dapat diterapkan ke Scene: {error}") from error
     poses = character_poses or {}
+    composed_motion = motion_frame.by_target() if motion_frame is not None else {}
     for instance in scene_model.ordered_instances():
         asset = registry.get(instance.asset_id)
         node_values = (
-            node_motion_for_instance(motion_frame, instance.id)
+            node_motion_for_instance(motion_frame, instance.id, composed_motion)
             if motion_frame is not None else {}
         )
         if asset.type == "rig":
