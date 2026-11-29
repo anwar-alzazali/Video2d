@@ -70,14 +70,16 @@ def main() -> None:
     probe = subprocess.run(
         [
             "ffprobe", "-v", "error", "-select_streams", "v:0",
-            "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_frames",
+            "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames:format=duration",
             "-of", "json", str(video_path),
         ],
         check=True,
         capture_output=True,
         text=True,
     )
-    stream = json.loads(probe.stdout)["streams"][0]
+    probe_data = json.loads(probe.stdout)
+    stream = probe_data["streams"][0]
+    duration_actual = float(probe_data["format"]["duration"])
     report = {
         "benchmark": "video2d-video-output-prototype",
         "runner": os.environ.get("RUNNER_NAME", "GitHub Actions ubuntu-latest"),
@@ -88,6 +90,7 @@ def main() -> None:
         "frames": 60,
         "fps": 30,
         "duration_seconds_expected": 2.0,
+        "duration_seconds_actual": duration_actual,
         "encode_wall_seconds": round(elapsed, 4),
         "throughput_frames_per_second": round(60 / elapsed, 2),
         "output_bytes": video_path.stat().st_size,
@@ -95,11 +98,14 @@ def main() -> None:
         "probe": stream,
     }
     if (
-        stream.get("codec_name") != "h264"
+        len(probe_data.get("streams", [])) != 1
+        or stream.get("codec_type") != "video"
+        or stream.get("codec_name") != "h264"
         or stream.get("width") != 320
         or stream.get("height") != 180
         or stream.get("r_frame_rate") != "30/1"
         or int(stream.get("nb_frames", 0)) != 60
+        or abs(duration_actual - 2.0) > 0.02
     ):
         raise SystemExit(f"Metadata video tidak sesuai kontrak: {stream}")
 
