@@ -8,8 +8,14 @@
       "asset": "badan",
       "x": 40,
       "y": 14,
-      "pivot": {"x": 40, "y": 14},
-      "geometry": {"width": 80, "height": 120}
+      "pivot": {
+        "x": 40,
+        "y": 14
+      },
+      "geometry": {
+        "width": 80,
+        "height": 120
+      }
     },
     {
       "id": "kepala",
@@ -17,8 +23,14 @@
       "asset": "kepala",
       "x": 40,
       "y": 14,
-      "pivot": {"x": 32, "y": 70},
-      "geometry": {"width": 64, "height": 72}
+      "pivot": {
+        "x": 32,
+        "y": 70
+      },
+      "geometry": {
+        "width": 64,
+        "height": 72
+      }
     },
     {
       "id": "lengan-atas-kiri",
@@ -26,8 +38,14 @@
       "asset": "lengan-atas",
       "x": 15,
       "y": 14,
-      "pivot": {"x": 12, "y": 12},
-      "geometry": {"width": 24, "height": 70}
+      "pivot": {
+        "x": 12,
+        "y": 12
+      },
+      "geometry": {
+        "width": 24,
+        "height": 70
+      }
     },
     {
       "id": "lengan-bawah-kiri",
@@ -35,15 +53,89 @@
       "asset": "lengan-bawah",
       "x": 12,
       "y": 58,
-      "pivot": {"x": 11, "y": 11},
-      "geometry": {"width": 22, "height": 70}
+      "pivot": {
+        "x": 11,
+        "y": 11
+      },
+      "geometry": {
+        "width": 22,
+        "height": 70
+      }
+    },
+    {
+      "id": "paha-kiri",
+      "parent": "badan",
+      "asset": "paha",
+      "x": 26,
+      "y": 104,
+      "pivot": {
+        "x": 14,
+        "y": 14
+      },
+      "render_order": 1,
+      "geometry": {
+        "width": 28,
+        "height": 90
+      }
+    },
+    {
+      "id": "betis-kiri",
+      "parent": "paha-kiri",
+      "asset": "betis",
+      "x": 14,
+      "y": 76,
+      "pivot": {
+        "x": 22,
+        "y": 13
+      },
+      "render_order": 2,
+      "geometry": {
+        "width": 44,
+        "height": 96
+      }
+    },
+    {
+      "id": "paha-kanan",
+      "parent": "badan",
+      "asset": "paha",
+      "x": 54,
+      "y": 104,
+      "pivot": {
+        "x": 14,
+        "y": 14
+      },
+      "render_order": 1,
+      "geometry": {
+        "width": 28,
+        "height": 90
+      }
+    },
+    {
+      "id": "betis-kanan",
+      "parent": "paha-kanan",
+      "asset": "betis",
+      "x": 14,
+      "y": 76,
+      "pivot": {
+        "x": 22,
+        "y": 13
+      },
+      "render_order": 2,
+      "geometry": {
+        "width": 44,
+        "height": 96
+      }
     }
   ],
   "poses": {
     "netral": {},
     "salam": {
-      "lengan-atas-kiri": {"rotation_deg": -15},
-      "lengan-bawah-kiri": {"rotation_deg": -25}
+      "lengan-atas-kiri": {
+        "rotation_deg": -15
+      },
+      "lengan-bawah-kiri": {
+        "rotation_deg": -25
+      }
     }
   }
 }
