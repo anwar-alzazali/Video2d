@@ -53,3 +53,7 @@ Sinyal audio uji dibuat secara sintetis saat tes berjalan; tidak memakai rekaman
 PR #32 berhasil digabung dengan squash pada commit `c9344bd5773e81f0c3671c3af8ff6f184b5abdf7`. CI pasca-merge main run #1081 (`46230494000`) sukses untuk `test` dan `benchmark`. Pada commit PR terakhir, 279 tes lulus dan kedua job CI sukses.
 
 Tes pemetaan frame-ke-sampel diperluas untuk seluruh FPS kontrak: 24, 25, 30, 48, 50, dan 60, pada sample rate 44.100 serta 48.000 Hz. Perubahan pengujian dan penyelarasan status roadmap ini merupakan penutupan dokumentasi/verifikasi, bukan perubahan runtime.
+
+## Status roadmap final
+
+PR #33 memperluas uji pemetaan sampel ke seluruh FPS kontrak. CI pasca-merge dokumentasi/tes pada main run #1085 (`46230685302`) sukses dengan 285 tes dan benchmark. Status Tahap 10 pada roadmap kini menandai seluruh kriteria penerimaan sebagai terpenuhi.
