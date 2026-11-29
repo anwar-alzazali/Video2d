@@ -54,10 +54,23 @@ def _project(root: Path) -> dict:
     }
 
 
-def test_cache_mempertahankan_keluaran_pixel_identik(tmp_path: Path):
+def test_cache_mempertahankan_keluaran_pixel_identik(tmp_path: Path, monkeypatch):
+    import video2d.rendering.skia_backend as backend
+
     project = _project(tmp_path)
+    dekode = []
+    asli = backend._load_asset
+
+    def lacak_dekode(asset, asset_cache=None):
+        kunci = (asset.type, str(asset.path))
+        if asset_cache is None or kunci not in asset_cache:
+            dekode.append(kunci)
+        return asli(asset, asset_cache)
+
+    monkeypatch.setattr(backend, "_load_asset", lacak_dekode)
     sequence = FrameSequence.from_project(project, tmp_path)
     hasil_cache = [frame.image.tobytes() for frame in sequence]
+    assert len(dekode) == 1
 
     timeline = ProjectTimeline.from_project(project)
     adegan = {scene["id"]: scene for scene in project["scenes"]}
