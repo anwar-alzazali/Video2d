@@ -125,8 +125,13 @@ class ProjectTimeline:
 
     fps: int
     scenes: tuple[SceneSpan, ...]
+    project_id: str | None = None
 
     def __post_init__(self) -> None:
+        if self.project_id is not None and (
+            not isinstance(self.project_id, str) or not self.project_id.strip()
+        ):
+            raise TimelineError("ID proyek harus berupa teks non-kosong bila diisi.")
         if isinstance(self.fps, bool) or not isinstance(self.fps, int) or self.fps not in FRAME_RATES:
             raise TimelineError(f"FPS tidak didukung: {self.fps}. Pilihan: {sorted(FRAME_RATES)}.")
         if not self.scenes:
@@ -143,7 +148,9 @@ class ProjectTimeline:
             cursor = scene.end_frame
 
     @classmethod
-    def from_scenes(cls, fps: int, scenes: Iterable[Any]) -> "ProjectTimeline":
+    def from_scenes(
+        cls, fps: int, scenes: Iterable[Any], *, project_id: str | None = None,
+    ) -> "ProjectTimeline":
         """Bangun rentang dari urutan Scene atau mapping data adegan."""
         spans = []
         cursor = 0
@@ -158,7 +165,24 @@ class ProjectTimeline:
             span = SceneSpan(scene_id, order, cursor, duration)
             spans.append(span)
             cursor = span.end_frame
-        return cls(fps=fps, scenes=tuple(spans))
+        return cls(fps=fps, scenes=tuple(spans), project_id=project_id)
+
+    @classmethod
+    def from_project(
+        cls, project: Mapping[str, Any], *, project_id: str | None = None,
+    ) -> "ProjectTimeline":
+        """Bangun Timeline dari mapping proyek tanpa memperluas JSON Schema."""
+        if not isinstance(project, Mapping):
+            raise TimelineError("Data proyek harus berupa mapping.")
+        settings = project.get("project")
+        scenes = project.get("scenes")
+        if not isinstance(settings, Mapping):
+            raise TimelineError("Bagian project wajib berupa mapping.")
+        if "fps" not in settings:
+            raise TimelineError("Frame rate project.fps wajib diisi.")
+        if not isinstance(scenes, (list, tuple)):
+            raise TimelineError("Daftar scenes proyek wajib berupa array.")
+        return cls.from_scenes(settings["fps"], scenes, project_id=project_id)
 
     @property
     def total_frames(self) -> int:
