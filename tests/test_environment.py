@@ -99,4 +99,6 @@ def test_environment_planes_render_through_scene_and_skia(tmp_path):
         })),),
     )
     assert frame.getpixel((3, 3)) == (200, 100, 50, 255)
-    assert frame.getpixel((7, 3)) == (10, 20, 30, 255)
+    # Anchor default (0.5, 0.5) memetakan pusat bidang ke posisi x/y.
+    # Titik (0, 0) berada di dalam latar dan di luar bidang depan.
+    assert frame.getpixel((0, 0)) == (10, 20, 30, 255)
