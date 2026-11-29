@@ -2,9 +2,9 @@
 
 ## 1. Status
 
-Kontrak proyek versi `1.0.0` tersedia sebagai JSON Schema Draft 2020-12 di `src/video2d/schema/project.schema.json`. Skema ini adalah sumber kebenaran untuk struktur data versi tersebut. Dokumen ini menjelaskan aturan semantik dan batas dukungan.
+Kontrak proyek versi `1.0.0` dan `1.1.0` tersedia sebagai JSON Schema Draft 2020-12 di `src/video2d/schema/project.schema.json`. Skema ini adalah sumber kebenaran untuk struktur data kedua versi. Dokumen ini menjelaskan aturan semantik dan batas dukungan.
 
-Versi `1.0.0` adalah kontrak awal fondasi, bukan janji bahwa seluruh fitur animasi sudah diimplementasikan.
+Versi `1.0.0` tetap dipertahankan tanpa properti gerakan. Versi `1.1.0` menambahkan `motions` pada setiap adegan. Proyek yang memakai gerakan wajib menyatakan versi `1.1.0`; tidak ada migrasi diam-diam.
 
 ## 2. Prinsip
 
@@ -19,12 +19,12 @@ Versi `1.0.0` adalah kontrak awal fondasi, bukan janji bahwa seluruh fitur anima
 ## 3. Struktur tingkat atas
 
 Dokumen berisi:
-- `version`: harus `1.0.0`;
+- `version`: `1.0.0` atau `1.1.0`;
 - `project`: ukuran kanvas, frame rate, dan warna latar opsional;
 - `assets`: daftar definisi aset;
 - `scenes`: daftar adegan yang dieksekusi berurutan sesuai urutan array.
 
-Versi awal belum memiliki properti `timeline` atau `audio` tingkat atas. Keduanya akan dirancang saat kebutuhan timeline multiadegan dan sinkronisasi audio masuk tahap implementasi terkait.
+Versi `1.0.0` belum memiliki properti `timeline`, `audio`, atau gerakan. Versi `1.1.0` menambahkan `motions` pada objek adegan; timeline global dan audio tetap belum didukung.
 
 ## 4. Waktu dan frame
 
@@ -110,7 +110,7 @@ JSON Schema memeriksa bentuk dan rentang nilai. Validator Python juga memeriksa 
 
 Validator JSON tidak membuka file aset. Setelah spesifikasi lolos validasi, AssetRegistry memeriksa keberadaan file dan memastikan path hasil resolusi tetap berada di dalam root proyek. Pemeriksaan isi SVG, dimensi raster, metadata warna, dan struktur rig belum termasuk kemampuan registry tahap ini.
 
-## 10. Hal yang ditunda
+## 10. Gerakan pada kontrak 1.1.0\n\nSetiap adegan versi `1.1.0` dapat memiliki `motions`, yaitu daftar objek dengan `id`, `duration_frames`, dan `tracks`. Track menentukan `target_instance`, `target_node` opsional, `property`, `priority`, `blend`, dan daftar `keyframes`. Properti yang didukung adalah `x`, `y`, `rotation_deg`, `scale_x`, `scale_y`, dan `opacity`. Interpolasi: `step`, `linear`, `ease_in`, `ease_out`, dan `ease_in_out`. `replace` memilih nilai berdasarkan prioritas; `add` menambahkan offset secara deterministik. Konflik `replace` pada target/properti/prioritas sama ditolak.\n\nWaktu keyframe adalah indeks frame integer lokal adegan. Nilai sebelum keyframe pertama dan setelah keyframe terakhir ditahan pada nilai batas. Track instance mengubah transformasi Scene; track node rig adalah delta transformasi lokal yang dikomposisikan dengan pose dasar. Gerakan node hanya didukung pada instance rig.\n\n## 11. Hal yang ditunda
 
 - skema internal rig dan hierarki tulang;
 - track keyframe dan kurva interpolasi;
@@ -122,7 +122,7 @@ Validator JSON tidak membuka file aset. Setelah spesifikasi lolos validasi, Asse
 
 Hal-hal tersebut tidak boleh disisipkan sebagai properti bebas sebelum kontraknya dirancang dan diuji.
 
-## 11. Kepemilikan dan adapter Universal Anchor
+## 12. Kepemilikan dan adapter Universal Anchor
 
 Keputusan audit B: **pembungkus sah, didokumentasikan**. Implementasi kontrak anchor universal hanya dimiliki oleh `video2d.titik_kait`. Modul `video2d.characters.anchors` bukan pemilik implementasi kedua; modul itu adalah batas kompatibilitas untuk API karakter lama.
 
