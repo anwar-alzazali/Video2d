@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from io import BytesIO
+from video2d.characters.model import PoseTransform
 from math import cos, radians, sin
 from pathlib import Path
 
@@ -114,11 +115,12 @@ def _render_character(
     rig_asset: AssetRecord,
     scene_transform,
     pose_id: str | None,
+    node_transforms: dict[str, PoseTransform] | None = None,
 ) -> None:
     rig = _load_rig(rig_asset)
     try:
         rig.validate_assets(registry)
-        evaluated = rig.evaluate(pose_id)
+        evaluated = rig.evaluate(pose_id, node_transforms)
     except (AssetError, ValueError) as error:
         raise RenderError(
             f"Rig karakter '{rig.definition.id}' tidak valid: {error}"
@@ -147,12 +149,32 @@ def _render_character(
         )
 
 
+
+def _pose_deltas(values: dict[str, dict[str, float]]) -> dict[str, PoseTransform]:
+    """Ubah track node menjadi delta pose lokal yang dikonsumsi CharacterRig."""
+    result = {}
+    for node_id, properties in values.items():
+        unsupported = set(properties) - {"x", "y", "rotation_deg", "scale_x", "scale_y"}
+        if unsupported:
+            raise RenderError(
+                f"Properti gerak node '{node_id}' belum didukung: {sorted(unsupported)}"
+            )
+        result[node_id] = PoseTransform(
+            x=properties.get("x", 0.0),
+            y=properties.get("y", 0.0),
+            rotation_deg=properties.get("rotation_deg", 0.0),
+            scale_x=properties.get("scale_x", 1.0),
+            scale_y=properties.get("scale_y", 1.0),
+        )
+    return result
+
 def render_scene(
     project: dict,
     scene: dict,
     project_root: Path,
     *,
     character_poses: dict[str, str] | None = None,
+    motion_frame=None,
 ) -> Image.Image:
     """Render satu adegan dengan Skia, lalu kembalikan frame RGBA Pillow.
 
@@ -171,13 +193,29 @@ def render_scene(
     except AssetError as error:
         raise RenderError(str(error)) from error
 
-    scene_model = Scene.from_dict(scene)
+    scene_data = dict(scene)
+    instance_data = [dict(item) for item in scene.get("instances", [])]
+    scene_data["instances"] = instance_data
+    motion_values = motion_frame.by_target() if motion_frame is not None else {}
+    node_motion: dict[str, dict[str, float]] = {}
+    for item in instance_data:
+        instance_id = item["id"]
+        values = motion_values.get((instance_id, None), {})
+        if values:
+            transform = dict(item.get("transform") or {})
+            transform.update(values)
+            item["transform"] = transform
+        for (target_id, node_id), properties in motion_values.items():
+            if target_id == instance_id and node_id is not None:
+                node_motion.setdefault(instance_id, {})[node_id] = properties
+    scene_model = Scene.from_dict(scene_data)
     poses = character_poses or {}
     for instance in scene_model.ordered_instances():
         asset = registry.get(instance.asset_id)
         if asset.type == "rig":
             _render_character(
-                canvas, registry, asset, instance.transform, poses.get(instance.id)
+                canvas, registry, asset, instance.transform, poses.get(instance.id),
+                _pose_deltas(node_motion.get(instance.id, {})),
             )
             continue
 
