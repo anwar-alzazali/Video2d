@@ -1,7 +1,7 @@
 {
   "version": "1.1.0",
   "project": {
-    "width": 360,
+    "width": 480,
     "height": 420,
     "fps": 30,
     "background": "#f4f1e9"
@@ -67,7 +67,7 @@
           "asset": "bangku",
           "layer": 1,
           "transform": {
-            "x": 250,
+            "x": 360,
             "y": 250
           }
         }
@@ -159,17 +159,17 @@
               "keyframes": [
                 {
                   "frame": 0,
-                  "value": 250,
+                  "value": 360,
                   "interpolation": "linear"
                 },
                 {
                   "frame": 15,
-                  "value": 225,
+                  "value": 330,
                   "interpolation": "ease_in_out"
                 },
                 {
                   "frame": 29,
-                  "value": 200
+                  "value": 300
                 }
               ]
             },
