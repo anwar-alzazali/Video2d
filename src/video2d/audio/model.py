@@ -6,7 +6,7 @@ import json
 import shutil
 import subprocess
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
@@ -64,10 +64,6 @@ def _decimal(value: Any, label: str) -> Decimal:
     if not result.is_finite():
         raise AudioError(f"{label} harus berupa angka finite.")
     return result
-
-
-def _seconds_to_samples(seconds: Decimal, sample_rate: int) -> int:
-    return int((seconds * sample_rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
 def _safe_source_path(root: Path, raw_path: Any) -> Path:
@@ -186,8 +182,8 @@ class AudioSystem:
             decoded_duration = Decimal(len(decoded)) / Decimal(OUTPUT_SAMPLE_RATE)
             if source_out > decoded_duration:
                 raise AudioError(f"{location}.source_out_seconds melewati durasi sumber.")
-            trim_start = _seconds_to_samples(source_in, OUTPUT_SAMPLE_RATE)
-            trim_end = _seconds_to_samples(source_out, OUTPUT_SAMPLE_RATE)
+            trim_start = timeline.seconds_to_sample(source_in, OUTPUT_SAMPLE_RATE)
+            trim_end = timeline.seconds_to_sample(source_out, OUTPUT_SAMPLE_RATE)
             if trim_end <= trim_start:
                 raise AudioError(f"{location}: rentang sumber terlalu pendek setelah kuantisasi sampel.")
             start_sample = timeline.frame_to_sample(start_frame, OUTPUT_SAMPLE_RATE)
@@ -218,7 +214,7 @@ class AudioSystem:
                 if source_in <= marker_time < source_out:
                     relative = marker_time - source_in
                     absolute_seconds = Decimal(start_frame) / Decimal(timeline.fps) + relative
-                    marker_sample = _seconds_to_samples(absolute_seconds, OUTPUT_SAMPLE_RATE)
+                    marker_sample = timeline.seconds_to_sample(absolute_seconds, OUTPUT_SAMPLE_RATE)
                     if marker_sample < target_samples:
                         label = marker.get("label")
                         if label is not None and not isinstance(label, str):

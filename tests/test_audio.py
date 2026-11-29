@@ -5,6 +5,7 @@ import shutil
 import struct
 import subprocess
 import wave
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -172,7 +173,7 @@ def test_mux_audio_aac_tidak_mengubah_frame_visual(tmp_path: Path):
     probe = subprocess.run(
         [
             "ffprobe", "-v", "error", "-show_entries",
-            "stream=codec_type,codec_name,sample_rate,channels,nb_frames,r_frame_rate",
+            "stream=codec_type,codec_name,sample_rate,channels,nb_frames,r_frame_rate,duration_ts,time_base",
             "-of", "json", str(output),
         ],
         check=True, capture_output=True, text=True,
@@ -186,3 +187,16 @@ def test_mux_audio_aac_tidak_mengubah_frame_visual(tmp_path: Path):
     assert sound["codec_name"] == "aac"
     assert sound["sample_rate"] == "48000"
     assert int(sound["channels"]) == 2
+    assert Fraction(int(sound["duration_ts"])) * Fraction(sound["time_base"]) == Fraction(1, 1)
+
+    decoded = subprocess.run(
+        [
+            "ffmpeg", "-v", "error", "-i", str(output), "-map", "0:a:0",
+            "-t", str(sequence.total_frames / sequence.fps),
+            "-f", "f32le", "-acodec", "pcm_f32le", "pipe:1",
+        ],
+        check=True, capture_output=True,
+    )
+    assert len(decoded.stdout) // 8 == sequence.timeline.frame_to_sample(
+        sequence.total_frames, 48_000,
+    )

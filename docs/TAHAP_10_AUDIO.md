@@ -73,7 +73,7 @@ Rasio pecahan memperlihatkan mengapa akumulasi dilarang: pada 24 FPS dan 44.100 
 
 ### 4.3 Akurasi
 
-Batas video adalah tepat `total_frames / fps`. Jumlah sampel output ditentukan oleh rumus target di atas. Kesalahan kuantisasi satu batas waktu maksimal setengah sampel sebelum pembulatan. Timestamp audio dalam MP4 dapat mengikuti time base stream/container; verifikasi menerima selisih timestamp maksimal satu sampel keluaran dan memeriksa `duration_ts × time_base` serta jumlah sampel hasil decode. Frame visual tetap tepat `Timeline.total_frames`.
+Batas video adalah tepat `total_frames / fps`. Jumlah sampel output ditentukan oleh rumus target di atas. Kesalahan kuantisasi satu batas waktu maksimal setengah sampel sebelum pembulatan. Timestamp audio dalam MP4 dapat mengikuti time base stream/container. Verifikasi memeriksa `duration_ts × time_base` terhadap durasi target dan menghitung sampel hasil decode yang dibatasi pada durasi tersebut. Dekode AAC tanpa batas dapat memuat sampel priming/padding codec di luar rentang program; sampel itu tidak dihitung sebagai durasi program. Selisih timestamp program yang diterima maksimal satu sampel keluaran. Frame visual tetap tepat `Timeline.total_frames`.
 
 ## 5. Aturan durasi
 
