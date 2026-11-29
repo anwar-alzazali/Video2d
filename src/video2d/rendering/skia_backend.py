@@ -15,6 +15,9 @@ from PIL import Image, ImageColor
 from video2d.assets import AssetError, AssetRecord, AssetRegistry, instance_world_matrix
 from video2d.characters import CharacterDefinition, CharacterRig
 from video2d.scene import Scene, scene_transform_matrix
+from video2d.environment import (
+    EnvironmentDefinition, EnvironmentInstance, environment_scene_instances,
+)
 from video2d.motion import Motion, MotionEvaluator, apply_motion_to_scene, node_motion_for_instance
 
 
@@ -177,6 +180,7 @@ def render_scene(
     character_poses: dict[str, str] | None = None,
     motion_frame=None,
     frame: int | None = None,
+    environments: tuple[tuple[EnvironmentDefinition, EnvironmentInstance], ...] = (),
 ) -> Image.Image:
     """Render satu adegan dengan Skia, lalu kembalikan frame RGBA Pillow.
 
@@ -204,6 +208,21 @@ def render_scene(
         except ValueError as error:
             raise RenderError(f"Spesifikasi gerakan adegan tidak valid: {error}") from error
     scene_model = Scene.from_dict(scene)
+    if environments:
+        tambahan = tuple(
+            scene_instance
+            for definition, instance in environments
+            for scene_instance in environment_scene_instances(definition, instance, registry)
+        )
+        id_ada = {item.id for item in scene_model.instances}
+        id_baru = [item.id for item in tambahan]
+        if len(id_baru) != len(set(id_baru)) or id_ada.intersection(id_baru):
+            raise RenderError("ID instance lingkungan bertabrakan dengan instance Scene.")
+        scene_model = Scene(
+            id=scene_model.id,
+            duration_frames=scene_model.duration_frames,
+            instances=scene_model.instances + tambahan,
+        )
     if motion_frame is not None:
         try:
             scene_model = apply_motion_to_scene(scene_model, motion_frame)
