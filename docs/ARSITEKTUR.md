@@ -75,7 +75,7 @@ Mengevaluasi efek visual yang dinyatakan dalam spesifikasi, seperti transparansi
 
 ### 2.9 Timeline System
 
-Menentukan waktu lokal dan global, urutan adegan, serta sinkronisasi elemen. Menjadi sumber waktu resmi untuk evaluasi animasi.
+Modul `video2d.timeline` memiliki model rentang proyek/adegan dan pemetaan waktu global ke lokal. Timeline menghitung offset kumulatif dari urutan Scene, memakai interval frame setengah terbuka `[awal, akhir)`, serta menyediakan konversi detik-frame dengan pembulatan terpusat. Evaluasi frame acak dilakukan langsung melalui pencarian rentang; tidak ada simulasi frame sebelumnya atau akumulasi delta. Timeline mengembalikan konteks adegan dan frame lokal, lalu pemanggil meneruskan frame lokal ke Motion/Renderer (parameter `frame`) dan Particle (parameter `particle_frame`). Camera, Environment, dan Effects tetap pemilik model masing-masing; Timeline tidak menggambar atau mengevaluasi ulang sistem yang belum memiliki animasi temporal. Model transisi saat ini hanya metadata rentang dan validasi adjacency, bukan efek visual atau overlap renderer.
 
 ### 2.10 Rendering dan Encoding
 
