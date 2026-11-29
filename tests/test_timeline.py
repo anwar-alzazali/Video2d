@@ -198,3 +198,33 @@ def test_timeline_meneruskan_frame_lokal_ke_motion_dan_particle(tmp_path):
     )
     assert frame.getpixel((10, 0)) == (220, 30, 40, 255)
     assert frame.getpixel((25, 20)) == (255, 0, 0, 255)
+
+
+def test_timeline_dibangun_dari_proyek_dan_menyimpan_identitas_runtime():
+    project = {
+        "version": "1.0.0",
+        "project": {"width": 1080, "height": 1920, "fps": 24},
+        "assets": [],
+        "scenes": [{"id": "satu", "duration_frames": 24, "instances": []}],
+    }
+    timeline = ProjectTimeline.from_project(project, project_id="proyek-uji")
+    assert timeline.project_id == "proyek-uji"
+    assert timeline.fps == 24
+    assert timeline.total_frames == 24
+    assert timeline.duration_seconds == Fraction(1, 1)
+
+
+def test_timeline_tidak_mewajibkan_id_runtime_untuk_kompatibilitas_json_lama():
+    timeline = ProjectTimeline.from_project({
+        "project": {"fps": 25},
+        "scenes": [{"id": "adegan", "duration_frames": 25}],
+    })
+    assert timeline.project_id is None
+    assert timeline.total_frames == 25
+
+
+def test_timeline_menolak_identitas_proyek_kosong():
+    with pytest.raises(TimelineError, match="ID proyek"):
+        ProjectTimeline.from_scenes(
+            30, [{"id": "adegan", "duration_frames": 1}], project_id=" "
+        )
